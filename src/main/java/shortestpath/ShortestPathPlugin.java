@@ -71,6 +71,8 @@ public class ShortestPathPlugin extends Plugin
 	@Inject
 	private ScrollBookHighlightOverlay scrollBookHighlightOverlay;
 	@Inject
+	private TransportObjectOverlay transportObjectOverlay;
+	@Inject
 	private DebugOverlayPanel debugOverlayPanel;
 	@Inject
 	private DebugSceneOverlay debugSceneOverlay;
@@ -182,7 +184,8 @@ public class ShortestPathPlugin extends Plugin
 
 		pluginOverlays = new PluginOverlays(pathOverlay, pathMinimapOverlay,
 			pathMapOverlay, pathMapTooltipOverlay, bankItemHighlightOverlay,
-			spellbookHighlightOverlay, inventoryHighlightOverlay, scrollBookHighlightOverlay, debugOverlayPanel);
+			spellbookHighlightOverlay, inventoryHighlightOverlay, scrollBookHighlightOverlay, transportObjectOverlay,
+			debugOverlayPanel);
 		pluginOverlays.register(overlayManager, settings.bool(ConfigKey.DRAW_DEBUG_PANEL));
 		overlayManager.add(debugSceneOverlay);
 		overlayManager.add(debugMapOverlay);
