@@ -120,6 +120,7 @@ public enum ConfigKey
 	COLOUR_BANK_PICKUP_HIGHLIGHT,
 	DRAW_TRANSPORTS,
 	DRAW_COLLISION_MAP,
+	DEBUG_LAYERS,
 	DRAW_DEBUG_PANEL,
 	POST_TRANSPORTS,
 	UNREACHABLE_TEXT,
@@ -171,6 +172,10 @@ public enum ConfigKey
 		else if (type == Color.class)
 		{
 			this.def = ColorUtil.fromHex(def);
+		}
+		else if (type == Set.class)
+		{
+			this.def = EnumSet.noneOf(element);
 		}
 		else
 		{
@@ -275,6 +280,7 @@ public enum ConfigKey
 			"TileStyle", TileStyle.class,
 			"JewelleryBoxTier", JewelleryBoxTier.class);
 		private static final Map<String, Class<? extends Enum>> ELEMENTS = Map.of(
+			"DebugLayer", shortestpath.DebugLayer.class,
 			"PohNexusPortal", PohNexusPortal.class,
 			"PohMountedItem", PohMountedItem.class,
 			"BalloonRoute", BalloonRoute.class);

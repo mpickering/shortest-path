@@ -92,7 +92,7 @@ public class PluginDependencyRuleTest
 	private static final List<String> LEAF_PACKAGES = List.of(
 		"transport", "pathfinder", "requirement", "leagues", "overlay",
 		"settings", "items", "spirittree", "poh", "scheduler", "sailing",
-		"widgets", "api", "presentation");
+		"widgets", "api", "presentation", "ui");
 
 	private static final String PLUGIN_REFERENCE = "ShortestPathPlugin.";
 

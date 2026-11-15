@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.client.config.*;
 import net.runelite.client.events.ConfigChanged;
 import shortestpath.ShortestPathConfig;
+import shortestpath.DebugLayer;
 
 /**
  * Reads and writes the plugin's settings. A key's value is, in order: the
@@ -81,7 +82,22 @@ public class Settings
 	public <T> T get(ConfigKey key)
 	{
 		Object value = key.coerce(overrides.get(key.getKey()));
+		if (value == null)
+		{
+			switch (key)
+			{
+				case DRAW_DEBUG_PANEL: value = debugLayers().contains(DebugLayer.PANEL); break;
+				case DRAW_TRANSPORTS: value = debugLayers().contains(DebugLayer.TRANSPORTS); break;
+				case DRAW_COLLISION_MAP: value = debugLayers().contains(DebugLayer.COLLISION_MAP); break;
+				case DRAW_CLICK_POINTS: value = debugLayers().contains(DebugLayer.CLICK_POINTS); break;
+			}
+		}
 		return (T) (value != null ? value : storedOrDefault(key, true));
+	}
+
+	public Set<DebugLayer> debugLayers()
+	{
+		return configured("debugLayers");
 	}
 
 	public boolean bool(ConfigKey key)
@@ -113,6 +129,15 @@ public class Settings
 		if (value != null)
 		{
 			return value;
+		}
+		if (key == ConfigKey.DEBUG_LAYERS)
+		{
+			Set<DebugLayer> layers = EnumSet.noneOf(DebugLayer.class);
+			if (Boolean.TRUE.equals(stored.apply(ConfigKey.DRAW_DEBUG_PANEL))) layers.add(DebugLayer.PANEL);
+			if (Boolean.TRUE.equals(stored.apply(ConfigKey.DRAW_TRANSPORTS))) layers.add(DebugLayer.TRANSPORTS);
+			if (Boolean.TRUE.equals(stored.apply(ConfigKey.DRAW_COLLISION_MAP))) layers.add(DebugLayer.COLLISION_MAP);
+			if (Boolean.TRUE.equals(stored.apply(ConfigKey.DRAW_CLICK_POINTS))) layers.add(DebugLayer.CLICK_POINTS);
+			return layers;
 		}
 		ConfigKey flag = key.getFlag();
 		if (flag == null)

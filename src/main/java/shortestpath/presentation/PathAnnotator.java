@@ -37,6 +37,10 @@ import shortestpath.transport.*;
 @RequiredArgsConstructor(onConstructor_ = @Inject)
 public class PathAnnotator
 {
+	@lombok.Getter
+	@lombok.Setter
+	private volatile int[] locationPoints = new int[0];
+
 	/**
 	 * Ordered {@code objInfo.contains} matcher → label-prefix pairs for the
 	 * teleportation-box arm of {@link #getPohExitInfo}; the first match wins,
@@ -399,6 +403,18 @@ public class PathAnnotator
 			: BankPickupResult.format(client, pathfinderConfig.getBankPickup(path, pathIndex, search));
 	}
 
+	/** The bank destination tiles at which routing can record a bank visit. */
+	public Set<Integer> getBankApproachTiles()
+	{
+		Set<Integer> banks = getDestinations("bank");
+		return banks == null ? Set.of() : banks;
+	}
+
+	public boolean bankAccessible(int point)
+	{
+		return pathfinderConfig != null && pathfinderConfig.bankAccessible(point);
+	}
+
 	public Set<Integer> getDestinations(String destinationType)
 	{
 		return pathfinderConfig == null ? null : pathfinderConfig.getDestinations(destinationType);
@@ -548,4 +564,21 @@ public class PathAnnotator
 			panelScrollY
 		);
 	}
+	public Set<Integer> getFilteredTargets()
+	{
+		return pathfinderConfig.getFilteredTargets();
+	}
+	public Transport[] getAllTeleports()
+	{
+		return pathfinderConfig.getAllTeleports();
+	}
+	public Transport[] getUsableTeleports(boolean banked)
+	{
+		return pathfinderConfig.getUsableTeleports(banked ? shortestpath.pathfinder.BankVisitState.BANKED : shortestpath.pathfinder.BankVisitState.CARRIED);
+	}
+	public String explainUnavailable(Transport transport)
+	{
+		return pathfinderConfig.explainUnavailable(transport);
+	}
+
 }

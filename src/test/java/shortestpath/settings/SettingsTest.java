@@ -17,6 +17,7 @@ import org.junit.Test;
 
 import net.runelite.client.config.ConfigItem;
 import shortestpath.ShortestPathConfig;
+import shortestpath.DebugLayer;
 import shortestpath.TestShortestPathConfig;
 import shortestpath.TileCounter;
 import shortestpath.TileStyle;
@@ -28,6 +29,33 @@ public class SettingsTest
 {
 	private final TestShortestPathConfig config = new TestShortestPathConfig();
 	private final Settings settings = Settings.wrap(config);
+
+	@Test
+	public void debugLayersMigrateLegacyTogglesUntilTheSelectionIsSaved()
+	{
+		config.set("drawDebugPanel", true);
+		config.set("drawTransports", true);
+		config.set("drawCollisionMap", true);
+		config.set("drawClickPoints", true);
+		assertEquals(EnumSet.of(DebugLayer.PANEL, DebugLayer.TRANSPORTS,
+			DebugLayer.COLLISION_MAP, DebugLayer.CLICK_POINTS), settings.debugLayers());
+		config.set("debugLayers", EnumSet.of(DebugLayer.TARGETS));
+		assertEquals(EnumSet.of(DebugLayer.TARGETS), settings.debugLayers());
+		assertFalse(settings.bool(ConfigKey.DRAW_DEBUG_PANEL));
+		assertFalse(settings.bool(ConfigKey.DRAW_TRANSPORTS));
+		assertFalse(settings.bool(ConfigKey.DRAW_COLLISION_MAP));
+		assertFalse(settings.bool(ConfigKey.DRAW_CLICK_POINTS));
+	}
+
+	@Test
+	public void legacyDebugOverrideDoesNotChangeTheSavedLayerSelection()
+	{
+		config.set("debugLayers", EnumSet.of(DebugLayer.TRANSPORTS));
+		settings.applyOverrides(Map.of("drawTransports", false, "drawDebugPanel", true));
+		assertFalse(settings.bool(ConfigKey.DRAW_TRANSPORTS));
+		assertTrue(settings.bool(ConfigKey.DRAW_DEBUG_PANEL));
+		assertEquals(EnumSet.of(DebugLayer.TRANSPORTS), settings.debugLayers());
+	}
 
 	@Test
 	public void overrideWinsOverStoredWinsOverDefault()

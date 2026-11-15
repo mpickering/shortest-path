@@ -23,6 +23,7 @@ import net.runelite.client.util.ImageUtil;
 import shortestpath.api.*;
 import shortestpath.items.ItemStateService;
 import shortestpath.overlay.*;
+import shortestpath.ui.LocationListPanel;
 import shortestpath.pathfinder.PathfinderConfig;
 import shortestpath.poh.PohService;
 import shortestpath.presentation.PathAnnotator;
@@ -72,6 +73,10 @@ public class ShortestPathPlugin extends Plugin
 	@Inject
 	private DebugOverlayPanel debugOverlayPanel;
 	@Inject
+	private DebugSceneOverlay debugSceneOverlay;
+	@Inject
+	private DebugMapOverlay debugMapOverlay;
+	@Inject
 	private KeyManager keyManager;
 	@Inject
 	private PohService pohService;
@@ -108,6 +113,7 @@ public class ShortestPathPlugin extends Plugin
 	private EventBus eventBus;
 	private ShortestPathPanel panel;
 	private NavigationButton navButton;
+	private NavigationButton locationNavigation;
 	private PathfinderConfig pathfinderConfig;
 	// Built in startUp — the overlay references it bundles are @Inject
 	// fields, so the composite cannot exist before injection completes.
@@ -177,6 +183,8 @@ public class ShortestPathPlugin extends Plugin
 			pathMapOverlay, pathMapTooltipOverlay, bankItemHighlightOverlay,
 			spellbookHighlightOverlay, inventoryHighlightOverlay, scrollBookHighlightOverlay, debugOverlayPanel);
 		pluginOverlays.register(overlayManager, settings.bool(ConfigKey.DRAW_DEBUG_PANEL));
+		overlayManager.add(debugSceneOverlay);
+		overlayManager.add(debugMapOverlay);
 
 		keyManager.registerKeyListener(clearPathKeylistener);
 		pohService.loadFromProfile();
@@ -194,17 +202,39 @@ public class ShortestPathPlugin extends Plugin
 		{
 			clientToolbar.addNavigation(navButton);
 		}
+		LocationListPanel locations = new LocationListPanel(point -> clientThread.invokeLater(() ->
+		{
+			if (client.getGameState() == GameState.LOGGED_IN)
+			{
+				scheduler.setTarget(point);
+				net.runelite.api.coords.WorldPoint worldPoint = WorldPointUtil.unpackWorldPoint(point);
+				client.getWorldMap().setWorldMapPositionTarget(worldPoint);
+			}
+		}), annotator::setLocationPoints);
+		locationNavigation = NavigationButton.builder()
+			.tooltip("Shortest Path locations")
+			.icon(ImageUtil.loadImageResource(ShortestPathPlugin.class, "/shortestpath/panel_icon.png"))
+			.panel(locations)
+			.priority(100)
+			.build();
+		clientToolbar.addNavigation(locationNavigation);
 	}
 
 	@Override
 	protected void shutDown()
 	{
+		clientToolbar.removeNavigation(locationNavigation);
+		locationNavigation = null;
+		annotator.setLocationPoints(new int[0]);
 		// The composite is built in startUp — a shutDown reached after a
 		// failed startUp has nothing to unregister.
 		if (pluginOverlays != null)
 		{
 			pluginOverlays.unregister(overlayManager);
 		}
+
+		overlayManager.remove(debugSceneOverlay);
+		overlayManager.remove(debugMapOverlay);
 
 		scheduler.shutdown();
 

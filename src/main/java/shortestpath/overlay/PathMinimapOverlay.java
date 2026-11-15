@@ -17,6 +17,7 @@ import shortestpath.widgets.WidgetGeometry;
 public class PathMinimapOverlay extends Overlay
 {
 	private final Client client;
+	private final shortestpath.presentation.PathAnnotator annotator;
 	private final Settings settings;
 	private final PathRenderState renderState;
 	private final PathScheduler scheduler;
@@ -24,9 +25,10 @@ public class PathMinimapOverlay extends Overlay
 
 	@Inject
 	private PathMinimapOverlay(Client client, Settings settings, PathRenderState renderState,
-		PathScheduler scheduler, WidgetGeometry geometry)
+		PathScheduler scheduler, WidgetGeometry geometry, shortestpath.presentation.PathAnnotator annotator)
 	{
 		this.client = client;
+		this.annotator = annotator;
 		this.settings = settings;
 		this.renderState = renderState;
 		this.scheduler = scheduler;
@@ -60,7 +62,7 @@ public class PathMinimapOverlay extends Overlay
 	public Dimension render(Graphics2D graphics)
 	{
 		ActiveSearch search = scheduler.getActiveSearch();
-		if (!settings.bool(ConfigKey.DRAW_MINIMAP) || search == null)
+		if ((!settings.bool(ConfigKey.DRAW_MINIMAP) || search == null) && !settings.debugLayers().contains(shortestpath.DebugLayer.LOCATIONS))
 		{
 			return null;
 		}
@@ -76,24 +78,35 @@ public class PathMinimapOverlay extends Overlay
 		}
 		graphics.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
 
-		java.util.List<PathStep> pathPoints = search.getPath();
-		// On a boat the path sails the boat's headings, with a point a few tiles apart at the end of each move: half-size
-		// blue dots
-		boolean sailing = renderState.isSailing();
-		Color pathColor = sailing && !renderState.isPathUnreachable()
-			? PathRenderState.SAILING_PATH_COLOUR : renderState.getPathColor();
-		for (PathStep point : pathPoints)
+		if (settings.bool(ConfigKey.DRAW_MINIMAP) && search != null)
 		{
-			int pathPoint = point.getPackedPosition();
-			if (WorldPointUtil.unpackWorldPlane(pathPoint) != client.getTopLevelWorldView().getPlane())
+			java.util.List<PathStep> pathPoints = search.getPath();
+			// On a boat the path sails the boat's headings, with a point a few tiles apart at the end of each move: half-size
+			// blue dots
+			boolean sailing = renderState.isSailing();
+			Color pathColor = sailing && !renderState.isPathUnreachable()
+				? PathRenderState.SAILING_PATH_COLOUR : renderState.getPathColor();
+			for (PathStep point : pathPoints)
 			{
-				continue;
-			}
+				int pathPoint = point.getPackedPosition();
+				if (WorldPointUtil.unpackWorldPlane(pathPoint) != client.getTopLevelWorldView().getPlane())
+				{
+					continue;
+				}
 
-			drawOnMinimap(graphics, pathPoint, pathColor, sailing ? 0.5 : 1.0);
+				drawOnMinimap(graphics, pathPoint, pathColor, sailing ? 0.5 : 1.0);
+			}
+			OverlayDrawing.forEachUnreachedTarget(search, pathPoints,
+				target -> drawOnMinimap(graphics, target, settings.get(ConfigKey.COLOUR_PATH_CALCULATING)));
+
 		}
-		OverlayDrawing.forEachUnreachedTarget(search, pathPoints,
-			target -> drawOnMinimap(graphics, target, settings.get(ConfigKey.COLOUR_PATH_CALCULATING)));
+		if (settings.debugLayers().contains(shortestpath.DebugLayer.LOCATIONS))
+		{
+			for (int point : annotator.getLocationPoints())
+			{
+				drawOnMinimap(graphics, point, Color.CYAN, 1.5);
+			}
+		}
 
 		return null;
 	}
