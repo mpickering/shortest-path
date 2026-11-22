@@ -3,7 +3,7 @@ package shortestpath.overlay;
 import net.runelite.client.ui.overlay.OverlayManager;
 
 /**
- * The plugin's overlay set as one composite: the shell keeps the ten
+ * The plugin's overlay set as one composite: the shell keeps the twelve
  * overlay references injected but delegates every lifecycle call here, so
  * the add/remove/debug-toggle idioms each have a single owner. Register
  * order is render order, so the field order below mirrors the order the
@@ -23,6 +23,8 @@ public final class PluginOverlays
 	private final ScrollBookHighlightOverlay scrollBookHighlightOverlay;
 	private final TransportObjectOverlay transportObjectOverlay;
 	private final DebugOverlayPanel debugOverlayPanel;
+	private final HouseObjectOverlay houseObjectOverlay;
+	private final HouseMenuHighlightOverlay houseMenuHighlightOverlay;
 
 	public PluginOverlays(
 		PathTileOverlay pathOverlay,
@@ -34,7 +36,9 @@ public final class PluginOverlays
 		InventoryHighlightOverlay inventoryHighlightOverlay,
 		ScrollBookHighlightOverlay scrollBookHighlightOverlay,
 		TransportObjectOverlay transportObjectOverlay,
-		DebugOverlayPanel debugOverlayPanel)
+		DebugOverlayPanel debugOverlayPanel,
+		HouseObjectOverlay houseObjectOverlay,
+		HouseMenuHighlightOverlay houseMenuHighlightOverlay)
 	{
 		this.pathOverlay = pathOverlay;
 		this.pathMinimapOverlay = pathMinimapOverlay;
@@ -46,6 +50,8 @@ public final class PluginOverlays
 		this.scrollBookHighlightOverlay = scrollBookHighlightOverlay;
 		this.transportObjectOverlay = transportObjectOverlay;
 		this.debugOverlayPanel = debugOverlayPanel;
+		this.houseObjectOverlay = houseObjectOverlay;
+		this.houseMenuHighlightOverlay = houseMenuHighlightOverlay;
 	}
 
 	/**
@@ -64,6 +70,8 @@ public final class PluginOverlays
 		overlayManager.add(inventoryHighlightOverlay);
 		overlayManager.add(scrollBookHighlightOverlay);
 		overlayManager.add(transportObjectOverlay);
+		overlayManager.add(houseObjectOverlay);
+		overlayManager.add(houseMenuHighlightOverlay);
 		if (drawDebug)
 		{
 			overlayManager.add(debugOverlayPanel);
@@ -71,7 +79,7 @@ public final class PluginOverlays
 	}
 
 	/**
-	 * Removes all ten overlays unconditionally, matching the plugin's
+	 * Removes all twelve overlays unconditionally, matching the plugin's
 	 * shut-down semantics — a never-registered debug panel removes as a
 	 * no-op.
 	 */
@@ -86,6 +94,8 @@ public final class PluginOverlays
 		overlayManager.remove(inventoryHighlightOverlay);
 		overlayManager.remove(scrollBookHighlightOverlay);
 		overlayManager.remove(transportObjectOverlay);
+		overlayManager.remove(houseObjectOverlay);
+		overlayManager.remove(houseMenuHighlightOverlay);
 		overlayManager.remove(debugOverlayPanel);
 	}
 
