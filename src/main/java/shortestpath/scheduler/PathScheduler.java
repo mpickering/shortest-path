@@ -51,6 +51,8 @@ public class PathScheduler
 	private PathfinderConfig pathfinderConfig;
 	private SailingService sailing;
 	private QueryResponder responder;
+	// Told, on any thread, when the active search's routes or selected route may have changed.
+	@Setter private volatile Runnable routesListener = () -> { };
 
 	private WorldMapPoint marker;
 	// Where the open world map draws a tile; the plugin sets it, as the scheduler stays clear of widgets
@@ -167,6 +169,7 @@ public class PathScheduler
 					}
 				}
 				ActiveSearch search = pathfinder;
+				routesListener.run();
 				debugState.searchStarted(search);
 				pathfinderFuture = pathfindingExecutor.submit(() ->
 				{
@@ -179,8 +182,50 @@ public class PathScheduler
 						debugState.searchError(error, client.getTickCount());
 						throw error;
 					}
+					loadAlternatives(search);
 				});
 			}
+		}
+	}
+
+	/** The route is already showing, so a failure here only means it has no alternatives. */
+	private void loadAlternatives(ActiveSearch search)
+	{
+		try
+		{
+			if (search == pathfinder)
+			{
+				search.loadAlternatives();
+			}
+		}
+		catch (RuntimeException error)
+		{
+			log.warn("Failed to find alternative routes", error);
+		}
+		if (search == pathfinder)
+		{
+			routesListener.run();
+		}
+	}
+
+	/** Shows the active search's next route, wrapping round to its first. */
+	public void selectNextRoute()
+	{
+		ActiveSearch search = pathfinder;
+		if (search != null)
+		{
+			selectRoute((search.getSelectedRoute() + 1) % (search.getAlternatives().size() + 1));
+		}
+	}
+
+	/** Shows route {@code route} of the active search, numbered as in {@link ActiveSearch#getSelectedRoute()}. */
+	public void selectRoute(int route)
+	{
+		ActiveSearch search = pathfinder;
+		if (search != null)
+		{
+			search.selectRoute(route);
+			routesListener.run();
 		}
 	}
 
@@ -514,6 +559,7 @@ public class PathScheduler
 				}
 				pathfinder = null;
 			}
+			routesListener.run();
 
 			worldMapPointManager.removeIf(x -> x == marker);
 			marker = null;
