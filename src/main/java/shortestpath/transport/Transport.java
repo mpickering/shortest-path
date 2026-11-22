@@ -134,6 +134,35 @@ public class Transport
 		copyFrom(builtTransport);
 	}
 
+	/**
+	 * Creates a teleport that casts {@code first} and then {@code then} from
+	 * wherever the player stands, landing at {@code then}'s destination. Both
+	 * spells' items are spent, so shared runes are summed; the durations add.
+	 * Only {@code then} teleports, so its wilderness limit is the teleport's.
+	 * {@code thenVarRequirements} replaces {@code then}'s own var requirements,
+	 * so a caller can drop the ones {@code first} satisfies by being cast.
+	 */
+	Transport(Transport first, Transport then, Set<VarRequirement> thenVarRequirements)
+	{
+		TransportBuilder builder = new TransportBuilder()
+			.destination(then.destination)
+			.type(then.type)
+			.startSkillLevels(first.skillLevels)
+			.startSkillLevels(then.skillLevels)
+			.quests(first.quests)
+			.quests(then.quests)
+			.itemRequirements(TransportItems.mergeSpent(first.itemRequirements, then.itemRequirements))
+			.duration(first.duration + then.duration)
+			.displayInfo(first.displayInfo + ": " + then.displayInfo)
+			.isConsumable(first.isConsumable || then.isConsumable)
+			.maxWildernessLevel(then.maxWildernessLevel)
+			.varRequirements(first.varRequirements)
+			.varRequirements(thenVarRequirements)
+			.regionOverride(then.regionOverride);
+
+		copyFrom(builder.build());
+	}
+
 	Transport(TransportRecord record, TransportType transportType)
 	{
 		TransportBuilder builder = new TransportBuilder();

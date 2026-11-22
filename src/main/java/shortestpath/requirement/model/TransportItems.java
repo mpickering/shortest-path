@@ -115,6 +115,72 @@ public final class TransportItems
 	}
 
 	/**
+	 * Merges two TransportItems that are spent together, as when two spells
+	 * are cast in a row. Unlike {@link #merge}, a requirement of the second
+	 * set that differs from one of the first only in quantity (e.g. the law
+	 * runes both spells cost) is folded into it with the quantities summed,
+	 * since each requirement is otherwise checked on its own and the shared
+	 * items would be counted once. If either is null, returns the other.
+	 */
+	public static TransportItems mergeSpent(TransportItems first, TransportItems second)
+	{
+		if (first == null)
+		{
+			return second;
+		}
+		if (second == null)
+		{
+			return first;
+		}
+		List<ItemRequirement> merged = new ArrayList<>(first.requirements);
+		for (ItemRequirement req : second.requirements)
+		{
+			int index = indexOfSameItems(merged, req);
+			if (index < 0)
+			{
+				merged.add(req);
+				continue;
+			}
+			ItemRequirement.Branch a = merged.get(index).getBranches().get(0);
+			ItemRequirement.Branch b = req.getBranches().get(0);
+			merged.set(index, new ItemRequirement(a.getItemIds(), a.getStaffIds(), a.getOffhandIds(),
+				a.getQuantity() + b.getQuantity()));
+		}
+		return new TransportItems(merged);
+	}
+
+	/**
+	 * The index of the single-branch item requirement in {@code requirements}
+	 * that names the same items, staves and offhands as single-branch
+	 * {@code req}, or -1. OR groups and unlocks never fold.
+	 */
+	private static int indexOfSameItems(List<ItemRequirement> requirements, ItemRequirement req)
+	{
+		if (req.getBranches().size() != 1 || req.getBranches().get(0).getUnlock() != null)
+		{
+			return -1;
+		}
+		ItemRequirement.Branch b = req.getBranches().get(0);
+		for (int i = 0; i < requirements.size(); i++)
+		{
+			List<ItemRequirement.Branch> branches = requirements.get(i).getBranches();
+			if (branches.size() != 1)
+			{
+				continue;
+			}
+			ItemRequirement.Branch a = branches.get(0);
+			if (a.getUnlock() == null
+				&& Arrays.equals(a.getItemIds(), b.getItemIds())
+				&& Arrays.equals(a.getStaffIds(), b.getStaffIds())
+				&& Arrays.equals(a.getOffhandIds(), b.getOffhandIds()))
+			{
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/**
 	 * Gets the number of item requirements.
 	 */
 	public int size()

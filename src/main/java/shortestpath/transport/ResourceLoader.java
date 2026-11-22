@@ -164,6 +164,8 @@ public final class ResourceLoader
 			}
 		}
 
+		SpellbookSwap.addSwappedSpells(transports);
+
 		internRequirements(transports);
 
 		return transports;

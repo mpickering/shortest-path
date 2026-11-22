@@ -71,6 +71,13 @@ public class SpellbookHighlightOverlay extends AbstractHighlightOverlay
 			{
 				continue;
 			}
+			// A swapped spell is cast after Spellbook Swap, so the swap is
+			// the spell to click; the route recalculates onto the swapped-to
+			// spell once the spellbook changes.
+			if (displayInfo.startsWith(SpellbookSwap.NAME + ": "))
+			{
+				displayInfo = SpellbookSwap.NAME;
+			}
 			Integer widgetId = SPELL_WIDGET_IDS.get(displayInfo);
 			if (widgetId == null)
 			{
