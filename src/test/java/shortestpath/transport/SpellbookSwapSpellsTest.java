@@ -33,7 +33,8 @@ public class SpellbookSwapSpellsTest
 		spells = new ArrayList<>();
 		for (Transport transport : ResourceLoader.transports().get(Transport.UNDEFINED_ORIGIN))
 		{
-			if (TransportType.TELEPORTATION_SPELL.equals(transport.getType()))
+			if (TransportType.TELEPORTATION_SPELL.equals(transport.getType())
+				|| TransportType.TELEPORTATION_SPELL_HOME.equals(transport.getType()))
 			{
 				spells.add(transport);
 			}
@@ -96,6 +97,29 @@ public class SpellbookSwapSpellsTest
 	}
 
 	@Test
+	public void arceuusTwinNeedsTheSpellbookUnlocked()
+	{
+		Transport twin = byDisplay(PREFIX + "Arceuus Library Teleport");
+
+		assertEquals(Set.of(LUNAR,
+			new VarRequirement(VarRequirement.VarType.VARBIT, VarbitID.ARCEUUS_SPELLBOOK_UNLOCKED, 1, VarCheckType.EQUAL)),
+			twin.getVarRequirements());
+	}
+
+	@Test
+	public void homeTeleportTwinKeepsTheCooldown()
+	{
+		Transport home = byDisplay("Lumbridge Home Teleport");
+		Transport twin = byDisplay(PREFIX + "Lumbridge Home Teleport");
+
+		assertEquals(TransportType.TELEPORTATION_SPELL_HOME, twin.getType());
+		assertEquals(home.getDuration() + 4, twin.getDuration());
+		assertTrue(twin.getVarRequirements().containsAll(home.getVarRequirements().stream()
+			.filter(VarRequirement::isVarPlayer).collect(java.util.stream.Collectors.toSet())));
+		assertEquals(4, twin.getItemRequirements().size());
+	}
+
+	@Test
 	public void twinNeedsBothSpellsRunes()
 	{
 		Transport twin = byDisplay(PREFIX + "Varrock Teleport");
@@ -103,8 +127,8 @@ public class SpellbookSwapSpellsTest
 			ItemID.ASTRALRUNE, 3, ItemID.COSMICRUNE, 2, ItemID.AIRRUNE, 3, ItemID.FIRERUNE, 1, ItemID.LAWRUNE, 1));
 
 		assertFalse("one law rune pays only one of the two casts",
-			twin.getItemRequirements().isSatisfiedBy(items, Set.of(), 0));
+			twin.getItemRequirements().isSatisfiedBy(items, Set.of(), 0, Set.of(Unlock.SPELLBOOK_SWAP)));
 		items.put(ItemID.LAWRUNE, 2);
-		assertTrue(twin.getItemRequirements().isSatisfiedBy(items, Set.of(), 0));
+		assertTrue(twin.getItemRequirements().isSatisfiedBy(items, Set.of(), 0, Set.of(Unlock.SPELLBOOK_SWAP)));
 	}
 }

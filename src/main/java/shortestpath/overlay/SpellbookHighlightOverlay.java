@@ -67,7 +67,8 @@ public class SpellbookHighlightOverlay extends AbstractHighlightOverlay
 
 		for (Transport transport : transports)
 		{
-			if (!TransportType.TELEPORTATION_SPELL.equals(transport.getType()))
+			if (!TransportType.TELEPORTATION_SPELL.equals(transport.getType())
+				&& !TransportType.TELEPORTATION_SPELL_HOME.equals(transport.getType()))
 			{
 				continue;
 			}
