@@ -1,2 +1,66 @@
-# Strict origin violations: blocked tile with no exact incoming transport.
+# Manual transport test locations.
 # x y plane	Description	Category
+
+# PR 969: Lizardman Temple, Lizardman Caves and Lunar Isle Return Orb
+2101 3918 0	Lunar Isle Return Orb: Teleport Return Orb 29712 (origin)	PR 969
+2631 3678 0	Lunar Isle Return Orb: Teleport Return Orb 29712 (landing)	PR 969
+1312 3685 0	Lizardman Temple entrances: Enter Lizard dwelling 34405 (origin)	PR 969
+1312 10086 0	Lizardman Temple entrances: Enter Lizard dwelling 34405 (landing)	PR 969
+1313 3685 0	Lizardman Temple entrances: Enter Lizard dwelling 34405 (origin)	PR 969
+1314 3665 0	Lizardman Temple entrances: Enter Lizard dwelling 34403 (origin)	PR 969
+1314 10063 0	Lizardman Temple entrances: Enter Lizard dwelling 34403 (landing)	PR 969
+1315 3665 0	Lizardman Temple entrances: Enter Lizard dwelling 34403 (origin)	PR 969
+1292 3659 0	Lizardman Temple entrances: Enter Lizard dwelling 34402 (origin)	PR 969
+1292 10057 0	Lizardman Temple entrances: Enter Lizard dwelling 34402 (landing)	PR 969
+1293 3659 0	Lizardman Temple entrances: Enter Lizard dwelling 34402 (origin)	PR 969
+1329 3669 0	Lizardman Temple entrances: Enter Lizard dwelling 34404 (origin)	PR 969
+1330 10069 0	Lizardman Temple entrances: Enter Lizard dwelling 34404 (landing)	PR 969
+1329 3670 0	Lizardman Temple entrances: Enter Lizard dwelling 34404 (origin)	PR 969
+1294 10078 0	Lizardman Temple exit: Jump-in Strange hole 34422 (origin)	PR 969
+1292 3676 0	Lizardman Temple exit: Jump-in Strange hole 34422 (landing)	PR 969
+1294 10077 0	Lizardman Temple exit: Jump-in Strange hole 34422 (origin)	PR 969
+1292 10076 0	Lizardman Temple exit: Jump-in Strange hole 34422 (origin)	PR 969
+1293 10076 0	Lizardman Temple exit: Jump-in Strange hole 34422 (origin)	PR 969
+1292 10079 0	Lizardman Temple exit: Jump-in Strange hole 34422 (origin)	PR 969
+1293 10079 0	Lizardman Temple exit: Jump-in Strange hole 34422 (origin)	PR 969
+1293 10091 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34642 (origin)	PR 969
+1293 10093 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34642 (landing)	PR 969
+1292 10091 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34642 (origin)	PR 969
+1292 10093 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34642 (landing)	PR 969
+1296 10096 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34643 (origin)	PR 969
+1298 10096 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34643 (landing)	PR 969
+1296 10097 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34643 (origin)	PR 969
+1298 10097 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34643 (landing)	PR 969
+1307 10096 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34644 (origin)	PR 969
+1309 10096 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34644 (landing)	PR 969
+1307 10097 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34644 (origin)	PR 969
+1309 10097 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34644 (landing)	PR 969
+1316 10096 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34645 (origin)	PR 969
+1318 10096 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34645 (landing)	PR 969
+1316 10097 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34645 (origin)	PR 969
+1318 10097 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34645 (landing)	PR 969
+1324 10096 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34646 (origin)	PR 969
+1326 10096 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34646 (landing)	PR 969
+1324 10097 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34646 (origin)	PR 969
+1326 10097 0	Lizardman Temple shaman room barriers: Pass Mystical barrier 34646 (landing)	PR 969
+1306 3572 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1305 9973 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (landing)	PR 969
+1307 3572 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1308 3572 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1309 3573 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1309 3574 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1309 3575 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1306 3576 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1307 3576 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1308 3576 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1305 3573 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1305 3574 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1305 3575 0	Lizardman Caves entrance and exit: Enter Lizardman lair 30380 (origin)	PR 969
+1299 9959 0	Lizardman Caves shaman crevices: Squeeze-through Crevice 30385 (origin)	PR 969
+1295 9959 0	Lizardman Caves shaman crevices: Squeeze-through Crevice 30385 (landing)	PR 969
+1305 9957 0	Lizardman Caves shaman crevices: Squeeze-through Crevice 30383 (origin)	PR 969
+1305 9953 0	Lizardman Caves shaman crevices: Squeeze-through Crevice 30383 (landing)	PR 969
+1318 9960 0	Lizardman Caves shaman crevices: Squeeze-through Crevice 30383 (origin)	PR 969
+1318 9956 0	Lizardman Caves shaman crevices: Squeeze-through Crevice 30383 (landing)	PR 969
+1319 9966 0	Lizardman Caves shaman crevices: Squeeze-through Crevice 30384 (origin)	PR 969
+1323 9966 0	Lizardman Caves shaman crevices: Squeeze-through Crevice 30384 (landing)	PR 969
