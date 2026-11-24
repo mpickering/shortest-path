@@ -1867,9 +1867,9 @@ public class ShortestPathPanelLayoutTest
 			}
 		}
 		assertEquals("five spellbook groups + the mounted-items group", 6, groups);
-		assertEquals("the card detail is compact — 7 rows + 2 captions "
+		assertEquals("the card detail is compact — 8 rows + 2 captions "
 				+ "+ 6 group headers instead of 40+ flat member rows",
-			15, card.detail.getComponentCount());
+			16, card.detail.getComponentCount());
 	}
 
 	/**
