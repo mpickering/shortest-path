@@ -181,7 +181,8 @@ public class ShortestPathPanel extends PluginPanel
 
 	/**
 	 * Notes under each bank its cheapest route's cost and the teleport the route starts with, and
-	 * orders the full list cheapest first, banks no route reaches last. Swing thread only.
+	 * orders the full list cheapest first, then banks beyond {@link BankReach#LIMIT}, then banks no
+	 * route reaches. Swing thread only.
 	 */
 	void showBankReach(Map<String, BankReach.Reach> reach)
 	{
@@ -191,6 +192,7 @@ public class ShortestPathPanel extends PluginPanel
 			BankReach.Reach bank = reach.get(name);
 			// The cost first, so a narrow panel cuts the teleport rather than the number.
 			String note = bank == null ? "No route found"
+				: bank == BankReach.BEYOND ? "Over " + BankReach.LIMIT
 				: bank.getCost() + (bank.getTeleport() == null ? "" : " · " + bank.getTeleport());
 			labels.forEach(label -> label.setText(html(name + "<br><font color='" + gray + "'>" + note + "</font>")));
 		});

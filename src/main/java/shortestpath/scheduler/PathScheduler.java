@@ -421,10 +421,8 @@ public class PathScheduler
 	}
 
 	/**
-	 * Tells {@code listener}, on the client or pathfinding thread, how cheaply each bank is reached (see
-	 * {@link BankReach}). The banks are searched again only once the player's teleports have
-	 * changed. Each bank is its own task, so a route asked for meanwhile waits for one bank's
-	 * search rather than all of them.
+	 * Tells {@code listener}, on the client or pathfinding thread, how cheaply each bank is reached
+	 * (see {@link BankReach}). The banks are searched again only once the player's teleports change.
 	 */
 	public void requestBankReach(Consumer<Map<String, BankReach.Reach>> listener)
 	{
@@ -450,10 +448,7 @@ public class PathScheduler
 					}
 					BankReach next = new BankReach(pathfinderConfig, account, aStarRoutingStatic());
 					bankReach = next;
-					for (String name : next.names())
-					{
-						pathfindingExecutor.submit(() -> next.search(name));
-					}
+					pathfindingExecutor.submit(next::search);
 				}
 				bankReach.listen(listener);
 			}

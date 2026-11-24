@@ -33,6 +33,12 @@ public final class PreferredBanks
 		return String.join(",", new TreeSet<>(names));
 	}
 
+	/** The name of the bank at {@code tile}, or {@code null} where there is none. */
+	public static String name(int tile)
+	{
+		return NAMES_BY_TILE.get(tile);
+	}
+
 	/** The tiles of the named banks. */
 	public static Set<Integer> tiles(Set<String> preferred)
 	{

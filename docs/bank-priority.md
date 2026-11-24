@@ -48,11 +48,16 @@ pinned search filters the full list by name.
 Opening the section asks for each bank's reach (`BankReach`): its cheapest route
 from a tile with no walkable land, so the route must start with a teleport the
 player can cast. Each row notes that cost and the teleport, e.g. `13 · Amulet of
-glory`, and the full list sorts cheapest first, with banks no route reaches last.
-The reach is cached by the account's fingerprint, so reopening the section searches
-again only once the player's teleports change. Each bank is its own task on the
-pathfinding thread (about 25ms, at most 200ms), so a route asked for meanwhile
-waits for one bank, not all of them.
+glory`, and the full list sorts cheapest first, then banks over the limit, then
+banks no route reaches.
+
+It is one search for every bank (`AStarForwardSearch.settleTargets`), guided
+towards the nearest bank and stopped at a cost of 20 (`BankReach.LIMIT`). Banks
+further than that read "Over 20". The estimate never overestimates the cost to
+any one bank, so each bank is settled at its cheapest cost; `BankReachTest` checks
+this against a search per bank. It takes about 100–200ms on the pathfinding
+thread and is cached by the account's fingerprint, so reopening the section only
+searches again once the player's teleports change.
 
 ## Bank identity
 

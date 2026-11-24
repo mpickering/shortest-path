@@ -2,6 +2,7 @@ package shortestpath.pathfinder.astar;
 
 import java.util.*;
 import java.util.function.BooleanSupplier;
+import java.util.function.ObjIntConsumer;
 import lombok.*;
 import lombok.experimental.Accessors;
 import shortestpath.*;
@@ -65,12 +66,40 @@ public final class AStarForwardSearch
 	}
 
 	/**
+	 * Searches from {@code start} until every target within {@code maxCost} is settled, rather than
+	 * stopping at the first. {@code heuristic} estimates the nearest target, which never
+	 * overestimates the cost to any one target, so the first route {@code settled} hears for a
+	 * target tile is its cheapest. A tile can be heard again, once per bank visit state.
+	 */
+	public static void settleTargets(TargetOverlay target, PreparedHeuristic heuristic, int start,
+		BooleanSupplier cancelled, SearchRestrictions restrictions, StartOverlay startOverlay, int maxCost,
+		ObjIntConsumer<AStarRoute> settled)
+	{
+		if (heuristic == null || settled == null) throw new NullPointerException();
+		search(target, heuristic, start, cancelled, false, 1, restrictions, NO_PROGRESS, (tile, banked) -> true,
+			startOverlay, null, maxCost, settled);
+	}
+
+	/**
 	 * {@code reuse} searches for an alternative route, see {@link ReusePenalty}; {@code null} searches
 	 * by duration alone. The result's costs are durations either way.
 	 */
 	static Result search(TargetOverlay target, PreparedHeuristic heuristic, int start,
 		BooleanSupplier cancelled, boolean optimized, double heuristicWeight, SearchRestrictions restrictions,
 		Runnable progressed, GoalTest goal, StartOverlay startOverlay, ReusePenalty reuse)
+	{
+		return search(target, heuristic, start, cancelled, optimized, heuristicWeight, restrictions, progressed, goal,
+			startOverlay, reuse, CostArithmetic.INF, null);
+	}
+
+	/**
+	 * Stops once every route left costs more than {@code maxCost}. {@code settled} hears every target
+	 * popped and the search goes on; {@code null} stops at the first.
+	 */
+	private static Result search(TargetOverlay target, PreparedHeuristic heuristic, int start,
+		BooleanSupplier cancelled, boolean optimized, double heuristicWeight, SearchRestrictions restrictions,
+		Runnable progressed, GoalTest goal, StartOverlay startOverlay, ReusePenalty reuse, int maxCost,
+		ObjIntConsumer<AStarRoute> settled)
 	{
 		if (target == null || heuristic == null || cancelled == null || restrictions == null || progressed == null
 			|| goal == null || startOverlay == null)
@@ -111,6 +140,9 @@ public final class AStarForwardSearch
 				return Result.cancelled(ctx.counters.snapshot(ctx.bestBankCost[0]), startPath,
 					closest.path(ctx, startState, startPath), closest.cost());
 			int state = ctx.queue.state(), cost = ctx.queue.cost(), queuedPriority = ctx.queue.priority();
+			// Every route left costs more than the bound.
+			if (queuedPriority > maxCost)
+				break;
 			if (cost != ctx.best.get(state))
 	{ ctx.counters.staleEntries++; continue;
 	}
@@ -135,7 +167,11 @@ public final class AStarForwardSearch
 			}
 			ctx.counters.statesPopped++;
 			if (target.isTarget(tile) && goal.accepts(tile, banked))
-				return Result.reached(ctx.duration(state), state, ctx.counters.snapshot(ctx.bestBankCost[0]), ctx.reconstruct(startState, state));
+			{
+				if (settled == null)
+					return Result.reached(ctx.duration(state), state, ctx.counters.snapshot(ctx.bestBankCost[0]), ctx.reconstruct(startState, state));
+				settled.accept(ctx.reconstruct(startState, state), tile);
+			}
 			if (closest.consider(state, tile, cost))
 				progressed.run();
 			if (ctx.space.isBase(node))

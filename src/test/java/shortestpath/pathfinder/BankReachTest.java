@@ -1,6 +1,7 @@
 package shortestpath.pathfinder;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -10,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
 import net.runelite.api.Item;
@@ -20,6 +22,8 @@ import net.runelite.api.gameval.DBTableID;
 import net.runelite.api.gameval.InventoryID;
 import org.junit.Test;
 import shortestpath.TestShortestPathConfig;
+import shortestpath.WorldPointUtil;
+import shortestpath.pathfinder.astar.*;
 import shortestpath.requirement.PreferredBanks;
 import shortestpath.settings.TeleportationItem;
 
@@ -33,18 +37,51 @@ public class BankReachTest
 
 		assertEquals("Ring of dueling", reach.get("Castle Wars").getTeleport());
 		assertEquals("Crafting cape", reach.get("Crafting Guild").getTeleport());
-		reach.forEach((name, bank) -> assertNotNull(name + " starts with a teleport", bank.getTeleport()));
+		reach.forEach((name, bank) -> assertTrue(name + " starts with a teleport",
+			bank == BankReach.BEYOND || bank.getTeleport() != null));
+	}
+
+	/** The one search settles each bank at the cost a search for that bank alone finds. */
+	@Test
+	public void matchesASearchPerBank()
+	{
+		for (TeleportationItem items : new TeleportationItem[] {TeleportationItem.NONE, TeleportationItem.ALL})
+		{
+			PathfinderConfig config = config(items);
+			PreparedRoutingAccount account = config.prepareAStarRoutingAccount(true);
+			Map<String, BankReach.Reach> reach = reach(config);
+			RoutingStatic stat = TestWorldData.routingStatic();
+			SiteGraph graph = new SiteGraph(stat, account);
+			reach.forEach((name, bank) ->
+			{
+				int[] tiles = PreferredBanks.tiles(Set.of(name)).stream()
+					.filter(tile -> stat.siteIndex(tile) >= 0 && account.bankAccessible(tile))
+					.mapToInt(Integer::intValue).toArray();
+				PreparedTarget target = PreparedTarget.prepare(graph, config.getMap(), tiles);
+				AStarForwardSearch.Result alone = target.search(BankReach.NOWHERE, () -> false, 1,
+					AStarPathfinder.restrictions(config, Set.of()), AStarForwardSearch.NO_PROGRESS,
+					(tile, banked) -> true, StartOverlay.of(stat, config.getMap(), BankReach.NOWHERE));
+				if (bank == BankReach.BEYOND)
+					assertTrue(items + " " + name + " is beyond the limit", !alone.reached()
+						|| alone.cost() > BankReach.LIMIT);
+				else
+					assertEquals(items + " " + name, alone.cost(), bank.getCost());
+			});
+		}
 	}
 
 	@Test
-	public void fewerTeleportsCostMore()
+	public void noBankIsInTheWilderness()
 	{
-		Map<String, BankReach.Reach> all = reach(config(TeleportationItem.ALL));
-		Map<String, BankReach.Reach> none = reach(config(TeleportationItem.NONE));
+		PreferredBanks.tiles(Set.copyOf(PreferredBanks.NAMES)).forEach(tile ->
+			assertFalse(WorldPointUtil.unpackWorldPoint(tile).toString(), WildernessChecker.isInWilderness(tile)));
+	}
 
-		assertTrue(none.get("Castle Wars").getCost() >= all.get("Castle Wars").getCost());
-		assertTrue("the Crafting Guild needs its cape", !none.containsKey("Crafting Guild")
-			|| none.get("Crafting Guild").getCost() > all.get("Crafting Guild").getCost());
+	@Test
+	public void banksPastTheLimitAreBeyondIt()
+	{
+		assertTrue(reach(config(TeleportationItem.ALL)).get("Crafting Guild").getCost() <= BankReach.LIMIT);
+		assertEquals("without its cape", BankReach.BEYOND, reach(config(TeleportationItem.NONE)).get("Crafting Guild"));
 	}
 
 	@Test
@@ -56,7 +93,7 @@ public class BankReachTest
 		List<Map<String, BankReach.Reach>> answers = new ArrayList<>();
 		reach.listen(answers::add);
 		reach.cancel();
-		PreferredBanks.NAMES.forEach(reach::search);
+		reach.search();
 		assertEquals(List.of(), answers);
 	}
 
@@ -66,8 +103,8 @@ public class BankReachTest
 			TestWorldData::routingStatic);
 		List<Map<String, BankReach.Reach>> answers = new ArrayList<>();
 		reach.listen(answers::add);
-		PreferredBanks.NAMES.forEach(reach::search);
-		assertEquals("answers once every bank is searched", 1, answers.size());
+		reach.search();
+		assertEquals("answers once the search ends", 1, answers.size());
 		return answers.get(0);
 	}
 
