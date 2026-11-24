@@ -1782,6 +1782,23 @@ public class ShortestPathPanelLayoutTest
 			shown.subList(shown.indexOf("Preferred"), shown.indexOf("All banks") + 1));
 	}
 
+	@Test
+	public void banksListCheapestToTeleportToFirstWithTheTeleport()
+	{
+		newPanel();
+		List<String> shown = shownBanks();
+		assertEquals(PreferredBanks.BY_TELEPORT, shown.subList(shown.indexOf("All banks") + 1, shown.size()));
+		PreferredBanks.Teleport edgeville = PreferredBanks.TELEPORTS.get("Edgeville");
+		assertTrue(bankLabel("Edgeville").getText().contains(edgeville.getCost() + " · " + edgeville.getName()));
+		assertTrue(bankLabel("Clan Hall").getText().contains("No teleport route"));
+	}
+
+	private JLabel bankLabel(String name)
+	{
+		return (JLabel) ((BorderLayout) bankCheckbox(name).getParent().getLayout())
+			.getLayoutComponent(BorderLayout.CENTER);
+	}
+
 	/** The names of the rows the Banks section shows, in order. */
 	private List<String> shownBanks()
 	{
