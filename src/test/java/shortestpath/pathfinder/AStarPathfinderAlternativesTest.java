@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -111,7 +113,7 @@ public class AStarPathfinderAlternativesTest
 		when(config.getMap()).thenReturn(collision);
 		when(config.isTransportDestination(TARGET)).thenReturn(true);
 		when(config.getCalculationCutoffMillis()).thenReturn(10_000L);
-		when(config.prepareAStarRoutingAccount(true, false)).thenReturn(PreparedRoutingAccount.compile(
+		when(config.prepareAStarRoutingAccount(eq(true), eq(false), anyInt())).thenReturn(PreparedRoutingAccount.compile(
 			TransportAvailabilityFixture.of(transports), TransportAvailabilityFixture.of(), false, Set.of(), 0, java.util.Set.of(), 0, true,
 			ignored -> 0));
 		AStarPathfinder search = new AStarPathfinder(config, RoutingStaticTestFixture.create(), null, START,
