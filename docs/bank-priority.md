@@ -45,7 +45,8 @@ Ferox Enclave                          [x]
 The checked banks repeat under Preferred so they show without scrolling. The
 pinned search filters the full list by name.
 
-Opening the section asks for each bank's reach (`BankReach`): its cheapest route
+Opening the section asks for each bank's reach (`BankReach`): its cheapest route,
+setting out with everything the bank path would carry, as from the player's bank,
 from a tile with no walkable land, so the route must start with a teleport the
 player can cast. Each row notes that cost and the teleport, e.g. `13 · Amulet of
 glory`, and the full list sorts cheapest first, then banks over the limit, then

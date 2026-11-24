@@ -8,9 +8,10 @@ import shortestpath.pathfinder.astar.*;
 import shortestpath.requirement.PreferredBanks;
 
 /**
- * How cheaply the player reaches each bank from anywhere: the cheapest teleport they can cast, then
- * the travel to the bank. One search from a tile with no walkable land, so every route starts with
- * a teleport cast from anywhere, settles every bank within {@link #LIMIT}.
+ * How cheaply the player reaches each bank from anywhere: the cheapest teleport they can cast with
+ * what they carry or keep in the bank, then the travel to the bank. One search from a tile with no
+ * walkable land, so every route starts with a teleport cast from anywhere, settles every bank within
+ * {@link #LIMIT}.
  *
  * <p>The account and restrictions are taken when this is created, on the client thread like a
  * route's; {@link #search} then runs on the pathfinding thread.
@@ -43,7 +44,7 @@ public final class BankReach
 	{
 		this.routingStatic = routingStatic;
 		this.collision = config.getMap();
-		this.account = config.prepareAStarRoutingAccount(true);
+		this.account = config.prepareBankedAStarRoutingAccount();
 		this.restrictions = AStarPathfinder.restrictions(config, Set.of());
 	}
 
