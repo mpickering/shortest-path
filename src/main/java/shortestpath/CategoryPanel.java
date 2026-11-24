@@ -120,12 +120,6 @@ class CategoryPanel extends JPanel
 		content.add(row.component);
 	}
 
-	/** Reorders the rows from {@code from} on; the next {@link #applyQuery} shows the new order. */
-	void sortRows(int from, Comparator<SearchRow> order)
-	{
-		rows.subList(from, rows.size()).sort(order);
-	}
-
 	/**
 	 * The rows matching {@code query} (already lowercased): every row when
 	 * the query is empty or hits the section's own name/alias, otherwise

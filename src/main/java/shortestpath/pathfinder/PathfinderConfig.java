@@ -374,17 +374,6 @@ public class PathfinderConfig
 			this::getAdditionalTransportCost);
 	}
 
-	/**
-	 * As {@link #prepareAStarRoutingAccount(boolean)}, but setting out with everything the bank
-	 * path would carry, as from the player's bank.
-	 */
-	public PreparedRoutingAccount prepareBankedAStarRoutingAccount()
-	{
-		TransportAvailability banked = getTransportAvailability(BankVisitState.BANKED);
-		return PreparedRoutingAccount.compile(banked, banked, includeBankPath, accessibleBankTiles, bankVisitCost,
-			preferredBankTiles, otherBankCost, true, this::getAdditionalTransportCost);
-	}
-
 	public boolean hasDestination(String destinationType)
 	{
 		return destinations.containsKey(destinationType);

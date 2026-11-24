@@ -229,8 +229,6 @@ public class ShortestPathPlugin extends Plugin
 			spriteManager, itemState, eventBus, this);
 		ShortestPathPanel routesPanel = panel;
 		routesPanel.onRouteChosen(scheduler::selectRoute);
-		routesPanel.onBanksShown(() -> scheduler.requestBankReach(
-			reach -> SwingUtilities.invokeLater(() -> routesPanel.showBankReach(reach))));
 		scheduler.setRoutesListener(() ->
 		{
 			List<RouteChoices.Choice> choices = RouteChoices.choices(scheduler.getActiveSearch());

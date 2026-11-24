@@ -164,7 +164,7 @@ public final class AStarPathfinder implements ActiveSearch
 	 * always-blocked region, each lifted when a target lies inside the gated area (the user asked
 	 * for that tile, so the route must be allowed to reach it).
 	 */
-	static SearchRestrictions restrictions(PathfinderConfig config, Set<Integer> targets)
+	private static SearchRestrictions restrictions(PathfinderConfig config, Set<Integer> targets)
 	{
 		boolean avoidWilderness = config.isAvoidWilderness() && !WildernessChecker.isInWilderness(targets);
 		LeagueModeState league = config.getLeagueModeState();

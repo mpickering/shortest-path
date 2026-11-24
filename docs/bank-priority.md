@@ -42,23 +42,8 @@ Aldarin                                [ ]
 Ferox Enclave                          [x]
 ```
 
-The checked banks repeat under Preferred so they show without scrolling. The
-pinned search filters the full list by name.
-
-Opening the section asks for each bank's reach (`BankReach`): its cheapest route,
-setting out with everything the bank path would carry, as from the player's bank,
-from a tile with no walkable land, so the route must start with a teleport the
-player can cast. Each row notes that cost and the teleport, e.g. `13 · Amulet of
-glory`, and the full list sorts cheapest first, then banks over the limit, then
-banks no route reaches.
-
-It is one search for every bank (`AStarForwardSearch.settleTargets`), guided
-towards the nearest bank and stopped at a cost of 30 (`BankReach.LIMIT`). Banks
-further than that read "Over 30". The estimate never overestimates the cost to
-any one bank, so each bank is settled at its cheapest cost; `BankReachTest` checks
-this against a search per bank. It takes about 100–200ms on the pathfinding
-thread and is cached by the account's fingerprint, so reopening the section only
-searches again once the player's teleports change.
+The checked banks repeat under Preferred so they show without scrolling. Rows
+are alphabetical, and the pinned search filters the full list by name.
 
 ## Bank identity
 
