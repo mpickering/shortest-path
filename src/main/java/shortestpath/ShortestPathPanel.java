@@ -364,38 +364,7 @@ public class ShortestPathPanel extends PluginPanel
 		CategoryPanel banks = new CategoryPanel("Banks", "preferred banks", this::showHome);
 		categories.add(banks);
 
-		// Routes only bank with the setting on, so say why preferring a bank changes nothing.
-		JComponent bankingOff = RestrictionListPanel.hintLabel(html("Routes only visit a bank when "
-			+ configName("includeBankPath") + " is on in Settings."));
-		banks.addRow(bankingOff, "Banking off", searchable(configName("includeBankPath")));
-		Runnable syncBankingOff = () ->
-		{
-			bankingOff.setVisible(!Boolean.TRUE.equals(settings.configured("includeBankPath")));
-			banks.applyQuery(currentQuery);
-		};
-		registerConfigListener("includeBankPath", syncBankingOff);
-
 		banks.addRow(spinnerRow("costOtherBanks"));
-
-		// The checked banks repeat under a Preferred caption so they show without scrolling.
-		// Each copy is hidden while its bank is unchecked, and searches match only the full list.
-		SearchRow preferredCaption = captionRow("Preferred", configName(PREFERRED_BANKS_KEY));
-		banks.addRow(preferredCaption);
-		Map<String, JComponent> preferredCopies = new HashMap<>();
-		for (String name : PreferredBanks.NAMES)
-		{
-			JComponent copy = bankRow(name).component;
-			preferredCopies.put(name, copy);
-			banks.addRow(copy, name, "");
-		}
-		Runnable syncPreferred = () ->
-		{
-			Set<String> preferred = preferredBanks();
-			preferredCaption.component.setVisible(!preferred.isEmpty());
-			preferredCopies.forEach((name, copy) -> copy.setVisible(preferred.contains(name)));
-			banks.applyQuery(currentQuery);
-		};
-		registerConfigListener(PREFERRED_BANKS_KEY, syncPreferred);
 
 		// Cheapest to teleport to first, so the banks players use show without scrolling.
 		banks.addRow(captionRow("All banks", configName(PREFERRED_BANKS_KEY)));
@@ -403,8 +372,6 @@ public class ShortestPathPanel extends PluginPanel
 		{
 			banks.addRow(bankRow(name));
 		}
-		syncBankingOff.run();
-		syncPreferred.run();
 	}
 
 	private SearchRow bankRow(String name)

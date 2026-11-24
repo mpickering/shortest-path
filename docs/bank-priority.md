@@ -20,8 +20,7 @@ max cape, Ferox via ring of dueling). A route that sends them to Edgeville to sa
 - The threshold applies against *not banking* too: a bank the player has not
   preferred must also save the threshold over a route that skips banking.
 - **Only applies when the route banks**, that is when Include Path To Bank is on,
-  or the target's items are in the bank. The Banks section says so while
-  Include Path To Bank is off.
+  or the target's items are in the bank.
 - A preferred bank the player can't use (quest, varbit) is never visited, like
   any inaccessible bank.
 
@@ -31,11 +30,7 @@ A **Banks** tile on the landing grid, after Player-Owned House. Its count line
 reads "None preferred" or "2 preferred". The section holds:
 
 ```
-Routes only visit a bank when Include Path To Bank is on in Settings.   <- only while it is off
 Other Bank Threshold                [ 20 ]
-Preferred                                     <- only while a bank is checked
-Ferox Enclave                          [x]
-  27 · Ring of returning
 All banks
 Hallowed Sepulchre                     [ ]
   8 · Hallowed crystal shard
@@ -44,8 +39,7 @@ Clan Hall                              [ ]
   No teleport route
 ```
 
-The checked banks repeat under Preferred so they show without scrolling. Under
-each name is the cost of the cheapest route there from anywhere and the teleport
+Under each name is the cost of the cheapest route there from anywhere and the teleport
 it starts with. The full list sorts by that cost, banks no teleport reaches last,
 and the pinned search filters it by name.
 

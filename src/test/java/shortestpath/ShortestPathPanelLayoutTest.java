@@ -1745,41 +1745,9 @@ public class ShortestPathPanelLayoutTest
 		assertFalse(bankCheckbox("Edgeville").isSelected());
 	}
 
-	@Test
-	public void banksSectionSaysWhenRoutesDoNotBank()
-	{
-		newPanel();
-		assertTrue("Include Path To Bank is off", banksCategory().rows().get(0).component.isVisible());
-		newPanel(ItemStateTestServices.forTesting(), saved -> saved.setIncludeBankPathValue(true));
-		assertFalse(banksCategory().rows().get(0).component.isVisible());
-	}
-
 	private CategoryPanel banksCategory()
 	{
 		return panel.categories().get(3);
-	}
-
-	@Test
-	public void preferredBanksRepeatAboveTheFullList() throws Exception
-	{
-		newPanel();
-		assertFalse("no Preferred caption while none are", shownBanks().contains("Preferred"));
-
-		bankCheckbox("Ferox Enclave").doClick();
-		bankCheckbox("Edgeville").doClick();
-		List<String> shown = shownBanks();
-		assertEquals(List.of("Preferred", "Edgeville", "Ferox Enclave", "All banks"),
-			shown.subList(shown.indexOf("Preferred"), shown.indexOf("All banks") + 1));
-		assertEquals("each bank once in the full list", PreferredBanks.NAMES.size() + 6, shown.size());
-
-		setSearchText("ferox");
-		assertEquals("searches find a bank once", List.of("Ferox Enclave"), shownBanks());
-		setSearchText("");
-
-		bankCheckbox("Ferox Enclave").doClick();
-		shown = shownBanks();
-		assertEquals(List.of("Preferred", "Edgeville", "All banks"),
-			shown.subList(shown.indexOf("Preferred"), shown.indexOf("All banks") + 1));
 	}
 
 	@Test
@@ -1799,20 +1767,16 @@ public class ShortestPathPanelLayoutTest
 			.getLayoutComponent(BorderLayout.CENTER);
 	}
 
-	/** The names of the rows the Banks section shows, in order. */
+	/** The names of the Banks section's rows, in order. */
 	private List<String> shownBanks()
 	{
-		List<Component> shown = List.of(contentOf(banksCategory()).getComponents());
-		return banksCategory().rows().stream().filter(row -> shown.contains(row.component))
-			.sorted(java.util.Comparator.comparingInt(row -> shown.indexOf(row.component)))
-			.map(row -> row.display).collect(Collectors.toList());
+		return banksCategory().rows().stream().map(row -> row.display).collect(Collectors.toList());
 	}
 
-	/** The bank's checkbox in the All banks list. */
 	private JCheckBox bankCheckbox(String name)
 	{
 		return banksCategory().rows().stream()
-			.filter(row -> name.equals(row.display) && !row.text.isEmpty())
+			.filter(row -> name.equals(row.display))
 			.map(row -> (JCheckBox) ((BorderLayout) row.component.getLayout())
 				.getLayoutComponent(BorderLayout.EAST))
 			.findFirst().orElseThrow(() -> new AssertionError("no bank row " + name));
