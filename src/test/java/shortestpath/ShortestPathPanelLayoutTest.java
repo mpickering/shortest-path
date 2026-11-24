@@ -26,6 +26,7 @@ import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -70,6 +71,7 @@ import shortestpath.items.ItemStateService;
 import shortestpath.items.ItemStateTestServices;
 import shortestpath.poh.JewelleryBoxTier;
 import shortestpath.poh.PohNexusPortal;
+import shortestpath.pathfinder.BankReach;
 import shortestpath.requirement.PreferredBanks;
 import shortestpath.requirement.TeleportRestriction;
 import shortestpath.settings.Settings;
@@ -1780,6 +1782,31 @@ public class ShortestPathPanelLayoutTest
 		shown = shownBanks();
 		assertEquals(List.of("Preferred", "Edgeville", "All banks"),
 			shown.subList(shown.indexOf("Preferred"), shown.indexOf("All banks") + 1));
+	}
+
+	@Test
+	public void openingBanksAsksForTheirReachAndSortsByIt()
+	{
+		newPanel();
+		int[] asked = {0};
+		panel.onBanksShown(() -> asked[0]++);
+		tileButtonsIn(homeView()).get(3).doClick();
+		assertEquals("opening Banks asks for the reach", 1, asked[0]);
+
+		panel.showBankReach(Map.of("Edgeville", new BankReach.Reach(13, "Amulet of glory"),
+			"Ferox Enclave", new BankReach.Reach(27, "Ring of returning")));
+		List<String> shown = shownBanks();
+		assertEquals("cheapest first, then the unreached alphabetically",
+			List.of("All banks", "Edgeville", "Ferox Enclave", "Al Kharid"),
+			shown.subList(shown.indexOf("All banks"), shown.indexOf("All banks") + 4));
+		assertTrue(bankLabel("Edgeville").getText().contains("13 · Amulet of glory"));
+		assertTrue(bankLabel("Al Kharid").getText().contains("No route found"));
+	}
+
+	private JLabel bankLabel(String name)
+	{
+		return (JLabel) ((BorderLayout) bankCheckbox(name).getParent().getLayout())
+			.getLayoutComponent(BorderLayout.CENTER);
 	}
 
 	/** The names of the rows the Banks section shows, in order. */

@@ -5,6 +5,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.awt.image.BufferedImage;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.function.Consumer;
 import java.util.function.IntUnaryOperator;
 import java.util.function.Supplier;
 import javax.inject.*;
@@ -20,6 +21,7 @@ import shortestpath.WorldPointUtil;
 import shortestpath.pathfinder.*;
 import shortestpath.pathfinder.sailing.*;
 import shortestpath.pathfinder.astar.AStarRoutingSession;
+import shortestpath.pathfinder.astar.PreparedRoutingAccount;
 import shortestpath.sailing.*;
 
 /**
@@ -69,6 +71,8 @@ public class PathScheduler
 	private volatile ActiveSearch pathfinder;
 	private AStarRoutingStaticProvider aStarRoutingStatic;
 	private final AStarRoutingSession aStarRoutingSession = new AStarRoutingSession();
+	// The latest bank reach, finished or still searching; guarded by pathfinderMutex.
+	private BankReach bankReach;
 	@Getter(AccessLevel.PACKAGE) private boolean startPointSet = false;
 	// Where the boat sat within its tile when the sailing search started, in local units from the tile centre
 	@Getter private volatile int sailingPivotX;
@@ -417,6 +421,46 @@ public class PathScheduler
 	}
 
 	/**
+	 * Tells {@code listener}, on the client or pathfinding thread, how cheaply each bank is reached (see
+	 * {@link BankReach}). The banks are searched again only once the player's teleports have
+	 * changed. Each bank is its own task, so a route asked for meanwhile waits for one bank's
+	 * search rather than all of them.
+	 */
+	public void requestBankReach(Consumer<Map<String, BankReach.Reach>> listener)
+	{
+		clientThread.invokeLater(() ->
+		{
+			synchronized (pathfinderMutex)
+			{
+				if (pathfindingExecutor == null)
+				{
+					return;
+				}
+				// As for a query, refresh only while nothing is searching.
+				if (queries.isEmpty() && (pathfinder == null || pathfinder.isDone()))
+				{
+					pathfinderConfig.refresh();
+				}
+				PreparedRoutingAccount account = pathfinderConfig.prepareAStarRoutingAccount(true);
+				if (bankReach == null || bankReach.fingerprint() != account.fingerprint())
+				{
+					if (bankReach != null)
+					{
+						bankReach.cancel();
+					}
+					BankReach next = new BankReach(pathfinderConfig, account, aStarRoutingStatic());
+					bankReach = next;
+					for (String name : next.names())
+					{
+						pathfindingExecutor.submit(() -> next.search(name));
+					}
+				}
+				bankReach.listen(listener);
+			}
+		});
+	}
+
+	/**
 	 * The engine a plugin-message query runs. A constructor failure still owes the caller a
 	 * result, so it becomes a finished {@code failed()} search carrying BACKEND_FAILURE
 	 * rather than an uncaught exception thrown across the client-thread hop.
@@ -487,6 +531,11 @@ public class PathScheduler
 		synchronized (pathfinderMutex)
 		{
 			cancelQueries("SHUTDOWN");
+			if (bankReach != null)
+			{
+				bankReach.cancel();
+				bankReach = null;
+			}
 			if (pathfindingExecutor != null)
 			{
 				pathfindingExecutor.shutdownNow();

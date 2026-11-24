@@ -29,6 +29,7 @@ import shortestpath.items.ItemStateService;
 import shortestpath.presentation.RouteChoices;
 import shortestpath.settings.*;
 import shortestpath.poh.*;
+import shortestpath.pathfinder.BankReach;
 import shortestpath.requirement.PreferredBanks;
 import shortestpath.transport.BalloonRoute;
 
@@ -155,6 +156,11 @@ public class ShortestPathPanel extends PluginPanel
 	private final JTextArea houseDebugText = new JTextArea();
 	private final List<Tile> tiles = new ArrayList<>();
 	private final RoutesSection routes = new RoutesSection();
+	private CategoryPanel banks;
+	// Both rows' labels for each bank, and where the full list starts in the Banks rows.
+	private final Map<String, List<JLabel>> bankLabels = new HashMap<>();
+	private int allBanksFrom;
+	private Runnable banksShown = () -> { };
 
 	/** Lists the routes to choose between, hiding the section when there are none. Swing thread only. */
 	void showRoutes(List<RouteChoices.Choice> choices)
@@ -165,6 +171,32 @@ public class ShortestPathPanel extends PluginPanel
 	void onRouteChosen(IntConsumer chosen)
 	{
 		routes.onChosen(chosen);
+	}
+
+	/** Runs each time the Banks section opens. */
+	void onBanksShown(Runnable shown)
+	{
+		banksShown = shown;
+	}
+
+	/**
+	 * Notes under each bank its cheapest route's cost and the teleport the route starts with, and
+	 * orders the full list cheapest first, banks no route reaches last. Swing thread only.
+	 */
+	void showBankReach(Map<String, BankReach.Reach> reach)
+	{
+		String gray = String.format("#%06x", ColorScheme.LIGHT_GRAY_COLOR.getRGB() & 0xffffff);
+		bankLabels.forEach((name, labels) ->
+		{
+			BankReach.Reach bank = reach.get(name);
+			// The cost first, so a narrow panel cuts the teleport rather than the number.
+			String note = bank == null ? "No route found"
+				: bank.getCost() + (bank.getTeleport() == null ? "" : " · " + bank.getTeleport());
+			labels.forEach(label -> label.setText(html(name + "<br><font color='" + gray + "'>" + note + "</font>")));
+		});
+		banks.sortRows(allBanksFrom, Comparator.comparing(row -> reach.get(row.display),
+			Comparator.nullsLast(Comparator.comparingInt(BankReach.Reach::getCost))));
+		banks.applyQuery(currentQuery);
 	}
 
 	ShortestPathPanel(Settings settings, Client client,
@@ -359,7 +391,7 @@ public class ShortestPathPanel extends PluginPanel
 	 */
 	private void buildBanksCategory()
 	{
-		CategoryPanel banks = new CategoryPanel("Banks", "preferred banks", this::showHome);
+		banks = new CategoryPanel("Banks", "preferred banks", this::showHome);
 		categories.add(banks);
 
 		// Routes only bank with the setting on, so say why preferring a bank changes nothing.
@@ -396,6 +428,7 @@ public class ShortestPathPanel extends PluginPanel
 		registerConfigListener(PREFERRED_BANKS_KEY, syncPreferred);
 
 		banks.addRow(captionRow("All banks", configName(PREFERRED_BANKS_KEY)));
+		allBanksFrom = banks.rows().size();
 		for (String name : PreferredBanks.NAMES)
 		{
 			banks.addRow(bankRow(name));
@@ -424,7 +457,10 @@ public class ShortestPathPanel extends PluginPanel
 			})),
 			() -> preferred.setSelected(preferredBanks().contains(name)),
 			null);
-		return labeledRow(name, description, preferred);
+		SearchRow row = labeledRow(name, description, preferred);
+		bankLabels.computeIfAbsent(name, key -> new ArrayList<>()).add((JLabel) ((BorderLayout) row.component.getLayout())
+			.getLayoutComponent(BorderLayout.CENTER));
+		return row;
 	}
 
 	private Set<String> preferredBanks()
@@ -580,6 +616,10 @@ public class ShortestPathPanel extends PluginPanel
 	private void showSection(CategoryPanel category)
 	{
 		((CardLayout) body.getLayout()).show(body, category.categoryName());
+		if (category == banks)
+		{
+			banksShown.run();
+		}
 	}
 
 	/**

@@ -42,8 +42,17 @@ Aldarin                                [ ]
 Ferox Enclave                          [x]
 ```
 
-The checked banks repeat under Preferred so they show without scrolling. Rows
-are alphabetical, and the pinned search filters the full list by name.
+The checked banks repeat under Preferred so they show without scrolling. The
+pinned search filters the full list by name.
+
+Opening the section asks for each bank's reach (`BankReach`): its cheapest route
+from a tile with no walkable land, so the route must start with a teleport the
+player can cast. Each row notes that cost and the teleport, e.g. `13 · Amulet of
+glory`, and the full list sorts cheapest first, with banks no route reaches last.
+The reach is cached by the account's fingerprint, so reopening the section searches
+again only once the player's teleports change. Each bank is its own task on the
+pathfinding thread (about 25ms, at most 200ms), so a route asked for meanwhile
+waits for one bank, not all of them.
 
 ## Bank identity
 
