@@ -31,7 +31,6 @@ reads "None preferred" or "2 preferred". The section holds:
 
 ```
 Other Bank Threshold                [ 20 ]
-All banks
 Hallowed Sepulchre                     [ ]
   8 · Hallowed crystal shard
 …

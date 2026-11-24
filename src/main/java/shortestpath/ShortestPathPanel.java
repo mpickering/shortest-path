@@ -367,7 +367,6 @@ public class ShortestPathPanel extends PluginPanel
 		banks.addRow(spinnerRow("costOtherBanks"));
 
 		// Cheapest to teleport to first, so the banks players use show without scrolling.
-		banks.addRow(captionRow("All banks", configName(PREFERRED_BANKS_KEY)));
 		for (String name : PreferredBanks.BY_TELEPORT)
 		{
 			banks.addRow(bankRow(name));

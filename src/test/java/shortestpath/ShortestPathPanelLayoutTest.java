@@ -1755,7 +1755,7 @@ public class ShortestPathPanelLayoutTest
 	{
 		newPanel();
 		List<String> shown = shownBanks();
-		assertEquals(PreferredBanks.BY_TELEPORT, shown.subList(shown.indexOf("All banks") + 1, shown.size()));
+		assertEquals(PreferredBanks.BY_TELEPORT, shown.subList(1, shown.size()));
 		PreferredBanks.Teleport edgeville = PreferredBanks.TELEPORTS.get("Edgeville");
 		assertTrue(bankLabel("Edgeville").getText().contains(edgeville.getCost() + " · " + edgeville.getName()));
 		assertTrue(bankLabel("Clan Hall").getText().contains("No teleport route"));
