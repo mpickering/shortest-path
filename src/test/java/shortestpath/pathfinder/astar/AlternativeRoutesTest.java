@@ -139,7 +139,7 @@ public class AlternativeRoutesTest
 			int expected = dijkstra(tiles, transports, penalty, start, target);
 			PreparedRoutingAccount account = PreparedRoutingAccount.compile(
 				TransportAvailabilityFixture.of(transports.toArray(new Transport[0])),
-				TransportAvailabilityFixture.of(), false, Set.of(), 0, true, ignored -> 0);
+				TransportAvailabilityFixture.of(), false, Set.of(), 0, java.util.Set.of(), 0, true, ignored -> 0);
 			TargetOverlay overlay = new TargetOverlay(new SiteGraph(routingStatic(tiles), account), emptyCollision(), target);
 			AStarForwardSearch.Result found = AStarForwardSearch.search(overlay,
 				PreparedHeuristic.prepare(overlay, ReverseLabels.computeSparse(overlay)), start, () -> false, false, 1,
@@ -195,7 +195,7 @@ public class AlternativeRoutesTest
 	private static List<AlternativeRoutes.Alternative> alternatives(int max, Transport... transports)
 	{
 		PreparedRoutingAccount account = PreparedRoutingAccount.compile(TransportAvailabilityFixture.of(transports),
-			TransportAvailabilityFixture.of(), false, Set.of(), 0, true, ignored -> 0);
+			TransportAvailabilityFixture.of(), false, Set.of(), 0, java.util.Set.of(), 0, true, ignored -> 0);
 		TargetOverlay overlay = new TargetOverlay(new SiteGraph(routingStatic(), account), emptyCollision(), TARGET);
 		PreparedHeuristic heuristic = PreparedHeuristic.prepare(overlay, ReverseLabels.computeSparse(overlay));
 		PreparedTarget target = new PreparedTarget(overlay, heuristic, 0, 0);

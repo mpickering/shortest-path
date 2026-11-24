@@ -112,7 +112,7 @@ public class AStarPathfinderAlternativesTest
 		when(config.isTransportDestination(TARGET)).thenReturn(true);
 		when(config.getCalculationCutoffMillis()).thenReturn(10_000L);
 		when(config.prepareAStarRoutingAccount(true, false)).thenReturn(PreparedRoutingAccount.compile(
-			TransportAvailabilityFixture.of(transports), TransportAvailabilityFixture.of(), false, Set.of(), 0, true,
+			TransportAvailabilityFixture.of(transports), TransportAvailabilityFixture.of(), false, Set.of(), 0, java.util.Set.of(), 0, true,
 			ignored -> 0));
 		AStarPathfinder search = new AStarPathfinder(config, RoutingStaticTestFixture.create(), null, START,
 			Set.of(TARGET), null, 1);
