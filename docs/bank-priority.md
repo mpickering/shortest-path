@@ -33,13 +33,17 @@ reads "None preferred" or "2 preferred". The section holds:
 ```
 Routes only visit a bank when Include Path To Bank is on in Settings.   <- only while it is off
 Other Bank Threshold                [ 20 ]
+Preferred                                     <- only while a bank is checked
+Ferox Enclave                          [x]
+All banks
 Al Kharid                              [ ]
 Aldarin                                [ ]
 …
 Ferox Enclave                          [x]
 ```
 
-Rows are alphabetical, and the pinned search filters them by name.
+The checked banks repeat under Preferred so they show without scrolling. Rows
+are alphabetical, and the pinned search filters the full list by name.
 
 ## Bank identity
 

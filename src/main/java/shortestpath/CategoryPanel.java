@@ -201,7 +201,8 @@ class CategoryPanel extends JPanel
 					}
 				}
 			}
-			if (query.isEmpty() || nameMatch || row.text.contains(query))
+			// DynamicGridLayout spaces hidden components too, so a hidden row stays out.
+			if (row.component.isVisible() && (query.isEmpty() || nameMatch || row.text.contains(query)))
 			{
 				content.add(row.component);
 				// A match on a detail label (not the component's own name)
