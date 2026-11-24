@@ -52,8 +52,8 @@ glory`, and the full list sorts cheapest first, then banks over the limit, then
 banks no route reaches.
 
 It is one search for every bank (`AStarForwardSearch.settleTargets`), guided
-towards the nearest bank and stopped at a cost of 20 (`BankReach.LIMIT`). Banks
-further than that read "Over 20". The estimate never overestimates the cost to
+towards the nearest bank and stopped at a cost of 30 (`BankReach.LIMIT`). Banks
+further than that read "Over 30". The estimate never overestimates the cost to
 any one bank, so each bank is settled at its cheapest cost; `BankReachTest` checks
 this against a search per bank. It takes about 100–200ms on the pathfinding
 thread and is cached by the account's fingerprint, so reopening the section only

@@ -2,13 +2,11 @@ package shortestpath.pathfinder;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -84,28 +82,9 @@ public class BankReachTest
 		assertEquals("without its cape", BankReach.BEYOND, reach(config(TeleportationItem.NONE)).get("Crafting Guild"));
 	}
 
-	@Test
-	public void cancelledReachNeverAnswers()
-	{
-		PathfinderConfig config = config(TeleportationItem.ALL);
-		BankReach reach = new BankReach(config, config.prepareAStarRoutingAccount(true),
-			TestWorldData::routingStatic);
-		List<Map<String, BankReach.Reach>> answers = new ArrayList<>();
-		reach.listen(answers::add);
-		reach.cancel();
-		reach.search();
-		assertEquals(List.of(), answers);
-	}
-
 	private static Map<String, BankReach.Reach> reach(PathfinderConfig config)
 	{
-		BankReach reach = new BankReach(config, config.prepareAStarRoutingAccount(true),
-			TestWorldData::routingStatic);
-		List<Map<String, BankReach.Reach>> answers = new ArrayList<>();
-		reach.listen(answers::add);
-		reach.search();
-		assertEquals("answers once the search ends", 1, answers.size());
-		return answers.get(0);
+		return new BankReach(config, TestWorldData::routingStatic).search();
 	}
 
 	/** Every quest and skill, no items held, and the given teleport items allowed. */

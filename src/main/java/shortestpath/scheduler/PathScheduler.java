@@ -21,7 +21,6 @@ import shortestpath.WorldPointUtil;
 import shortestpath.pathfinder.*;
 import shortestpath.pathfinder.sailing.*;
 import shortestpath.pathfinder.astar.AStarRoutingSession;
-import shortestpath.pathfinder.astar.PreparedRoutingAccount;
 import shortestpath.sailing.*;
 
 /**
@@ -71,8 +70,9 @@ public class PathScheduler
 	private volatile ActiveSearch pathfinder;
 	private AStarRoutingStaticProvider aStarRoutingStatic;
 	private final AStarRoutingSession aStarRoutingSession = new AStarRoutingSession();
-	// The latest bank reach, finished or still searching; guarded by pathfinderMutex.
-	private BankReach bankReach;
+	// The latest bank reach, finished or still searching, and its account; guarded by pathfinderMutex.
+	private CompletableFuture<Map<String, BankReach.Reach>> bankReach;
+	private long bankReachFingerprint;
 	@Getter(AccessLevel.PACKAGE) private boolean startPointSet = false;
 	// Where the boat sat within its tile when the sailing search started, in local units from the tile centre
 	@Getter private volatile int sailingPivotX;
@@ -439,18 +439,14 @@ public class PathScheduler
 				{
 					pathfinderConfig.refresh();
 				}
-				PreparedRoutingAccount account = pathfinderConfig.prepareAStarRoutingAccount(true);
-				if (bankReach == null || bankReach.fingerprint() != account.fingerprint())
+				BankReach reach = new BankReach(pathfinderConfig, aStarRoutingStatic());
+				if (bankReach == null || bankReach.isCompletedExceptionally()
+					|| bankReachFingerprint != reach.fingerprint())
 				{
-					if (bankReach != null)
-					{
-						bankReach.cancel();
-					}
-					BankReach next = new BankReach(pathfinderConfig, account, aStarRoutingStatic());
-					bankReach = next;
-					pathfindingExecutor.submit(next::search);
+					bankReachFingerprint = reach.fingerprint();
+					bankReach = CompletableFuture.supplyAsync(reach::search, pathfindingExecutor);
 				}
-				bankReach.listen(listener);
+				bankReach.thenAccept(listener);
 			}
 		});
 	}
@@ -526,11 +522,7 @@ public class PathScheduler
 		synchronized (pathfinderMutex)
 		{
 			cancelQueries("SHUTDOWN");
-			if (bankReach != null)
-			{
-				bankReach.cancel();
-				bankReach = null;
-			}
+			bankReach = null;
 			if (pathfindingExecutor != null)
 			{
 				pathfindingExecutor.shutdownNow();

@@ -1,7 +1,6 @@
 package shortestpath.pathfinder;
 
 import java.util.*;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 import lombok.Value;
 import shortestpath.WorldPointUtil;
@@ -14,14 +13,14 @@ import shortestpath.requirement.PreferredBanks;
  * a teleport cast from anywhere, settles every bank within {@link #LIMIT}.
  *
  * <p>The account and restrictions are taken when this is created, on the client thread like a
- * route's. {@link #search} then runs on the pathfinding thread, and the listeners hear when it ends.
+ * route's; {@link #search} then runs on the pathfinding thread.
  */
 public final class BankReach
 {
 	/** Outside the wilderness, with no walkable tile near it. */
 	static final int NOWHERE = WorldPointUtil.packWorldPoint(0, 0, 0);
 	/** Banks further than this are only reported as beyond it, so the search stays small. */
-	public static final int LIMIT = 20;
+	public static final int LIMIT = 30;
 
 	/** A bank's cost and the item or spell its route teleports with first. */
 	@Value
@@ -39,16 +38,12 @@ public final class BankReach
 	private final PreparedRoutingAccount account;
 	// No bank is in the wilderness, so no bank lifts avoiding it.
 	private final SearchRestrictions restrictions;
-	// Guarded by this; null until the search ends.
-	private Map<String, Reach> reach;
-	private final List<Consumer<Map<String, Reach>>> listeners = new ArrayList<>();
-	private volatile boolean cancelled;
 
-	public BankReach(PathfinderConfig config, PreparedRoutingAccount account, Supplier<RoutingStatic> routingStatic)
+	public BankReach(PathfinderConfig config, Supplier<RoutingStatic> routingStatic)
 	{
 		this.routingStatic = routingStatic;
 		this.collision = config.getMap();
-		this.account = account;
+		this.account = config.prepareAStarRoutingAccount(true);
 		this.restrictions = AStarPathfinder.restrictions(config, Set.of());
 	}
 
@@ -58,26 +53,12 @@ public final class BankReach
 		return account.fingerprint();
 	}
 
-	/** The search stops, and the listeners never hear. */
-	public void cancel()
-	{
-		cancelled = true;
-	}
-
 	/**
-	 * Tells {@code listener} each bank's reach once the search ends: {@link #BEYOND} past the
-	 * {@link #LIMIT}, and absent for banks the player can't use or no route ever reaches.
+	 * Each bank's reach: {@link #BEYOND} past the {@link #LIMIT}, and absent for banks the player
+	 * can't use or routing never banks at. Stops early if the thread is interrupted.
 	 */
-	public synchronized void listen(Consumer<Map<String, Reach>> listener)
+	public Map<String, Reach> search()
 	{
-		if (reach != null) listener.accept(reach);
-		else listeners.add(listener);
-	}
-
-	/** Searches every bank at once; on the pathfinding thread. */
-	public void search()
-	{
-		if (cancelled) return;
 		RoutingStatic stat = routingStatic.get();
 		// Only the bank tiles routing banks at, as a route to bank would.
 		Map<Integer, String> names = new HashMap<>();
@@ -89,31 +70,20 @@ public final class BankReach
 		}
 		Map<String, Reach> found = new HashMap<>();
 		names.values().forEach(name -> found.put(name, BEYOND));
-		if (!names.isEmpty()) settle(stat, names, found);
-		List<Consumer<Map<String, Reach>>> waiting;
-		synchronized (this)
-		{
-			if (cancelled) return;
-			reach = Map.copyOf(found);
-			waiting = List.copyOf(listeners);
-			listeners.clear();
-		}
-		waiting.forEach(listener -> listener.accept(reach));
-	}
+		if (names.isEmpty()) return found;
 
-	/** Settles the named bank tiles within the limit into {@code found}. */
-	private void settle(RoutingStatic stat, Map<Integer, String> names, Map<String, Reach> found)
-	{
 		Set<String> settled = new HashSet<>();
 		// Guided towards the nearest bank, so teleports landing far from every bank are never walked from.
 		PreparedTarget targets = PreparedTarget.prepare(new SiteGraph(stat, account), collision,
 			names.keySet().stream().mapToInt(Integer::intValue).toArray());
-		AStarForwardSearch.settleTargets(targets.overlay(), targets.heuristic(), NOWHERE, () -> cancelled, restrictions,
-			StartOverlay.of(stat, collision, NOWHERE), LIMIT, (route, tile) ->
+		AStarForwardSearch.settleTargets(targets.overlay(), targets.heuristic(), NOWHERE,
+			Thread.currentThread()::isInterrupted, restrictions, StartOverlay.of(stat, collision, NOWHERE), LIMIT,
+			(route, tile) ->
 			{
 				String name = names.get(tile);
 				if (settled.add(name)) found.put(name, new Reach(route.cost(route.size() - 1), teleport(route)));
 			});
+		return found;
 	}
 
 	/** The item or spell alone: "Amulet of glory: Edgeville" under Edgeville says the bank twice. */
