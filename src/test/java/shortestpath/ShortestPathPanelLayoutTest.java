@@ -93,6 +93,8 @@ public class ShortestPathPanelLayoutTest
 	private Settings settings;
 	private ShortestPathPanel panel;
 	private Plugin plugin;
+	private Client client;
+	private ClientThread clientThread;
 	// Every item id passed to ItemManager.getImage while the panel builds —
 	// cards and tiles request their sprite through loadItemIcon, so an
 	// iconless control shows up as a missing request here.
@@ -160,8 +162,8 @@ public class ShortestPathPanelLayoutTest
 		}).when(configManager).setConfiguration(
 			any(String.class), any(String.class), any(Object.class));
 		settings = Settings.wrap(configManager, config);
-		Client client = mock(Client.class);
-		ClientThread clientThread = mock(ClientThread.class);
+		client = mock(Client.class);
+		clientThread = mock(ClientThread.class);
 		// The Owned filter's container reads post through clientThread.invoke;
 		// run them inline so a refresh completes on the test thread, leaving
 		// only the Swing rebuild for flushEdt().
@@ -1004,7 +1006,7 @@ public class ShortestPathPanelLayoutTest
 		newPanel(itemState);
 		flushEdt();
 
-		RestrictionListPanel restrictions = panel.restrictionListPanel();
+		RestrictionListPanel restrictions = newRestrictions(itemState, new boolean[]{true});
 		restrictions.setOwnedOnly(true);
 		flushEdt();
 
@@ -1013,6 +1015,121 @@ public class ShortestPathPanelLayoutTest
 
 		restrictions.setOwnedOnly(false);
 		flushEdt();
+	}
+
+	private RestrictionListPanel newRestrictions(ItemStateService itemState, boolean[] showing)
+	{
+		return new RestrictionListPanel(panel, settings, client,
+			clientThread, itemState, "teleport restrictions")
+		{
+			@Override
+			public boolean isShowing()
+			{
+				return showing[0];
+			}
+		};
+	}
+
+	private static void setRestrictionsShowing(RestrictionListPanel restrictions, boolean[] showing, boolean value)
+	{
+		showing[0] = value;
+		restrictions.dispatchEvent(new java.awt.event.HierarchyEvent(restrictions,
+			java.awt.event.HierarchyEvent.HIERARCHY_CHANGED, restrictions, null,
+			java.awt.event.HierarchyEvent.SHOWING_CHANGED));
+	}
+
+	@Test
+	public void ownedFilterOnlyRebuildsWhenFamiliesChange() throws Exception
+	{
+		newPanel();
+		flushEdt();
+		boolean[] showing = {true};
+		RestrictionListPanel restrictions = newRestrictions(ItemStateTestServices.forTesting(), showing);
+		flushEdt();
+		SwingUtilities.invokeAndWait(() -> restrictions.setOwnedOnly(true));
+		flushEdt();
+		java.util.concurrent.atomic.AtomicInteger changes = new java.util.concurrent.atomic.AtomicInteger();
+		restrictions.addContainerListener(new java.awt.event.ContainerAdapter()
+		{
+			@Override
+			public void componentAdded(java.awt.event.ContainerEvent event)
+			{
+				changes.incrementAndGet();
+			}
+
+			@Override
+			public void componentRemoved(java.awt.event.ContainerEvent event)
+			{
+				changes.incrementAndGet();
+			}
+		});
+
+		ItemContainer cloak = containerWith(new Item(13121, 1));
+		when(client.getItemContainer(net.runelite.api.gameval.InventoryID.INV)).thenReturn(cloak);
+		restrictions.refreshOwnedItems();
+		flushEdt();
+		assertTrue("acquiring a family rebuilds the list", changes.get() > 0);
+		assertTrue(restrictions.matchingLabels("").contains("Ardougne Cloaks"));
+		changes.set(0);
+
+		// Move the cloak into equipment, change its tier, and acquire unrelated gear.
+		ItemContainer gear = containerWith(new Item(ItemID.BRONZE_AXE, 2));
+		ItemContainer upgradedCloak = containerWith(new Item(13122, 1));
+		when(client.getItemContainer(net.runelite.api.gameval.InventoryID.INV)).thenReturn(gear);
+		when(client.getItemContainer(net.runelite.api.gameval.InventoryID.WORN)).thenReturn(upgradedCloak);
+		for (int i = 0; i < 20; i++)
+		{
+			restrictions.refreshOwnedItems();
+		}
+		flushEdt();
+		assertEquals("gear switches within owned families must not rebuild Swing rows", 0, changes.get());
+
+		SwingUtilities.invokeAndWait(() -> setRestrictionsShowing(restrictions, showing, false));
+		when(client.getItemContainer(net.runelite.api.gameval.InventoryID.WORN)).thenReturn(null);
+		org.mockito.Mockito.clearInvocations(client, clientThread);
+		for (int i = 0; i < 20; i++)
+		{
+			restrictions.refreshOwnedItems();
+		}
+		flushEdt();
+		org.mockito.Mockito.verifyNoInteractions(client, clientThread);
+		assertEquals("hidden sections must not rebuild", 0, changes.get());
+		SwingUtilities.invokeAndWait(() -> setRestrictionsShowing(restrictions, showing, true));
+		flushEdt();
+		assertTrue("reopening applies the pending family loss", changes.get() > 0);
+		assertTrue(restrictions.matchingLabels("").isEmpty());
+	}
+
+	@Test
+	public void ownershipReadsStopWhenListIsInactive() throws Exception
+	{
+		newPanel();
+		flushEdt();
+		boolean[] showing = {true};
+		RestrictionListPanel restrictions = newRestrictions(ItemStateTestServices.forTesting(), showing);
+		List<Runnable> queuedReads = new ArrayList<>();
+		doAnswer(i ->
+		{
+			queuedReads.add(i.getArgument(0));
+			return null;
+		}).when(clientThread).invoke(any(Runnable.class));
+		org.mockito.Mockito.clearInvocations(client, clientThread);
+
+		restrictions.refreshOwnedItems();
+		org.mockito.Mockito.verifyNoInteractions(client, clientThread);
+		SwingUtilities.invokeAndWait(() -> restrictions.setOwnedOnly(true));
+		assertEquals(1, queuedReads.size());
+		SwingUtilities.invokeAndWait(() -> setRestrictionsShowing(restrictions, showing, false));
+		queuedReads.remove(0).run();
+		org.mockito.Mockito.verifyNoInteractions(client);
+
+		config.setUseTeleportationItemsValue(TeleportationItem.NONE);
+		settings.onConfigChanged(event("useTeleportationItems"));
+		flushEdt();
+		org.mockito.Mockito.clearInvocations(client, clientThread);
+		SwingUtilities.invokeAndWait(() -> setRestrictionsShowing(restrictions, showing, true));
+		restrictions.refreshOwnedItems();
+		org.mockito.Mockito.verifyNoInteractions(client, clientThread);
 	}
 
 	@Test
