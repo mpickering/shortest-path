@@ -365,4 +365,25 @@ public class AStarPathfinderBlockedTargetTest
 		assertEquals(PathTerminationReason.SEARCH_EXHAUSTED, result.getTerminationReason());
 		assertEquals("an unreachable target must not explore any tile", 0, result.getNodesChecked());
 	}
+	@Test
+	public void snowyKnightUpperHunterAreaRequiresPlaneOne()
+	{
+		setup(2);
+		int start = WorldPointUtil.packWorldPoint(2729, 3713, 0);
+		for (int[] spawn : new int[][] {{2725, 3833}, {2708, 3815}, {2730, 3806}})
+		{
+			int wrongPlane = WorldPointUtil.packWorldPoint(spawn[0], spawn[1], 0);
+			int upperLevel = WorldPointUtil.packWorldPoint(spawn[0], spawn[1], 1);
+
+			PathfinderResult wrong = search(start, Set.of(wrongPlane)).getResult();
+			assertNotNull(wrong);
+			assertFalse("Hunter Rumours sends the upper-level spawn on plane zero", wrong.isReached());
+
+			PathfinderResult correct = search(start, Set.of(upperLevel)).getResult();
+			assertNotNull(correct);
+			assertTrue("the upper-level spawn is reachable on plane one", correct.isReached());
+			assertEquals(upperLevel, end(correct));
+		}
+	}
+
 }
