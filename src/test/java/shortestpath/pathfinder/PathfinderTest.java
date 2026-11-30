@@ -2969,6 +2969,38 @@ public class PathfinderTest
 	}
 
 	@Test
+	public void bankedSpellbookSwapRequires96MagicAndFollowsTheConfigKey()
+	{
+		String spell = "Spellbook Swap (Arceuus): Salve Graveyard Teleport";
+		config.set("useTeleportationSpells", true);
+		config.set("includeBankPath", true);
+		setupInventory();
+		setupEquipment();
+		setupConfig(QuestState.FINISHED, 95, TeleportationItem.INVENTORY_AND_BANK,
+			Map.of(VarbitID.SPELLBOOK, 2, VarbitID.ARCEUUS_SPELLBOOK_UNLOCKED, 1));
+		when(bank.getItems()).thenReturn(new Item[]{
+			new Item(ItemID.ASTRALRUNE, 3),
+			new Item(ItemID.COSMICRUNE, 2),
+			new Item(ItemID.LAWRUNE, 2),
+			new Item(ItemID.SOULRUNE, 2)});
+		pathfinderConfig.setItemStateService(itemState);
+		itemState.noteBankContainer(bank);
+		pathfinderConfig.refresh();
+		assertFalse(hasUsableTeleport(spell, BankVisitState.BANKED));
+
+		when(client.getBoostedSkillLevel(Skill.MAGIC)).thenReturn(96);
+		pathfinderConfig.refresh();
+		assertTrue(hasUsableTeleport(spell, BankVisitState.BANKED));
+		assertFalse(hasUsableTeleport(spell));
+		assertFalse("the normal spell needs the Arceuus spellbook",
+			hasUsableTeleport("Salve Graveyard Teleport", BankVisitState.BANKED));
+
+		config.set("useSpellbookSwap", false);
+		pathfinderConfig.refresh();
+		assertFalse(hasUsableTeleport(spell, BankVisitState.BANKED));
+	}
+
+	@Test
 	public void testWildernessRouteWithGloryAndRunesDoesNotUseSpellTooEarly()
 	{
 		// At this start point the route should use glory first because it becomes legal earlier and is closer to the eventual goal.
