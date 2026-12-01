@@ -147,16 +147,20 @@ public final class TeleportRestriction
 
 	/**
 	 * Every family the restriction checklist lists: the generated
-	 * {@link #loadFamilies()} rows plus the code-defined families for item
-	 * requirements that exist only as injected requirements. The generated
-	 * map keeps its invariant — every member id traces to a
-	 * {@code teleportation_items.tsv} {@code Items} cell — while the
-	 * checklist surface additionally covers ids no TSV row can own.
+	 * {@link #loadFamilies()} rows plus families whose requirements come
+	 * from outside {@code teleportation_items.tsv}.
 	 */
 	public static List<Family> checklistFamilies()
 	{
 		List<Family> families = new ArrayList<>(loadFamilies());
 		families.add(fairyStaffFamily());
+		Map<Integer, String> whistles = Map.of(
+			ItemID.HG_QUETZALWHISTLE_BASIC, "Basic quetzal whistle",
+			ItemID.HG_QUETZALWHISTLE_ENHANCED, "Enhanced quetzal whistle",
+			ItemID.HG_QUETZALWHISTLE_PERFECTED, "Perfected quetzal whistle",
+			ItemID.HG_QUETZALWHISTLE_PERFECTED_INFINITE, "Perfected quetzal whistle(i)");
+		families.add(new Family("Quetzal whistle", ItemID.HG_QUETZALWHISTLE_BASIC,
+			whistles.keySet(), whistles));
 		return Collections.unmodifiableList(families);
 	}
 
