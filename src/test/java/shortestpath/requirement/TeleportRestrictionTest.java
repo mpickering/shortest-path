@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.runelite.api.gameval.ItemID;
 import org.junit.Assert;
 import org.junit.Rule;
 import org.junit.Test;
@@ -561,9 +562,7 @@ public class TeleportRestrictionTest
 	/**
 	 * The staff family is checklist-only: the generated map's invariant —
 	 * every member id traces to a {@code teleportation_items.tsv} Items
-	 * cell — excludes it, so {@link TeleportRestriction#loadFamilies()} must
-	 * not return it while {@link TeleportRestriction#checklistFamilies()}
-	 * must add exactly it.
+	 * cell — excludes it from {@link TeleportRestriction#loadFamilies()}.
 	 */
 	@Test
 	public void fairyStaffFamilyIsChecklistOnlyNotGenerated()
@@ -577,10 +576,20 @@ public class TeleportRestrictionTest
 		}
 
 		List<TeleportRestriction.Family> checklist = TeleportRestriction.checklistFamilies();
-		Assert.assertEquals("the checklist adds exactly one code-defined family",
-			TeleportRestriction.loadFamilies().size() + 1, checklist.size());
-		Assert.assertTrue("the added family is the fairy staves",
+		Assert.assertTrue("the checklist includes the fairy staves",
 			checklist.stream().anyMatch(f -> f.name().equals("Fairy staves")));
+	}
+
+	@Test
+	public void quetzalWhistleChecklistEntryCoversEveryVariant()
+	{
+		TeleportRestriction.Family whistle = TeleportRestriction.checklistFamilies().stream()
+			.filter(f -> f.name().equals("Quetzal whistle"))
+			.findFirst().orElseThrow();
+
+		Assert.assertEquals(Set.of(ItemID.HG_QUETZALWHISTLE_BASIC,
+			ItemID.HG_QUETZALWHISTLE_ENHANCED, ItemID.HG_QUETZALWHISTLE_PERFECTED,
+			ItemID.HG_QUETZALWHISTLE_PERFECTED_INFINITE), whistle.memberItemIds());
 	}
 
 	private static TeleportRestriction.Family familyNamed(String name)
