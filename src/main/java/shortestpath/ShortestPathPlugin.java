@@ -24,6 +24,7 @@ import net.runelite.client.util.ImageUtil;
 import shortestpath.api.*;
 import shortestpath.items.ItemStateService;
 import shortestpath.overlay.*;
+import shortestpath.pathfinder.ActiveSearch;
 import shortestpath.pathfinder.PathfinderConfig;
 import shortestpath.poh.PohService;
 import shortestpath.presentation.PathAnnotator;
@@ -76,6 +77,8 @@ public class ShortestPathPlugin extends Plugin
 	private KeyManager keyManager;
 	@Inject
 	private PohService pohService;
+	@Inject
+	private HouseRouteProgress houseProgress;
 	@Inject
 	private SpiritTreeService spiritTrees;
 	@Inject
@@ -231,6 +234,7 @@ public class ShortestPathPlugin extends Plugin
 		// The singleton survives restarts; drop the live bank ref so session
 		// state cannot leak into the next enable.
 		itemState.reset();
+		houseProgress.reset();
 		// Same lifetime for the sailing snapshot — a stale aboard flag must
 		// not greet the next session before its first refresh publishes.
 		sailing.reset();
@@ -379,14 +383,17 @@ public class ShortestPathPlugin extends Plugin
 		// restart decision.
 		spiritTrees.onGameTick();
 
-		if (localPlayer == null || scheduler.getActiveSearch() == null)
+		ActiveSearch search = scheduler.getActiveSearch();
+		int location = localPlayer == null ? WorldPointUtil.UNDEFINED : WorldPointUtil.fromLocalInstance(client, localPlayer);
+		houseProgress.tick(search == null ? null : search.getPath(), location, settings.num(ConfigKey.RECALCULATE_DISTANCE));
+		if (localPlayer == null || search == null)
 		{
 			return;
 		}
 
 		LocalPoint boatPoint = WorldPointUtil.boatLocation(client, localPlayer);
 		WorldEntity boatEntity = WorldPointUtil.boat(client, localPlayer);
-		coordinator.offRouteTick(WorldPointUtil.fromLocalInstance(client, localPlayer),
+		coordinator.offRouteTick(location,
 			localPlayer.getAnimation() != -1,
 			boatPoint == null ? WorldPointUtil.UNDEFINED : WorldPointUtil.fromLocalInstance(client, boatPoint),
 			boatEntity == null ? WorldPointUtil.UNDEFINED

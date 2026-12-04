@@ -423,7 +423,7 @@ public class OverlayTranscriptTest
 		live.refresh(source);
 		renderState = new PathRenderState(scheduler, live, settings);
 		// PathTileOverlay's ctor is public — no rebinding needed.
-		tileOverlay = new PathTileOverlay(client, itemManager, settings, renderState, scheduler, annotator);
+		tileOverlay = new PathTileOverlay(client, itemManager, settings, renderState, scheduler, annotator, new HouseRouteProgress());
 
 		when(search.isSailing()).thenReturn(true);
 		PathfinderResult result = mock(PathfinderResult.class);

@@ -37,12 +37,14 @@ public class PathTileOverlay extends Overlay
 	private final PathRenderState renderState;
 	private final PathScheduler scheduler;
 	private final PathAnnotator annotator;
+	private final HouseRouteProgress houseProgress;
 	private int playerTileLabelOffset = 0;
 	private boolean teleportPulseDrawn = false;
+	private boolean pohExitLabelHandled;
 
 	@Inject
 	public PathTileOverlay(Client client, ItemManager itemManager, Settings settings,
-		PathRenderState renderState, PathScheduler scheduler, PathAnnotator annotator)
+		PathRenderState renderState, PathScheduler scheduler, PathAnnotator annotator, HouseRouteProgress houseProgress)
 	{
 		this.client = client;
 		this.itemManager = itemManager;
@@ -50,6 +52,7 @@ public class PathTileOverlay extends Overlay
 		this.renderState = renderState;
 		this.scheduler = scheduler;
 		this.annotator = annotator;
+		this.houseProgress = houseProgress;
 		setPosition(OverlayPosition.DYNAMIC);
 		setPriority(Overlay.PRIORITY_LOW);
 		setLayer(OverlayLayer.ABOVE_SCENE);
@@ -178,6 +181,7 @@ public class PathTileOverlay extends Overlay
 		ActiveSearch search = scheduler.getActiveSearch();
 		playerTileLabelOffset = 0;
 		teleportPulseDrawn = false;
+		pohExitLabelHandled = false;
 
 		if (settings.bool(ConfigKey.DRAW_TRANSPORTS))
 		{
@@ -746,7 +750,11 @@ public class PathTileOverlay extends Overlay
 		// When inside POH, only show the POH exit info once (not per-transport)
 		if (playerAndStepInsidePoh(player, playerLocalPoint, location))
 		{
-			drawPohExitLabel(graphics, location, path, pathIndex, playerLocalPoint);
+			if (!pohExitLabelHandled)
+			{
+				pohExitLabelHandled = true;
+				drawPohExitLabel(graphics, path);
+			}
 			return;
 		}
 
@@ -806,29 +814,19 @@ public class PathTileOverlay extends Overlay
 				WorldPointUtil.unpackWorldY(playerPackedPoint));
 	}
 
-	private void drawPohExitLabel(Graphics2D graphics, int location, List<PathStep> path,
-		int pathIndex, LocalPoint playerLocalPoint)
+	private void drawPohExitLabel(Graphics2D graphics, List<PathStep> path)
 	{
 		// No floor check here: path steps carry planes from the generic POH
 		// template (the landing is modelled at plane 0), while the player maps
 		// back at whatever template plane their actual house chunks occupy
 		// (e.g. plane 2 for a ground floor) — the two don't correspond, so any
 		// plane comparison would suppress the hint in real houses.
-		String pohExitInfo = annotator.getPohExitInfo(location, path, pathIndex - 1);
-
-		if (pohExitInfo == null)
+		int entry = houseProgress.houseVisit(path);
+		String pohExitInfo = entry < 0 ? null : annotator.getPohExitInfo(path.get(entry).getPackedPosition(), path, entry - 1);
+		if (pohExitInfo != null)
 		{
-			return;
+			playerTileLabelOffset += drawLabelOnPlayerTile(graphics, "Exit: " + pohExitInfo, playerTileLabelOffset);
 		}
-		String text = "Exit: " + pohExitInfo;
-
-		Point p = Perspective.localToCanvas(client, playerLocalPoint, client.getTopLevelWorldView().getPlane());
-		if (p == null)
-		{
-			return;
-		}
-
-		drawLabel(graphics, p, text, 0);
 	}
 
 	// Returns true when the pickup label suppressed the default transport hints.
