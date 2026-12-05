@@ -41,8 +41,13 @@ public class PathMinimapOverlay extends Overlay
 
 	public static void renderMinimapRect(Client client, Graphics2D graphics, Point center, Color color)
 	{
+		renderMinimapRect(client, graphics, center, color, 1.0);
+	}
+
+	public static void renderMinimapRect(Client client, Graphics2D graphics, Point center, Color color, double scale)
+	{
 		double angle = client.getCameraYawTarget() * Perspective.UNIT14;
-		double tileSize = client.getMinimapZoom();
+		double tileSize = client.getMinimapZoom() * scale;
 		int x = (int) Math.round(center.getX() - tileSize / 2);
 		int y = (int) Math.round(center.getY() - tileSize / 2);
 		int width = (int) Math.round(tileSize);
