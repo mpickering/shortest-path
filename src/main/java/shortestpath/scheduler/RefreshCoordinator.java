@@ -295,7 +295,7 @@ public class RefreshCoordinator
 	 * the house counts as standing on its landing tile for the off-route decision
 	 * and for every restart start.
 	 */
-	public void offRouteTick(int currentLocation, boolean inAction, int boatLocation, int boatHeading)
+	public void offRouteTick(int currentLocation, boolean inAction, int boatLocation)
 	{
 		boolean itemReplan = itemReplanPending;
 		itemReplanPending = false;
@@ -312,8 +312,7 @@ public class RefreshCoordinator
 		// Aboard, the boat moves the player along the route whatever animation they are in
 		boolean sailing = boatLocation != WorldPointUtil.UNDEFINED;
 		if (settings.num(ConfigKey.FINISH_DISTANCE) >= 0
-			&& boatLocation != WorldPointUtil.UNDEFINED && boatHeading != WorldPointUtil.UNDEFINED
-			&& pathfinder.sailingArrivedTarget(boatLocation, boatHeading) != WorldPointUtil.UNDEFINED)
+			&& sailing && pathfinder.sailingArrivedTarget(boatLocation) != WorldPointUtil.UNDEFINED)
 		{
 			scheduler.setTarget(WorldPointUtil.UNDEFINED);
 			return;
