@@ -136,7 +136,30 @@ public class RefreshCoordinatorTest
 		runningSearch(42, Targets.at(Set.of(7, 8)));
 
 		coordinator.sailingChanged(TestSailingChange.of(
-			"varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.ROUTE_INVALIDATING)));
+			"varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.ROUTE_INVALIDATING)), WorldPointUtil.UNDEFINED);
+
+		verify(scheduler).restart("sailing varbit", 42, Targets.at(Set.of(7, 8)));
+	}
+
+	@Test
+	public void sailingChangedRestartsFromWhereThePlayerStands()
+	{
+		runningSearch(42, Targets.at(Set.of(7, 8)));
+
+		coordinator.sailingChanged(TestSailingChange.of(
+			"varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.ROUTE_INVALIDATING)), 21);
+
+		verify(scheduler).restart("sailing varbit", 21, Targets.at(Set.of(7, 8)));
+	}
+
+	@Test
+	public void sailingChangedKeepsAStartThePlayerSet()
+	{
+		runningSearch(42, Targets.at(Set.of(7, 8)));
+		when(scheduler.isStartPointSet()).thenReturn(true);
+
+		coordinator.sailingChanged(TestSailingChange.of(
+			"varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.ROUTE_INVALIDATING)), 21);
 
 		verify(scheduler).restart("sailing varbit", 42, Targets.at(Set.of(7, 8)));
 	}
@@ -146,7 +169,7 @@ public class RefreshCoordinatorTest
 	{
 		runningSearch(1, Targets.at(Set.of(2)));
 
-		coordinator.sailingChanged(TestSailingChange.of("unlisted-key", Set.of(Effect.ROUTE_INVALIDATING)));
+		coordinator.sailingChanged(TestSailingChange.of("unlisted-key", Set.of(Effect.ROUTE_INVALIDATING)), WorldPointUtil.UNDEFINED);
 
 		verify(scheduler).restart("unlisted-key", 1, Targets.at(Set.of(2)));
 	}
@@ -156,8 +179,8 @@ public class RefreshCoordinatorTest
 	{
 		// An empty effect set — the identical re-read case — and a non-route
 		// effect both admit nothing.
-		coordinator.sailingChanged(TestSailingChange.of("varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of()));
-		coordinator.sailingChanged(TestSailingChange.of("varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.DISPLAY_ONLY)));
+		coordinator.sailingChanged(TestSailingChange.of("varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of()), WorldPointUtil.UNDEFINED);
+		coordinator.sailingChanged(TestSailingChange.of("varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.DISPLAY_ONLY)), WorldPointUtil.UNDEFINED);
 
 		verifyNoInteractions(scheduler);
 	}
@@ -230,7 +253,7 @@ public class RefreshCoordinatorTest
 	{
 		coordinator.itemsChanged(null);
 		coordinator.treeSetChanged(null);
-		coordinator.sailingChanged(null);
+		coordinator.sailingChanged(null, 21);
 		coordinator.pohChanged(null);
 
 		verifyNoInteractions(scheduler);
@@ -242,7 +265,7 @@ public class RefreshCoordinatorTest
 		coordinator.treeSetChanged(
 			TestTreeChange.of("profile", Set.of(Effect.ROUTE_INVALIDATING)));
 		coordinator.sailingChanged(TestSailingChange.of(
-			"varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.ROUTE_INVALIDATING)));
+			"varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.ROUTE_INVALIDATING)), WorldPointUtil.UNDEFINED);
 		coordinator.configChanged(configChange("avoidWilderness"));
 		coordinator.offRouteTick(WorldPointUtil.packWorldPoint(3100, 3200, 0), false, WorldPointUtil.UNDEFINED);
 

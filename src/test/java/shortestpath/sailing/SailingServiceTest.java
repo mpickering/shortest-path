@@ -359,7 +359,7 @@ public class SailingServiceTest
 
 		service.onVarbitChanged(VarbitID.FAIRY2_QUEENCURE_QUEST);
 
-		verify(coordinator, never()).sailingChanged(any());
+		verify(coordinator, never()).sailingChanged(any(), anyInt());
 	}
 
 	@Test
@@ -373,7 +373,7 @@ public class SailingServiceTest
 		// The re-capture produces an identical snapshot, so the event mints no fact.
 		service.onVarbitChanged(VarbitID.SAILING_SIDEPANEL_BOAT_SPEEDCAP);
 
-		verify(coordinator, never()).sailingChanged(any());
+		verify(coordinator, never()).sailingChanged(any(), anyInt());
 	}
 
 	@Test
@@ -390,7 +390,7 @@ public class SailingServiceTest
 
 		assertEquals(2, service.getState().getBoardedSlot());
 		ArgumentCaptor<SailingChange> captor = ArgumentCaptor.forClass(SailingChange.class);
-		verify(coordinator).sailingChanged(captor.capture());
+		verify(coordinator).sailingChanged(captor.capture(), anyInt());
 		assertTrue(captor.getValue().getEffects().contains(Effect.ROUTE_INVALIDATING));
 	}
 
@@ -408,7 +408,7 @@ public class SailingServiceTest
 		service.onVarbitChanged(VarbitID.SAILING_BOARDED_BOAT);
 
 		ArgumentCaptor<SailingChange> captor = ArgumentCaptor.forClass(SailingChange.class);
-		verify(coordinator).sailingChanged(captor.capture());
+		verify(coordinator).sailingChanged(captor.capture(), anyInt());
 		SailingChange change = captor.getValue();
 		assertEquals("varbit:" + VarbitID.SAILING_BOARDED_BOAT, change.getKey());
 		assertTrue(change.getEffects().contains(Effect.ROUTE_INVALIDATING));
@@ -427,7 +427,7 @@ public class SailingServiceTest
 		service.onVarbitChanged(VarbitID.SAILING_SIDEPANEL_BOAT_CRYSTALFLECKED_RESISTANT);
 
 		ArgumentCaptor<SailingChange> captor = ArgumentCaptor.forClass(SailingChange.class);
-		verify(coordinator).sailingChanged(captor.capture());
+		verify(coordinator).sailingChanged(captor.capture(), anyInt());
 		assertTrue(captor.getValue().getEffects().contains(Effect.ROUTE_INVALIDATING));
 	}
 
@@ -444,7 +444,7 @@ public class SailingServiceTest
 		service.onVarbitChanged(VarbitID.SAILING_SIDEPANEL_BOAT_BASESPEED);
 
 		ArgumentCaptor<SailingChange> captor = ArgumentCaptor.forClass(SailingChange.class);
-		verify(coordinator).sailingChanged(captor.capture());
+		verify(coordinator).sailingChanged(captor.capture(), anyInt());
 		assertTrue(captor.getValue().getEffects().contains(Effect.ROUTE_INVALIDATING));
 	}
 
@@ -464,7 +464,7 @@ public class SailingServiceTest
 		when(client.getVarbitValue(VarbitID.SAILING_SIDEPANEL_BOAT_ACCELERATION)).thenReturn(64);
 		service.onVarbitChanged(VarbitID.SAILING_SIDEPANEL_BOAT_ACCELERATION);
 
-		verify(coordinator, never()).sailingChanged(any());
+		verify(coordinator, never()).sailingChanged(any(), anyInt());
 	}
 
 	@Test
@@ -511,7 +511,7 @@ public class SailingServiceTest
 		when(boat.getTargetLocation()).thenReturn(new LocalPoint(11 * 128 + 80, 20 * 128 + 40, BOAT_WORLDVIEW));
 		service.onVarbitChanged(VarbitID.SAILING_SIDEPANEL_BOAT_BASESPEED);
 
-		verify(coordinator, never()).sailingChanged(any());
+		verify(coordinator, never()).sailingChanged(any(), anyInt());
 	}
 
 	@Test
@@ -522,6 +522,6 @@ public class SailingServiceTest
 
 		service.onVarbitChanged(VarbitID.SAILING_BOARDED_BOAT);
 
-		verify(coordinator, never()).sailingChanged(any());
+		verify(coordinator, never()).sailingChanged(any(), anyInt());
 	}
 }
