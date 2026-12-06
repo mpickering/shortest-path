@@ -18,6 +18,7 @@ import shortestpath.pathfinder.*;
 import shortestpath.pathfinder.sailing.*;
 import shortestpath.pathfinder.astar.AStarRoutingSession;
 import shortestpath.sailing.*;
+import shortestpath.transport.Transport;
 
 /**
  * Owns the plugin's pathfinding concurrency: the single-worker executor, the mutex that pairs
@@ -235,6 +236,57 @@ public class PathScheduler
 		restart(reason, start, ends, true);
 	}
 
+	/**
+	 * Whether boarding or leaving a boat leaves the shown route as it was: aboard, it boards that kind of boat at a
+	 * mooring whose docking range the boat is in; ashore, the player is where it lands. Recalculating then would only
+	 * swap the route's stored leg for a line drawn from the boat, which the search makes once the boat is at sea.
+	 *
+	 * @param playerLocation where the player is, or the boat they are aboard
+	 */
+	boolean routeStillFits(int playerLocation)
+	{
+		ActiveSearch search = pathfinder;
+		List<PathStep> path = search == null || !search.isDone() ? null : search.getPath();
+		if (path == null) return false;
+		SailingFleet.Aboard aboard = SailingFleets.aboard(sailing.getState());
+		boolean onBoat = sailing.getState().isAboard();
+		if (onBoat && aboard == null) return false;
+		for (int i = 0; i + 1 < path.size(); i++)
+		{
+			PathStep step = path.get(i), next = path.get(i + 1);
+			if (step.isSailing()) continue;
+			if (onBoat && next.isSailing())
+			{
+				SailingMooring mooring = SailingMoorings.atLand(step.getPackedPosition());
+				Transport boarding = boarding(path, i);
+				if (mooring != null && mooring.inDockingRange(aboard.tile()) && boarding != null
+					&& boarding.getDisplayInfo() != null
+					&& boarding.getDisplayInfo().contains(" " + SailingTransports.name(aboard.vessel()) + " "))
+				{
+					return true;
+				}
+			}
+			if (!onBoat && i > 0 && path.get(i - 1).isSailing()
+				&& WorldPointUtil.distanceBetween(playerLocation, step.getPackedPosition()) <= 1)
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
+	// The sailing transport boarded from land step i: on its first point at sea, or on the step it lands on
+	private static Transport boarding(List<PathStep> path, int i)
+	{
+		Transport shown = path.get(i + 1).getTransport();
+		if (shown != null) return shown;
+		int landing = i + 1;
+		while (landing < path.size() && path.get(landing).isSailing()) landing++;
+		Transport transport = landing < path.size() ? path.get(landing).getTransport() : null;
+		return transport != null && transport.getType() != null && transport.getType().isSailing()
+			&& transport.getOrigin() == path.get(i).getPackedPosition() ? transport : null;
+	}
+
 	boolean isNearPath(int location)
 	{
 		List<PathStep> path;
@@ -260,9 +312,16 @@ public class PathScheduler
 			}
 		}
 
-		// A sailing leg has a point at the end of each move, up to a dozen tiles apart, so the boat can be between them
+		// A sailing leg has a point at the end of each move, up to a dozen tiles apart, so the boat can be between them.
+		// Casting off and coming in, the boat goes where it can round the mooring the route boards or lands at.
 		for (int i = 1; i < path.size(); i++)
 		{
+			if (path.get(i - 1).isSailing() != path.get(i).isSailing())
+			{
+				PathStep land = path.get(i - 1).isSailing() ? path.get(i) : path.get(i - 1);
+				SailingMooring mooring = SailingMoorings.atLand(land.getPackedPosition());
+				if (mooring != null && mooring.inDockingRange(location)) return true;
+			}
 			if (PathStep.sailedInto(path, i)
 				&& distanceToLine(location, path.get(i - 1).getPackedPosition(), path.get(i).getPackedPosition())
 				< settings.num(ConfigKey.RECALCULATE_DISTANCE))

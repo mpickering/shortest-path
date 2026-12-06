@@ -149,6 +149,12 @@ public class RefreshCoordinator
 			// A boat-state change is not an off-route drift, so the
 			// cancelInstead config does not gate this channel — the restart
 			// mapping mirrors treeSetChanged exactly.
+			// Boarding the boat the route sails, where it boards, or leaving it where the route lands, keeps the route
+			if (!scheduler.isStartPointSet() && scheduler.routeStillFits(playerLocation))
+			{
+				log.debug("Sailing change keeps the route: {}", change.getKey());
+				return;
+			}
 			ActiveSearch pathfinder = scheduler.getActiveSearch();
 			int start = scheduler.isStartPointSet() || playerLocation == WorldPointUtil.UNDEFINED
 				? pathfinder.getStart() : playerLocation;
