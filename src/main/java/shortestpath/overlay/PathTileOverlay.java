@@ -17,6 +17,7 @@ import net.runelite.client.game.ItemManager;
 import net.runelite.client.ui.overlay.*;
 import shortestpath.*;
 import shortestpath.pathfinder.*;
+import shortestpath.pathfinder.sailing.*;
 import shortestpath.poh.PohService;
 import shortestpath.presentation.*;
 import shortestpath.transport.Transport;
@@ -564,11 +565,13 @@ public class PathTileOverlay extends Overlay
 		}
 		int locationEnd = nextStep.getPackedPosition();
 		Set<Transport> candidateTransports = annotator.transportsForEdge(currentStep, nextStep);
-		// Boarding a boat: label the boat at its berth, where the sea line starts, not the land tile it is boarded from
+		// Boarding a boat: label the boat at its berth, not the land tile it is boarded from nor the first tile at sea,
+		// which can be several tiles out
 		if (!currentStep.isSailing() && pathIndex + 1 < path.size() && path.get(pathIndex + 1).isSailing()
 			&& candidateTransports.stream().anyMatch(transport -> transport.getType() != null && transport.getType().isSailing()))
 		{
-			location = path.get(pathIndex + 1).getPackedPosition();
+			SailingMooring mooring = SailingMoorings.atLand(location);
+			location = mooring != null ? mooring.berthTile() : path.get(pathIndex + 1).getPackedPosition();
 		}
 
 		drawTeleportPulseOnce(graphics, location, candidateTransports);
