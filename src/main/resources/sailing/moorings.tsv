@@ -9,7 +9,8 @@
 # Quests started. Vessels: the boats that fit, empty for every boat.								
 # Not modelled: 'must have visited Kourend/Varlamore', Entrana's prohibited items. Missing: Wyrmscraig								
 # Cavern (level 62, Fallen From Grace started, raft or skiff only), which has no cache-derived land tile.								
-# Land is moved off the GPS plugin's blocked tile at Wintumber Island (where the player lands, checked in game)								
+# Land is moved off the GPS plugin's blocked tile at Wintumber Island (where the player lands, checked in game),								
+# to where the player steps off at Remote Island (2971 2603, traced in game; the GPS plugin had 2965 2608)								
 # and Tear of the Soul (the walkable tile east of it).								
 # Dock: the game's dock id (DB table sailing_dock, column dock_id, cache 2746), which a boat's port varbit holds.								
 # Shipwright: yes where a shipwright recovers boats (OSRS Wiki 'Shipwright' locations); island moorings can't.								
@@ -32,7 +33,7 @@ Dognose Island	3060 2638 0	3061 2638 0	40 Sailing				35
 Cairn Isle	2751 2951 0	2750 2952 0	42 Sailing				15	
 Chinchompa Island	1892 3428 0	1893 3429 0	42 Sailing				52	
 Sunset Coast	1513 2973 0	1512 2974 0	44 Sailing	Children of the Sun			16	
-Remote Island	2965 2608 0	2972 2602 0	45 Sailing				36	
+Remote Island	2971 2603 0	2972 2602 0	45 Sailing				36	
 The Summer Shore	3173 2368 0	3174 2367 0	45 Sailing		Troubled Tortugans		17	
 The Little Pearl	3353 2215 0	3353 2216 0	45 Sailing		Troubled Tortugans		37	
 Aldarin	1451 2969 0	1452 2970 0	46 Sailing	Children of the Sun			18	yes
