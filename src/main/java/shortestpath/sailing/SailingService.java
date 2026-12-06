@@ -288,8 +288,22 @@ public class SailingService
 	{
 		if (change != null && coordinator != null)
 		{
-			coordinator.sailingChanged(change);
+			coordinator.sailingChanged(change, playerLocation());
 		}
+	}
+
+	/**
+	 * Where the player stands, or the boat they are aboard, or {@link WorldPointUtil#UNDEFINED} when the client
+	 * can't say: its world views can be mid-rebuild while boarding or hopping.
+	 */
+	private int playerLocation()
+	{
+		Player player = client == null ? null : client.getLocalPlayer();
+		if (player == null || player.getWorldView() == null) return WorldPointUtil.UNDEFINED;
+		if (player.getWorldView().getId() == WorldView.TOPLEVEL)
+			return WorldPointUtil.fromLocalInstance(client, player.getLocalLocation());
+		LocalPoint boat = WorldPointUtil.boatLocation(client, player);
+		return boat == null ? WorldPointUtil.UNDEFINED : WorldPointUtil.fromLocalInstance(client, boat);
 	}
 
 	/**

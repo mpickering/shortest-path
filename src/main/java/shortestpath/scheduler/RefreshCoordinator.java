@@ -134,11 +134,13 @@ public class RefreshCoordinator
 	 * Maps a sailing-state change fact to its follow-up actions: boarding,
 	 * disembarking, or a hull/speed change invalidates the shown route, so
 	 * the declared {@link Effect#ROUTE_INVALIDATING} effect restarts
-	 * pathfinding with the running search's own start and targets. {@code
+	 * pathfinding with the running search's targets, from where the player
+	 * stands now: the old start may be far behind, and a route from there is
+	 * dropped as off route at once. A start the player set is kept. {@code
 	 * null} facts admit nothing and map to no action, and with no search
 	 * running the declare is a no-op.
 	 */
-	public void sailingChanged(SailingChange change)
+	public void sailingChanged(SailingChange change, int playerLocation)
 	{
 		if (change != null
 			&& change.getEffects().contains(Effect.ROUTE_INVALIDATING)
@@ -148,7 +150,9 @@ public class RefreshCoordinator
 			// cancelInstead config does not gate this channel — the restart
 			// mapping mirrors treeSetChanged exactly.
 			ActiveSearch pathfinder = scheduler.getActiveSearch();
-			scheduler.restart(sailingRestartReason(change.getKey()), pathfinder.getStart(), pathfinder.getTargets());
+			int start = scheduler.isStartPointSet() || playerLocation == WorldPointUtil.UNDEFINED
+				? pathfinder.getStart() : playerLocation;
+			scheduler.restart(sailingRestartReason(change.getKey()), start, pathfinder.getTargets());
 		}
 	}
 
