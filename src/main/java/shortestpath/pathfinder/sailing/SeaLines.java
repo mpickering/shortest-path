@@ -9,8 +9,8 @@ import shortestpath.WorldPointUtil;
  */
 final class SeaLines
 {
-	// A line within this many radians of a heading is sailed as one run on it
-	private static final double ALIGNED = Math.toRadians(4);
+	// A line that strays at most this many tiles from a heading over its length is sailed as one run on it
+	private static final double ALIGNED = 1.0;
 	// How many times a line is halved to find runs that are clear
 	private static final int MAX_SPLITS = 3;
 	// The most tiles between points along a run
@@ -27,13 +27,17 @@ final class SeaLines
 	 * The boat's tiles from {@code from} to {@code flood}'s sources along the headings it can sail. The flood's path
 	 * is straightened into a few long lines over water the boat fits, then each line is sailed as at most two runs on
 	 * the two headings either side of it. So the drawing keeps close to the straight line and can be sailed as drawn,
-	 * as a stored leg can.
+	 * as a stored leg can. The headings are {@code steering}'s: an in-between heading's direction depends on the
+	 * boat's speed, by a degree or so, which drifts a tile or more off a long line.
+	 *
+	 * @param vessel   the boat whose fit on the water the lines need
+	 * @param steering the boat sailed, whose headings the lines follow
 	 */
-	static int[] alongHeadings(SeaFlags flags, SailingVessel vessel, SeaFlood flood, int from)
+	static int[] alongHeadings(SeaFlags flags, SailingVessel vessel, SailingVessel steering, SeaFlood flood, int from)
 	{
 		int[] path = flood.descend(from);
 		if (path == null) return null;
-		double[] headings = headingAngles(vessel.moves());
+		double[] headings = headingAngles(steering.moves());
 		List<Integer> corners = corners(flags, vessel, path);
 		List<Integer> out = new ArrayList<>();
 		int at = corners.get(0);
@@ -71,7 +75,8 @@ final class SeaLines
 
 	/**
 	 * Points from {@code a} to {@code b}, a straight line over water the boat fits, as at most two runs on the two
-	 * {@code headings} (the boat's, in radians from east, smallest first) either side of it, a point every few tiles; a line within a few degrees of a heading is one run. Where
+	 * {@code headings} (the boat's, in radians from east, smallest first) either side of it, a point every few tiles; a
+	 * line that a heading stays within {@link #ALIGNED} tiles of all along is one run on it. Where
 	 * neither order of the two runs is clear, each half of the line is tried, and in the end the line itself is kept.
 	 */
 	private static List<Integer> dogleg(SeaFlags flags, SailingVessel vessel, double[] headings, int a, int b, int depth)
@@ -85,7 +90,7 @@ final class SeaLines
 		if (angle < headings[0]) below = headings.length - 1;
 		int above = (below + 1) % headings.length;
 		double u = headings[below], v = headings[above];
-		if (Math.min(gap(angle, u), gap(angle, v)) <= ALIGNED) return run(ax, ay, dx, dy);
+		if (Math.hypot(dx, dy) * Math.sin(Math.min(gap(angle, u), gap(angle, v))) <= ALIGNED) return run(ax, ay, dx, dy);
 		// a = p (cos u, sin u) + q (cos v, sin v), p and q not negative
 		double det = Math.cos(u) * Math.sin(v) - Math.sin(u) * Math.cos(v);
 		double p = (dx * Math.sin(v) - dy * Math.cos(v)) / det, q = (Math.cos(u) * dy - Math.sin(u) * dx) / det;
