@@ -105,7 +105,7 @@ public final class SailingTransports
 		return leg != null || transport.getType() == null || !transport.getType().isSailing() ? leg : byKey.get(key(transport));
 	}
 
-	static String name(SailingVessel vessel)
+	public static String name(SailingVessel vessel)
 	{
 		return vessel.kind().name().toLowerCase(Locale.ROOT);
 	}

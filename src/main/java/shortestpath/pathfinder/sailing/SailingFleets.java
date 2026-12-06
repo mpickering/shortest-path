@@ -38,7 +38,7 @@ public final class SailingFleets
 	 * The boat the player is aboard, or {@code null} unless it is in the scene and a kind of boat the router sails: by its
 	 * world entity's bounds, or else by the boat they last boarded.
 	 */
-	static SailingFleet.Aboard aboard(SailingState state)
+	public static SailingFleet.Aboard aboard(SailingState state)
 	{
 		if (!state.isAboard() || !state.hasBoat() || state.getBoatPoint() == WorldPointUtil.UNDEFINED) return null;
 		SailingVessel.Kind kind = aboardKind(state);

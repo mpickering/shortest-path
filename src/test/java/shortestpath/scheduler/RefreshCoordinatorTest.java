@@ -153,6 +153,18 @@ public class RefreshCoordinatorTest
 	}
 
 	@Test
+	public void sailingChangedKeepsARouteThatStillFits()
+	{
+		runningSearch(42, Targets.at(Set.of(7, 8)));
+		when(scheduler.routeStillFits(21)).thenReturn(true);
+
+		coordinator.sailingChanged(TestSailingChange.of(
+			"varbit:" + VarbitID.SAILING_BOARDED_BOAT, Set.of(Effect.ROUTE_INVALIDATING)), 21);
+
+		verify(scheduler, never()).restart(anyString(), anyInt(), any());
+	}
+
+	@Test
 	public void sailingChangedKeepsAStartThePlayerSet()
 	{
 		runningSearch(42, Targets.at(Set.of(7, 8)));
