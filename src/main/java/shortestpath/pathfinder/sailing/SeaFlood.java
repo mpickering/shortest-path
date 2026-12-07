@@ -9,7 +9,7 @@ import shortestpath.pathfinder.CollisionMap;
  * Shortest ticks over the water a boat can be on ({@link SeaFlags#water}), treating the boat as a point that turns for
  * free. It steps in 16 directions, the 8 neighbours and the 8 knight's moves, each priced at what the boat's own moves
  * take to go that way in open water ({@link SailingMoves#openWaterTicks}), in thousandths of a tick. A step that cuts
- * across tiles needs water on them too.
+ * across tiles needs water on them too, and the boat's hull must clear the step, facing along it.
  * <p>
  * It plans stretches to and from places at sea, and guides the search that draws them. Steps cost the same both ways,
  * so a flood from a place gives every tile's ticks to it as well as from it.
@@ -20,6 +20,17 @@ final class SeaFlood
 	static final int PER_TICK = 1000;
 	private static final int[] DX = {1, -1, 0, 0, 1, 1, -1, -1, 2, 2, -2, -2, 1, 1, -1, -1};
 	private static final int[] DY = {0, 0, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 2, -2, 2, -2};
+	// The heading nearest each step's direction: the game's headings go round from south (0) through west (4)
+	private static final int[] HEADING = new int[DX.length];
+
+	static
+	{
+		for (int k = 0; k < DX.length; k++)
+		{
+			long h = Math.round((-90 - Math.toDegrees(Math.atan2(DY[k], DX[k]))) / 22.5);
+			HEADING[k] = (int) Math.floorMod(h, 16L);
+		}
+	}
 
 	private final TileInts distance;
 	/** The stops reached, as their place numbers, nearest first. */
@@ -91,6 +102,7 @@ final class SeaFlood
 			most = Math.max(most, cost[k]);
 		}
 		SeaFlood flood = new SeaFlood(map);
+		BoatHull hull = BoatHull.of(vessel);
 		TileInts d = flood.distance;
 		// Each stop's place number + 2, so that 0 is no stop
 		TileInts stopAt = null;
@@ -133,11 +145,24 @@ final class SeaFlood
 				int next = at + cost[k];
 				if (next >= d.get(nx, ny) || !flags.water(vessel, nx, ny)) continue;
 				if (k >= 4 && !across(flags, vessel, x, y, DX[k], DY[k])) continue;
+				if (!sweeps(map, flags, vessel, hull, x, y, k)) continue;
 				d.set(nx, ny, next);
 				open.add(toward < 0 ? next : next + aim(moves, nx, ny, tx, ty), WorldPointUtil.packWorldPoint(nx, ny, 0));
 			}
 		}
+		hull.release();
 		return flood;
+	}
+
+	/**
+	 * Whether the hull, facing the step's way or the opposite way, can sweep along it. The flood steps the way the boat
+	 * sails or the reverse, so either facing will do; past that it doesn't know the boat's heading.
+	 */
+	private static boolean sweeps(CollisionMap map, SeaFlags flags, SailingVessel vessel, BoatHull hull, int x, int y, int k)
+	{
+		if (flags.wideAlong(vessel.kind(), x, y, DX[k], DY[k])) return true;
+		return hull.canMove(map, x, y, 0, HEADING[k], DX[k], DY[k])
+			|| hull.canMove(map, x, y, 0, (HEADING[k] + 8) % 16, DX[k], DY[k]);
 	}
 
 	// The open-water thousandths of a tick from (x, y) to (tx, ty), rounded down
