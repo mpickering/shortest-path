@@ -26,15 +26,14 @@ final class SeaLines
 	 * The boat's tiles from {@code from} to any of {@code to}: where it starts, wherever it changes heading, every few
 	 * tiles along each heading held, and where it ends; null if the boat can't sail there.
 	 *
-	 * @param fast   the boat at its fastest, whose flood guides the search
-	 * @param vessel the boat sailed, whose moves the lines follow
+	 * @param vessel the boat sailed, whose moves the lines follow and whose flood guides the search
 	 */
-	static int[] sail(CollisionMap map, SeaFlags flags, SailingVessel fast, SailingVessel vessel, int from, int[] to)
+	static int[] sail(CollisionMap map, SeaFlags flags, SailingVessel vessel, int from, int[] to)
 	{
 		Set<Integer> goal = new HashSet<>();
 		for (int tile : to) goal.add(tile);
 		if (goal.contains(from)) return new int[] {from};
-		SeaFlood guide = SeaFlood.toward(map, flags, fast, to, from, Map.of(from, -1), 1, ROOM, () -> false);
+		SeaFlood guide = SeaFlood.toward(map, flags, vessel, to, from, Map.of(from, -1), 1, ROOM, () -> false);
 		if (guide.at(from) == SeaFlood.UNREACHED) return null;
 		SteeredSearch search = new SteeredSearch(map, flags, vessel, SeaGate.NONE);
 		SteeredSearch.Path path = search.sailNear(new int[] {from}, new int[] {-1}, new int[] {0},

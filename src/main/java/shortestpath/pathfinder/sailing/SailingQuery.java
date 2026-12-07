@@ -241,7 +241,7 @@ public final class SailingQuery
 					add(transport, boardings.get(mooring));
 					seaTargets.add(target);
 					boardingBounds.merge(mooring.landTile(), transport.getDuration(), Math::min);
-					drawings.put(transport, () -> SeaLines.sail(map, flags, fast, vessel, launch, over));
+					drawings.put(transport, () -> SeaLines.sail(map, flags, vessel, launch, over));
 				}
 			}
 		}
@@ -274,7 +274,7 @@ public final class SailingQuery
 					.displayInfo("Dock at " + mooring.name()).build();
 				add(transport, 0);
 				int[] docks = Arrays.stream(mooring.dockingTiles()).filter(tile -> flags.water(fast, tile)).toArray();
-				drawings.put(transport, () -> SeaLines.sail(map, flags, fast, vessel, boat, docks));
+				drawings.put(transport, () -> SeaLines.sail(map, flags, vessel, boat, docks));
 			}
 			for (int target : targets)
 			{
@@ -287,7 +287,7 @@ public final class SailingQuery
 					.displayInfo(toTargetLabel(vessel)).build();
 				add(transport, 0);
 				seaTargets.add(target);
-				drawings.put(transport, () -> SeaLines.sail(map, flags, fast, vessel, boat, over));
+				drawings.put(transport, () -> SeaLines.sail(map, flags, vessel, boat, over));
 			}
 		}
 
@@ -331,7 +331,7 @@ public final class SailingQuery
 					.displayInfo(toTargetLabel(vessel)).build();
 				add(transport, 0);
 				seaTargets.add(target);
-				drawings.put(transport, () -> SeaLines.sail(map, flags, fast, vessel, launch, over));
+				drawings.put(transport, () -> SeaLines.sail(map, flags, vessel, launch, over));
 			}
 		}
 
