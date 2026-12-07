@@ -6,10 +6,9 @@ already aboard. All of it runs inside the normal A* search
 ([astar-pathfinder.md](astar-pathfinder.md)), next to walking and the other
 transports. Routes for players without a boat are unchanged.
 
-The design rule is that **sailing is just more transports**. Nothing at sea is
-searched tile by tile during a route. Sailing between moorings uses legs that
-were worked out offline. Trips to or from open water use a quick flood that is
-worked out once per route request.
+The design rule is that **sailing is just more transports**. Sailing between moorings uses legs that were worked out offline.
+Trips to or from open water use a quick search aimed at where they go, worked
+out once per route request.
 
 The sailing code is in `src/main/java/shortestpath/pathfinder/sailing/`. The
 data it reads is described in [collision-map.md](collision-map.md).
@@ -95,11 +94,13 @@ transports for that one route request (`QueryTransports`):
 
 1. It finds the water tiles near the target where the boat fits and its hull
    would cover the target: within the hull's reach (`SailingVessel.Kind.reach`).
-2. It floods outwards from those tiles (`SeaFlood`). The flood stops once it
-   has reached 4 moorings where the boat can be boarded, plus a 25% margin.
-3. For each mooring reached, it adds a transport from the land tile to the
-   target. Its time is boarding plus the flood's ticks from the nearest
-   cast-off tile. Any recovery fee is added as for mooring-to-mooring trips.
+2. It picks moorings where the boat can be boarded: the nearest to the target
+   in a straight line, trying up to 8 until 4 are reached, and the one nearest
+   the route's start, which saves the most walking.
+3. For each, it sails the boat from the mooring's cast-off tiles to those
+   water tiles (`SeaSearch`), and adds a transport from the land tile to the
+   target. Its time is boarding plus the ticks sailed. Any recovery fee is
+   added as for mooring-to-mooring trips.
 
 The search's goal test accepts the sea target itself. The heuristic is seeded
 at the sea targets, and at each boarding mooring. A mooring's seed is the
@@ -109,9 +110,9 @@ A* heads for the right harbour.
 ### 3. Starting aboard (query transports)
 
 If the player is aboard, the route starts at the boat's tile:
-- **At sea:** a flood from the boat finds the nearest moorings the boat fits.
-  It adds a "Dock at X" transport for each. For each sea target it adds a
-  direct trip, using a flood from the target aimed at the boat.
+- **At sea:** the boat is sailed to the nearest moorings it fits, picked as
+  above, with a "Dock at X" transport for each. For each sea target it adds a
+  direct trip.
 - **Still at a berth** (on a tile that isn't open water): the boat is treated
   as just boarded at the nearest mooring in docking range. That gives a
   "Dock at X" trip, a stored leg to every other mooring, and trips to sea
@@ -124,26 +125,25 @@ available once it has docked, as they would at the start of a walk.
 Rafts can never enter crystal-flecked or fetid water, whatever their parts
 (`SailingVessel.Kind`).
 
-## The flood
+## The sea search
 
-`SeaFlood` is Dial's algorithm (a bucket queue) over the sea:
-- **The boat is a point.** It steps to 16 neighbours: the 8 surrounding tiles
-  and the 8 knight's moves.
-- **Fit:** a step may only land on a tile where the boat's kind fits and its
-  parts allow the area (`SeaFlags.water`). The tiles a step cuts across must be
-  water too.
-- **Cost:** each step costs the least time the boat's moves could cover that
-  distance in, in thousandths of a tick (`SailingMoves.openWaterTicks`, from the
-  convex hull of the move velocities). So flood times never overestimate open
-  water.
-- **Speed:** floods run at the fastest hull speed, and times are scaled to the
-  boat's own speed.
-- **Aimed floods** (`SeaFlood.toward`) are used when the flood only needs to
-  reach one place. They visit tiles in order of the time so far plus the
-  straight-line time still to go, so they cover an ellipse instead of a disc.
+`SeaSearch` works like master's old sailing search: A* over tiles, by the
+boat's own moves.
+- **Moves:** each holds one of the 16 headings for 1, 2 or 4 ticks, at the
+  boat's base speed, so it lands a whole number of tiles away
+  (`SailingMoves`). Near rocks or coast it may also slow to 1 tile a tick.
+- **Hull:** the whole hull is swept along every move, facing the move's
+  heading (`BoatHull.canMove`), unless the move stays on wide water.
+- **One state per tile:** each tile is settled once, and the boat turns
+  freely between moves. A turn costs a thousandth of a tick, so of equally
+  quick ways the one with fewest turns wins.
+- **Aim:** it heads for the goal by the ticks a straight line takes in open
+  water (`SailingMoves.openWaterTicks`), which is exact there, so it stays close
+  to the way it finds.
+- **Limits:** it gives up past twice the straight line's ticks plus 60, or
+  400,000 tiles.
 
-Floods ignore turning, so a planned trip at sea can take a few ticks longer in
-game than the route says.
+Its way is both what the trip costs and what is drawn, so the two always match.
 
 ## Drawing the route
 
@@ -152,17 +152,9 @@ the boat's tiles (`PathStep` with `Traversal.SAILING`):
 
 - **A stored leg** is replayed move by move (`SailingLegs.replay`), so it
   matches the plan exactly and can be sailed as drawn.
-- **A flood trip** is drawn by `SeaLines.alongHeadings`:
-  1. Follow the flood back down to its source (`SeaFlood.descend`).
-  2. Straighten it into a few long lines, each over water the boat fits
-     (line-of-sight corners, sampled four times a tile).
-  3. Draw each line as at most two runs, on the two headings either side of it.
-     A line within 4° of a heading is one run. If neither order of the two runs
-     stays on water, try each half of the line, up to three times, and in the
-     end keep the straight line.
-  4. Put a point at least every 12 tiles.
-
-  Docking trips are drawn from the boat towards the mooring.
+- **Any other trip** is drawn along the way `SeaSearch` found: a point
+  wherever the move changes, and at least every 12 tiles. So every line holds
+  one heading and clears the hull.
 
 The boarding label is shown where the boat is boarded, not at the start of the
 route (`PathAnnotator`). The minimap fills in every tile along a sailing line.
@@ -174,30 +166,21 @@ the boat is within its hull's reach of the target
 
 An earlier design (#937) searched the sea tile by tile and heading by heading,
 inside the A* search itself, for every route. This version moves the hard
-work offline into stored legs, and uses a cheap flood for the rest. On the
+work offline into stored legs, and uses a short aimed search for the rest. On the
 sailing benchmark it finds the same 253 of 299 routes, with costs within 0.3%
 on average and 2 ticks at worst. It adds about 9k tokens instead of about 25k.
 
 The model is deliberately rough in the places below. Each one is a known
 trade-off, not a bug, and each says what a better version would do.
 
-- **Flood trips ignore turning.** Trips to or from open water price a boat as
-  a point that turns for free, so their times can be a few ticks short, and
-  the drawn line is straightened afterwards rather than steered.
-  *Improvement:* add a cost per corner of the drawn line. Or, for the one
-  trip a route actually uses, run a heading-aware search after the route is
-  found. The offline leg search (`SteeredSearch`, in the test sources) already
-  does this.
-- **Fit is judged per tile.** A tile counts as water for a boat kind if the
-  hull fits there facing *some* heading. So a flood can squeeze through a gap
-  that a turning boat could not. Stored legs check the real hull, so this only
-  affects flood trips. *Improvement:* the same heading-aware search as above,
-  or keep a fit flag per heading.
-- **Only the nearest moorings are tried.** A target at sea, or a boat at sea,
-  is joined to its 4 nearest usable moorings (plus a 25% margin), not to all of
-  them. A faster route through a more distant harbour could be missed.
-  *Improvement:* raise `NEAREST_MOORINGS`, or keep flooding until the time
-  passes the best route found so far.
+- **Trips at sea turn for free.** `SeaSearch` lets the boat turn any amount
+  between moves, so sharp corners can be drawn. Stored legs use the slower
+  `SteeredSearch` (in the test sources), which limits turning.
+- **Only a few moorings are tried.** A target at sea, or a boat at sea, is
+  joined to the first 4 moorings reached of the 8 nearest in a straight line,
+  and the one nearest the route's start. A mooring that looks far but is quick
+  to reach over land (by a teleport, say) can be missed. *Improvement:* store,
+  per area of sea, the moorings nearest it by sea, and try those.
 - **Legs are sailed at one speed.** Stored legs are worked out at the fastest
   hull speed, and a slower boat follows the same line, scaled by its speed. At
   some speeds the in-between headings point a degree or two differently, so a
@@ -213,9 +196,9 @@ trade-off, not a bug, and each says what a better version would do.
   measure them in game, and read each mooring's real docking area from its dock
   buoys.
 - **Area gates are not applied at sea.** Avoiding the Wilderness and league
-  region restrictions don't affect stored legs or floods. *Improvement:* record
+  region restrictions don't affect stored legs or trips at sea. *Improvement:* record
   which gated areas each leg crosses, as legs already record restricted sea
-  areas, and skip the ones the settings rule out. Check flood steps the same
+  areas, and skip the ones the settings rule out. Check `SeaSearch`'s moves the same
   way.
 - **No teleporting from the boat.** A route that starts aboard must dock
   before it can teleport. *Improvement:* if the game allows it, offer the

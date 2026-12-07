@@ -14,12 +14,13 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
  * <p>
  * A path's cost has two parts: its ticks, and its turning, where a move that turns n headings adds n². The search
  * minimises ticks plus turning at {@link #TURNING_PER_TICK} units a tick, so it prefers a gentle curve to a sharp
- * corner, and reports the ticks alone. Its estimate is a {@link SeaFlood}'s ticks to the goal, weighted by
- * {@link #WEIGHT}.
+ * corner, and reports the ticks alone. Its estimate of the ticks left is weighted by {@link #WEIGHT}.
  */
 final class SteeredSearch
 {
 	static final int NO_ROUTE = Integer.MAX_VALUE;
+	/** An estimate's units: thousandths of a tick. */
+	static final int PER_TICK = 1000;
 	/** Turning units worth one tick: turning one heading costs a quarter tick, four headings in one move four ticks. */
 	static final int TURNING_PER_TICK = 4;
 	/** The estimate's weight. Just above 1, it cuts the search about fivefold for a few more single-heading turns. */
@@ -111,7 +112,7 @@ final class SteeredSearch
 		for (int k = 0; k < from.length; k++)
 		{
 			int n = number(from[k], toGo);
-			if (n < 0 || startTicks[k] + estimate[n] / SeaFlood.PER_TICK > maxTicks) continue;
+			if (n < 0 || startTicks[k] + estimate[n] / PER_TICK > maxTicks) continue;
 			int startCost = startTicks[k] * TURNING_PER_TICK;
 			for (int h = 0; h < HEADINGS; h++)
 			{
@@ -152,7 +153,7 @@ final class SteeredSearch
 				int next = j * HEADINGS + toHeading;
 				int nextTicks = ticks[state] + moveTicks, nextCost = cost[state] + moveTicks * TURNING_PER_TICK + turn * turn;
 				if (nextCost >= cost[next]) continue;
-				if ((long) nextTicks + estimate[j] / SeaFlood.PER_TICK > maxTicks) continue;
+				if ((long) nextTicks + estimate[j] / PER_TICK > maxTicks) continue;
 				if (!flags.wideAlong(vessel.kind(), x, y, dx, dy) && !hull.canMove(map, x, y, 0, toHeading, dx, dy)) continue;
 				if (gate != SeaGate.NONE && !passes(gate, tile, to)) continue;
 				reach(next, nextCost, nextTicks, state);
@@ -197,7 +198,7 @@ final class SteeredSearch
 	// The heap priority: the cost so far plus the weighted estimate, in cost units
 	private int priority(int costSoFar, int toGo)
 	{
-		return costSoFar + (int) ((long) toGo * estimateScale / (256L * SeaFlood.PER_TICK));
+		return costSoFar + (int) ((long) toGo * estimateScale / (256L * PER_TICK));
 	}
 
 	private void reach(int state, int stateCost, int stateTicks, int from)

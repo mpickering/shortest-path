@@ -1,29 +1,29 @@
 package shortestpath.pathfinder.sailing;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import lombok.Value;
 import lombok.experimental.Accessors;
 import shortestpath.pathfinder.*;
 import shortestpath.pathfinder.astar.*;
-import shortestpath.sailing.BoatSpeed;
 import shortestpath.transport.*;
 
 /**
  * What sailing adds to one route query beyond the account's transports between moorings ({@link SailingTransports}):
  * transports to each target at sea from the nearest moorings a boat can leave from, and, for a route that starts
- * aboard, off the boat to the nearest moorings or straight to a target. They are planned on a {@link SeaFlood}, the
- * boat as a point on water it fits. Once a route is found, {@link #fill} draws its stretches at sea: a stored leg as it
- * was sailed, anything else by the boat's own moves with its hull checked ({@link SeaLines}).
+ * aboard, off the boat to the nearest moorings or straight to a target. Each is one {@link SeaSearch} by the boat's
+ * own moves with its hull checked, aimed straight at where it goes, so the way it finds is both what it costs and what
+ * {@link #fill} draws. A stored leg is drawn as it was sailed.
  */
 public final class SailingQuery
 {
 	/** The heuristic's accepted layers for a boarding: reached with or without a bank visit. */
 	private static final int ANY_BANK_STATE = 3;
-	// A flood from a place at sea goes on until it has reached this many moorings, then MARGIN times as far
-	private static final int NEAREST_MOORINGS = 4;
-	private static final double MARGIN = 1.25;
-	private static final double MARGIN_TO_BOAT = 1.3;
+	// A place at sea is sailed to or from the first NEAREST_MOORINGS moorings reached of the TRIED_MOORINGS nearest it
+	// in a straight line
+	private static final int TRIED_MOORINGS = 8, NEAREST_MOORINGS = 4;
 
 	/** The heuristic's targets: tiles, the bank states each accepts, and the cost left from each. */
 	@Value
@@ -215,33 +215,23 @@ public final class SailingQuery
 		// Each target at sea from the nearest moorings this boat can be boarded at
 		void toTargets(SailingVessel vessel, Map<SailingMooring, Integer> boardings)
 		{
-			if (targets.length == 0) return;
-			SailingVessel fast = fastest(vessel);
-			Map<Integer, Integer> departures = new HashMap<>();
-			// A boat casts off anywhere in its mooring's docking range
-			for (SailingMooring mooring : boardings.keySet())
-			{
-				for (int tile : flags.castOff(mooring, fast)) departures.putIfAbsent(tile, mooring.id());
-			}
 			for (int target : targets)
 			{
-				int[] over = over(fast, target);
+				int[] over = over(vessel, target);
 				if (over.length == 0) continue;
-				SeaFlood flood = SeaFlood.from(map, flags, fast, over, departures, NEAREST_MOORINGS, MARGIN);
-				for (int id : flood.reached)
+				Map<SailingMooring, SeaSearch.Path> sailed = nearest(boardings.keySet(), vessel, target,
+					mooring -> SeaSearch.sail(map, flags, vessel, flags.castOff(mooring, vessel), over));
+				for (SailingMooring mooring : sailed.keySet())
 				{
-					SailingMooring mooring = SailingMoorings.all().get(id);
-					int launch = nearest(flood, flags.castOff(mooring, fast));
-					int ticks = scaled(SeaFlood.ticks(flood.at(launch)), fast, vessel);
+					SeaSearch.Path path = sailed.get(mooring);
 					Transport transport = SailingTransports.withRecovery(new Transport.TransportBuilder()
 						.origin(mooring.landTile()).destination(target).type(TransportType.SAILING)
-						.duration(SailingMooring.BOARD_TICKS + ticks)
+						.duration(SailingMooring.BOARD_TICKS + path.ticks)
 						.displayInfo("Board " + SailingTransports.name(vessel) + " at " + mooring.name()).build(),
 						boardings.get(mooring));
-					add(transport, boardings.get(mooring));
+					add(transport, boardings.get(mooring), path);
 					seaTargets.add(target);
 					boardingBounds.merge(mooring.landTile(), transport.getDuration(), Math::min);
-					drawings.put(transport, () -> SeaLines.sail(map, flags, vessel, launch, over));
 				}
 			}
 		}
@@ -249,46 +239,22 @@ public final class SailingQuery
 		// Off the boat aboard: docked at the nearest moorings, or sailed straight to a target
 		void fromAboard(SailingFleet.Aboard aboard)
 		{
-			SailingVessel vessel = aboard.vessel(), fast = fastest(vessel);
+			SailingVessel vessel = aboard.vessel();
 			int boat = start;
-			if (!flags.water(fast, boat))
+			if (!flags.water(vessel, boat))
 			{
 				fromMoored(vessel, boat);
 				return;
 			}
-			Map<Integer, Integer> stops = new HashMap<>();
-			for (SailingMooring mooring : moorings)
+			Map<SailingMooring, SeaSearch.Path> sailed = nearest(moorings, vessel, boat,
+				mooring -> SeaSearch.sail(map, flags, vessel, new int[] {boat}, flags.castOff(mooring, vessel)));
+			for (SailingMooring mooring : sailed.keySet())
 			{
-				if (!mooring.fits(vessel)) continue;
-				for (int tile : mooring.dockingTiles()) stops.putIfAbsent(tile, mooring.id());
+				SeaSearch.Path path = sailed.get(mooring);
+				add(new Transport.TransportBuilder().origin(boat).destination(mooring.landTile()).type(TransportType.SAILING)
+					.duration(path.ticks + SailingMooring.DISEMBARK_TICKS).displayInfo("Dock at " + mooring.name()).build(), 0, path);
 			}
-			SeaFlood flood = SeaFlood.from(map, flags, fast, new int[] {boat}, stops, NEAREST_MOORINGS, MARGIN);
-			for (int id : flood.reached)
-			{
-				SailingMooring mooring = SailingMoorings.all().get(id);
-				int dockAt = nearest(flood, mooring.dockingTiles());
-				if (dockAt < 0) continue;
-				int ticks = scaled(SeaFlood.ticks(flood.at(dockAt)), fast, vessel);
-				Transport transport = new Transport.TransportBuilder().origin(boat).destination(mooring.landTile())
-					.type(TransportType.SAILING).duration(ticks + SailingMooring.DISEMBARK_TICKS)
-					.displayInfo("Dock at " + mooring.name()).build();
-				add(transport, 0);
-				int[] docks = Arrays.stream(mooring.dockingTiles()).filter(tile -> flags.water(fast, tile)).toArray();
-				drawings.put(transport, () -> SeaLines.sail(map, flags, vessel, boat, docks));
-			}
-			for (int target : targets)
-			{
-				int[] over = over(fast, target);
-				if (over.length == 0) continue;
-				SeaFlood toTarget = SeaFlood.toward(map, flags, fast, over, boat, Map.of(boat, -1), 1, MARGIN_TO_BOAT, () -> false);
-				if (toTarget.at(boat) == SeaFlood.UNREACHED) continue;
-				Transport transport = new Transport.TransportBuilder().origin(boat).destination(target)
-					.type(TransportType.SAILING).duration(scaled(SeaFlood.ticks(toTarget.at(boat)), fast, vessel))
-					.displayInfo(toTargetLabel(vessel)).build();
-				add(transport, 0);
-				seaTargets.add(target);
-				drawings.put(transport, () -> SeaLines.sail(map, flags, vessel, boat, over));
-			}
+			toTargetsFrom(vessel, boat, new int[] {boat});
 		}
 
 		// Aboard a boat still at its mooring, as if just boarded there: docking again, or a stored leg on
@@ -314,24 +280,19 @@ public final class SailingQuery
 				add(transport, 0);
 				drawings.put(transport, () -> SailingLegs.tiles(leg));
 			}
-			SailingVessel fast = fastest(vessel);
-			int[] castOff = flags.castOff(here, fast);
-			if (castOff.length == 0) return;
-			Map<Integer, Integer> stops = new HashMap<>();
-			for (int tile : castOff) stops.putIfAbsent(tile, -1);
+			toTargetsFrom(vessel, boat, flags.castOff(here, vessel));
+		}
+
+		// Each target at sea, sailed straight from the boat aboard at boat, from any of from
+		private void toTargetsFrom(SailingVessel vessel, int boat, int[] from)
+		{
 			for (int target : targets)
 			{
-				int[] over = over(fast, target);
-				if (over.length == 0) continue;
-				SeaFlood flood = SeaFlood.toward(map, flags, fast, over, here.berthTile(), stops, 1, MARGIN_TO_BOAT, () -> false);
-				int launch = nearest(flood, castOff);
-				if (launch < 0) continue;
-				Transport transport = new Transport.TransportBuilder().origin(boat).destination(target)
-					.type(TransportType.SAILING).duration(scaled(SeaFlood.ticks(flood.at(launch)), fast, vessel))
-					.displayInfo(toTargetLabel(vessel)).build();
-				add(transport, 0);
+				SeaSearch.Path path = SeaSearch.sail(map, flags, vessel, from, over(vessel, target));
+				if (path == null) continue;
+				add(new Transport.TransportBuilder().origin(boat).destination(target).type(TransportType.SAILING)
+					.duration(path.ticks).displayInfo("Sail " + SailingTransports.name(vessel) + " to the target").build(), 0, path);
 				seaTargets.add(target);
-				drawings.put(transport, () -> SeaLines.sail(map, flags, vessel, launch, over));
 			}
 		}
 
@@ -342,34 +303,43 @@ public final class SailingQuery
 			transports.add(BankVisitState.BANKED, transport);
 		}
 
+		// As add, drawn along path
+		private void add(Transport transport, int coins, SeaSearch.Path path)
+		{
+			add(transport, coins);
+			drawings.put(transport, () -> path.tiles);
+		}
+
 		// The water near target the boat can be on with its hull over it
 		private int[] over(SailingVessel vessel, int target)
 		{
 			return Arrays.stream(Tiles.within(target, vessel.kind().reach())).filter(tile -> flags.water(vessel, tile)).toArray();
 		}
-	}
 
-	private static String toTargetLabel(SailingVessel vessel)
-	{
-		return "Sail " + SailingTransports.name(vessel) + " to the target";
-	}
-
-	// The boat's kind and parts at the fastest speed, which the floods and stored legs are for
-	private static SailingVessel fastest(SailingVessel vessel)
-	{
-		return SailingVessel.of(vessel.kind(), BoatSpeed.FASTEST).withAreas(vessel.areas());
-	}
-
-	// Ticks at the fastest speed, for a boat at its own speed
-	private static int scaled(int ticks, SailingVessel fast, SailingVessel vessel)
-	{
-		return (int) Math.ceil(ticks * fast.moves().topSpeed() / vessel.moves().topSpeed());
-	}
-
-	private static int nearest(SeaFlood flood, int[] tiles)
-	{
-		int best = -1;
-		for (int tile : tiles) if (flood.at(tile) != SeaFlood.UNREACHED && (best < 0 || flood.at(tile) < flood.at(best))) best = tile;
-		return best;
+		// The ways vessel sails to or from tile (by sail): from the candidates nearest it in a straight line, until
+		// NEAREST_MOORINGS are reached or TRIED_MOORINGS tried, and from the one nearest the route's start, which saves
+		// the most walking
+		private Map<SailingMooring, SeaSearch.Path> nearest(Collection<SailingMooring> candidates, SailingVessel vessel, int tile,
+			Function<SailingMooring, SeaSearch.Path> sail)
+		{
+			List<SailingMooring> usable = candidates.stream().filter(mooring -> mooring.fits(vessel) && flags.castOff(mooring, vessel).length > 0)
+				.sorted(Comparator.comparingDouble(mooring -> Tiles.distance(tile, mooring.berthTile()))).collect(Collectors.toList());
+			Map<SailingMooring, SeaSearch.Path> sailed = new LinkedHashMap<>();
+			if (usable.isEmpty()) return sailed;
+			int tried = 0;
+			while (tried < usable.size() && tried < TRIED_MOORINGS && sailed.size() < NEAREST_MOORINGS)
+			{
+				SailingMooring mooring = usable.get(tried++);
+				SeaSearch.Path path = sail.apply(mooring);
+				if (path != null) sailed.put(mooring, path);
+			}
+			SailingMooring home = Collections.min(usable, Comparator.comparingDouble(mooring -> Tiles.distance(start, mooring.landTile())));
+			if (usable.indexOf(home) >= tried)
+			{
+				SeaSearch.Path path = sail.apply(home);
+				if (path != null) sailed.put(home, path);
+			}
+			return sailed;
+		}
 	}
 }

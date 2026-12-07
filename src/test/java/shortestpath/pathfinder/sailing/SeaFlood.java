@@ -11,13 +11,13 @@ import shortestpath.pathfinder.CollisionMap;
  * take to go that way in open water ({@link SailingMoves#openWaterTicks}), in thousandths of a tick. A step that cuts
  * across tiles needs water on them too, and the boat's hull must clear the step, facing along it.
  * <p>
- * It plans stretches to and from places at sea, and guides the search that draws them. Steps cost the same both ways,
- * so a flood from a place gives every tile's ticks to it as well as from it.
+ * The tooling uses it to find the sea a berth reaches and to guide the search that sails each stored leg. Steps cost
+ * the same both ways, so a flood from a place gives every tile's ticks to it as well as from it.
  */
 final class SeaFlood
 {
 	static final int UNREACHED = Integer.MAX_VALUE;
-	static final int PER_TICK = 1000;
+	static final int PER_TICK = SteeredSearch.PER_TICK;
 	private static final int[] DX = {1, -1, 0, 0, 1, 1, -1, -1, 2, 2, -2, -2, 1, 1, -1, -1};
 	private static final int[] DY = {0, 0, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 2, -2, 2, -2};
 	// The heading nearest each step's direction: the game's headings go round from south (0) through west (4)

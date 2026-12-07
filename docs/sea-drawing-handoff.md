@@ -1,5 +1,12 @@
 # Handoff: drawing sea routes that aren't stored legs
 
+**Update (2026-12-07):** the floods are gone from the plugin. Each ad-hoc trip
+is now one `SeaSearch`, a port of master's old sailing search: one state per
+tile, free turns, hull checked along each move, aimed by open-water ticks. Its
+way is both the price and the drawing. See [sailing.md](sailing.md). Choosing
+which moorings to try is still open; the rest of this note describes the
+earlier state.
+
 This note describes an open problem in the sailing branch: how to draw, and
 plan, the stretches at sea that are worked out for a single route request.
 It explains the problem, what has been tried, and the option of moving the
