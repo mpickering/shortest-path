@@ -11,8 +11,8 @@ import shortestpath.pathfinder.CollisionMap;
  * take to go that way in open water ({@link SailingMoves#openWaterTicks}), in thousandths of a tick. A step that cuts
  * across tiles needs water on them too.
  * <p>
- * It plans and draws stretches to and from places at sea. Steps cost the same both ways, so a flood from a place gives
- * every tile's ticks to it as well as from it, and {@link #descend} follows the ticks back down to the place.
+ * It plans stretches to and from places at sea, and guides the search that draws them. Steps cost the same both ways,
+ * so a flood from a place gives every tile's ticks to it as well as from it.
  */
 final class SeaFlood
 {
@@ -22,18 +22,12 @@ final class SeaFlood
 	private static final int[] DY = {0, 0, 1, -1, 1, -1, 1, -1, 1, -1, 1, -1, 2, -2, 2, -2};
 
 	private final TileInts distance;
-	private final SeaFlags flags;
-	private final SailingVessel vessel;
-	private final int[] cost;
 	/** The stops reached, as their place numbers, nearest first. */
 	final List<Integer> reached = new ArrayList<>();
 
-	private SeaFlood(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] cost)
+	private SeaFlood(CollisionMap map)
 	{
 		distance = new TileInts(map.regionExtent(), UNREACHED, UNREACHED);
-		this.flags = flags;
-		this.vessel = vessel;
-		this.cost = cost;
 	}
 
 	/** The flood from {@code sources} over all the water {@code vessel} can reach. */
@@ -77,39 +71,6 @@ final class SeaFlood
 		return best;
 	}
 
-	/**
-	 * The tiles from {@code tile} down to the flood's sources, each step one the flood took the other way; null if the
-	 * flood never reached {@code tile}.
-	 */
-	int[] descend(int tile)
-	{
-		if (at(tile) == UNREACHED) return null;
-		List<Integer> tiles = new ArrayList<>();
-		tiles.add(tile);
-		int x = WorldPointUtil.unpackWorldX(tile), y = WorldPointUtil.unpackWorldY(tile);
-		for (int d = distance.get(x, y); d > 0; d = distance.get(x, y))
-		{
-			// The neighbour that reaches here most cheaply, closer to the sources
-			int best = -1;
-			long bestVia = Long.MAX_VALUE;
-			for (int k = 0; k < DX.length; k++)
-			{
-				int at = distance.get(x + DX[k], y + DY[k]);
-				if (at >= d || (k >= 4 && !across(flags, vessel, x, y, DX[k], DY[k]))) continue;
-				if ((long) at + cost[k] < bestVia)
-				{
-					best = k;
-					bestVia = (long) at + cost[k];
-				}
-			}
-			if (best < 0) break;
-			x += DX[best];
-			y += DY[best];
-			tiles.add(WorldPointUtil.packWorldPoint(x, y, 0));
-		}
-		return tiles.stream().mapToInt(Integer::intValue).toArray();
-	}
-
 	/** Whole ticks, rounded down, of a distance that isn't {@link #UNREACHED}. */
 	static int ticks(int distance)
 	{
@@ -129,7 +90,7 @@ final class SeaFlood
 			cost[k] = (int) Math.floor(moves.openWaterTicks(DX[k], DY[k]) * PER_TICK);
 			most = Math.max(most, cost[k]);
 		}
-		SeaFlood flood = new SeaFlood(map, flags, vessel, cost);
+		SeaFlood flood = new SeaFlood(map);
 		TileInts d = flood.distance;
 		// Each stop's place number + 2, so that 0 is no stop
 		TileInts stopAt = null;
