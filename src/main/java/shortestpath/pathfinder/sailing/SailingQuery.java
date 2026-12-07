@@ -14,7 +14,7 @@ import shortestpath.transport.*;
  * transports to each target at sea from the nearest moorings a boat can leave from, and, for a route that starts
  * aboard, off the boat to the nearest moorings or straight to a target. They are planned on a {@link SeaFlood}, the
  * boat as a point on water it fits. Once a route is found, {@link #fill} draws its stretches at sea: a stored leg as it
- * was sailed, anything else along its flood on the boat's own headings ({@link SeaLines}).
+ * was sailed, anything else by the boat's own moves with its hull checked ({@link SeaLines}).
  */
 public final class SailingQuery
 {
@@ -241,7 +241,7 @@ public final class SailingQuery
 					add(transport, boardings.get(mooring));
 					seaTargets.add(target);
 					boardingBounds.merge(mooring.landTile(), transport.getDuration(), Math::min);
-					drawings.put(transport, () -> SeaLines.alongHeadings(flags, fast, vessel, flood, launch));
+					drawings.put(transport, () -> SeaLines.sail(map, flags, fast, vessel, launch, over));
 				}
 			}
 		}
@@ -273,7 +273,8 @@ public final class SailingQuery
 					.type(TransportType.SAILING).duration(ticks + SailingMooring.DISEMBARK_TICKS)
 					.displayInfo("Dock at " + mooring.name()).build();
 				add(transport, 0);
-				drawings.put(transport, () -> reversed(SeaLines.alongHeadings(flags, fast, vessel, flood, dockAt)));
+				int[] docks = Arrays.stream(mooring.dockingTiles()).filter(tile -> flags.water(fast, tile)).toArray();
+				drawings.put(transport, () -> SeaLines.sail(map, flags, fast, vessel, boat, docks));
 			}
 			for (int target : targets)
 			{
@@ -286,7 +287,7 @@ public final class SailingQuery
 					.displayInfo(toTargetLabel(vessel)).build();
 				add(transport, 0);
 				seaTargets.add(target);
-				drawings.put(transport, () -> SeaLines.alongHeadings(flags, fast, vessel, toTarget, boat));
+				drawings.put(transport, () -> SeaLines.sail(map, flags, fast, vessel, boat, over));
 			}
 		}
 
@@ -330,7 +331,7 @@ public final class SailingQuery
 					.displayInfo(toTargetLabel(vessel)).build();
 				add(transport, 0);
 				seaTargets.add(target);
-				drawings.put(transport, () -> SeaLines.alongHeadings(flags, fast, vessel, flood, launch));
+				drawings.put(transport, () -> SeaLines.sail(map, flags, fast, vessel, launch, over));
 			}
 		}
 
@@ -370,13 +371,5 @@ public final class SailingQuery
 		int best = -1;
 		for (int tile : tiles) if (flood.at(tile) != SeaFlood.UNREACHED && (best < 0 || flood.at(tile) < flood.at(best))) best = tile;
 		return best;
-	}
-
-	private static int[] reversed(int[] tiles)
-	{
-		if (tiles == null) return null;
-		int[] out = new int[tiles.length];
-		for (int i = 0; i < tiles.length; i++) out[i] = tiles[tiles.length - 1 - i];
-		return out;
 	}
 }
