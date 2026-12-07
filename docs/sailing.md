@@ -94,9 +94,12 @@ transports for that one route request (`QueryTransports`):
 
 1. It finds the water tiles near the target where the boat fits and its hull
    would cover the target: within the hull's reach (`SailingVessel.Kind.reach`).
-2. It picks moorings where the boat can be boarded: the nearest to the target
-   in a straight line, trying up to 8 until 4 are reached, and the one nearest
-   the route's start, which saves the most walking.
+2. It picks moorings where the boat can be boarded, trying up to 8 until 4
+   are reached. It tries first those the sailing data lists as quickest to
+   reach from the target's 16 × 16 patch of sea (`sailing/nearby`), then the
+   rest by their stored leg's time to the quickest of those, and last any with
+   no such leg, by straight-line distance. It also tries the one nearest the
+   route's start, which saves the most walking.
 3. For each, it sails the boat from the mooring's cast-off tiles to those
    water tiles (`SeaSearch`), and adds a transport from the land tile to the
    target. Its time is boarding plus the ticks sailed. Any recovery fee is
@@ -177,10 +180,10 @@ trade-off, not a bug, and each says what a better version would do.
   between moves, so sharp corners can be drawn. Stored legs use the slower
   `SteeredSearch` (in the test sources), which limits turning.
 - **Only a few moorings are tried.** A target at sea, or a boat at sea, is
-  joined to the first 4 moorings reached of the 8 nearest in a straight line,
-  and the one nearest the route's start. A mooring that looks far but is quick
-  to reach over land (by a teleport, say) can be missed. *Improvement:* store,
-  per area of sea, the moorings nearest it by sea, and try those.
+  joined to the first 4 moorings reached of the 8 nearest it by sea, and the
+  one nearest the route's start. A mooring further by sea but quick to reach
+  over land (by a teleport, say) can be missed. *Improvement:* also list per
+  patch the nearest moorings reachable without a boat.
 - **Legs are sailed at one speed.** Stored legs are worked out at the fastest
   hull speed, and a slower boat follows the same line, scaled by its speed. At
   some speeds the in-between headings point a degree or two differently, so a

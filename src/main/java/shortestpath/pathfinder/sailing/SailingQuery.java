@@ -2,6 +2,7 @@ package shortestpath.pathfinder.sailing;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import lombok.Value;
@@ -21,8 +22,8 @@ public final class SailingQuery
 {
 	/** The heuristic's accepted layers for a boarding: reached with or without a bank visit. */
 	private static final int ANY_BANK_STATE = 3;
-	// A place at sea is sailed to or from the first NEAREST_MOORINGS moorings reached of the TRIED_MOORINGS nearest it
-	// in a straight line
+	// A place at sea is sailed to or from the first NEAREST_MOORINGS moorings reached of the TRIED_MOORINGS nearest it:
+	// those the sailing data lists as quickest from its patch of sea, then the rest in a straight line
 	private static final int TRIED_MOORINGS = 8, NEAREST_MOORINGS = 4;
 
 	/** The heuristic's targets: tiles, the bank states each accepts, and the cost left from each. */
@@ -316,14 +317,24 @@ public final class SailingQuery
 			return Arrays.stream(Tiles.within(target, vessel.kind().reach())).filter(tile -> flags.water(vessel, tile)).toArray();
 		}
 
-		// The ways vessel sails to or from tile (by sail): from the candidates nearest it in a straight line, until
-		// NEAREST_MOORINGS are reached or TRIED_MOORINGS tried, and from the one nearest the route's start, which saves
-		// the most walking
+		// The ways vessel sails to or from tile (by sail): from the candidates nearest it, until NEAREST_MOORINGS are
+		// reached or TRIED_MOORINGS tried, and from the one nearest the route's start, which saves the most walking.
+		// Nearest are those the sailing data lists as quickest from tile's patch of sea; then the rest by their stored
+		// leg to the quickest of those, as near it by sea is near tile; then any without a leg there, in a straight line
 		private Map<SailingMooring, SeaSearch.Path> nearest(Collection<SailingMooring> candidates, SailingVessel vessel, int tile,
 			Function<SailingMooring, SeaSearch.Path> sail)
 		{
+			List<Integer> bySea = Arrays.stream(flags.nearby(vessel.kind(), tile)).boxed().collect(Collectors.toList());
+			SailingMooring quickest = bySea.isEmpty() ? null : SailingMoorings.all().get(bySea.get(0));
+			ToIntFunction<SailingMooring> rank = mooring ->
+			{
+				if (bySea.contains(mooring.id())) return bySea.indexOf(mooring.id());
+				SailingLegs.Leg leg = quickest == null ? null : stored.leg(vessel, mooring, quickest);
+				return leg == null ? Integer.MAX_VALUE : bySea.size() + SailingLegs.ticks(leg, vessel);
+			};
 			List<SailingMooring> usable = candidates.stream().filter(mooring -> mooring.fits(vessel) && flags.castOff(mooring, vessel).length > 0)
-				.sorted(Comparator.comparingDouble(mooring -> Tiles.distance(tile, mooring.berthTile()))).collect(Collectors.toList());
+				.sorted(Comparator.comparingInt(rank).thenComparingDouble(mooring -> Tiles.distance(tile, mooring.berthTile())))
+				.collect(Collectors.toList());
 			Map<SailingMooring, SeaSearch.Path> sailed = new LinkedHashMap<>();
 			if (usable.isEmpty()) return sailed;
 			int tried = 0;

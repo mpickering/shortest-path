@@ -5,6 +5,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -250,8 +251,31 @@ public class SailingDataTest
 	{
 		SplitFlagMap runtime = SplitFlagMap.fromResources();
 		assertTrue(runtime.layers("sea").isEmpty());
-		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY),
+		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY, SeaFlags.NEARBY),
 			runtime.layers(SeaFlags.LAYER).keySet());
+	}
+
+	@Test
+	public void aMooringIsNearbyWhereItsBoatsCastOff()
+	{
+		// From where a boat casts off, the mooring is no time away, so its patch of sea lists it
+		SeaFlags flags = SeaFlags.of(MAP);
+		int checked = 0;
+		for (SailingVessel.Kind kind : SailingVessel.Kind.values())
+		{
+			SailingVessel vessel = SailingVessel.of(kind, BoatSpeed.FASTEST).fullyFitted();
+			for (SailingMooring mooring : SailingMoorings.all())
+			{
+				if (!mooring.fits(vessel)) continue;
+				for (int tile : flags.castOff(mooring, vessel))
+				{
+					int[] nearby = flags.nearby(kind, tile);
+					assertTrue(kind + " at " + mooring.name(), Arrays.stream(nearby).anyMatch(id -> id == mooring.id()));
+					checked++;
+				}
+			}
+		}
+		assertTrue(checked > 1000);
 	}
 
 	static SailingMooring mooring(String name)

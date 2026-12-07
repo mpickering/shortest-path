@@ -10,7 +10,7 @@ The zip has three kinds of entry:
 |---|---|---|---|
 | `X_Y` (no folder) | Collision flags for one region | Yes | The collision map dumper |
 | `sea/…` | Which tiles are sea water, by area | No: a build input only | The collision map dumper |
-| `sailing/…` | Sea flags, stored legs, fingerprint | Yes | The tooling's `sailingData` task |
+| `sailing/…` | Sea flags, stored legs, nearby moorings, fingerprint | Yes | The tooling's `sailingData` task |
 
 `SplitFlagMap.fromZip` loads the regions and only the `sailing/` folder
 (`RUNTIME_LAYER`). Every other folder is skipped at load, so adding a build
@@ -152,6 +152,24 @@ after every move.
 Mooring ids are positions in `moorings.tsv`. So reordering, adding or removing
 moorings means regenerating the layer, and the fingerprint below catches it.
 
+### `sailing/nearby`
+
+This lists, for each 16 × 16 patch of sea, the moorings each boat kind reaches
+quickest from it (`SeaFlags.nearby`). The tooling floods the sea once from each
+mooring's cast-off tiles, for a boat with every part at the fastest hull speed,
+and keeps a patch's least time to each mooring. Big-endian:
+
+```
+int   patch count
+per patch:
+  short x / 16, short y / 16
+  per kind (raft, skiff, sloop):
+    8 × byte  mooring id + 1, quickest first     (0 for none)
+```
+
+A trip to or from open water tries these moorings first (see
+[sailing.md](sailing.md)).
+
 ### `sailing/inputs`
 
 This is a text fingerprint of what the layer was built from
@@ -159,9 +177,10 @@ This is a text fingerprint of what the layer was built from
 - a CRC of every zip entry outside `sailing/`;
 - the moorings;
 - the layer version;
-- the leg search's settings.
+- the leg search's settings;
+- the patch size and the number of moorings listed per patch.
 
-For example: `4e57baa6 layer 2 speed 384 slow 1.0 turning 4 weight 1.02`. The
+For example: `4e57baa6 layer 3 speed 384 slow 1.0 turning 4 weight 1.02 nearby 8 per 16`. The
 plugin doesn't route with it. `SailingDataTest` fails when it no longer matches
 the zip and `moorings.tsv`.
 

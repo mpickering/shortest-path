@@ -1,5 +1,6 @@
 package shortestpath.pathfinder.sailing;
 
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import static net.runelite.api.Constants.REGION_SIZE;
@@ -18,7 +19,9 @@ import shortestpath.sailing.SeaArea;
  * or within half a tile of it, so a move whose line stays on wide tiles needs no hull check.</li>
  * </ul>
  * The sea is the sea water, by floor texture, reachable by open tile edges from the water round a berth. A route ends
- * aboard only at a target in it. The {@value #INPUTS} entry fingerprints what the layer was built from.
+ * aboard only at a target in it. The {@value #NEARBY} entry lists, for each patch of sea {@value #PATCH} tiles a side,
+ * the moorings each kind of boat reaches quickest from it ({@link #nearby}). The {@value #INPUTS} entry fingerprints
+ * what the layer was built from.
  * <p>
  * The layer is decoded into an array per region on load, as the searches read it millions of times.
  */
@@ -28,6 +31,13 @@ public final class SeaFlags
 	public static final String LAYER = "sailing";
 	/** The layer's entries: the per-tile numbers, and the fingerprint of what they were built from. */
 	public static final String ENTRY = "flags", INPUTS = "inputs";
+	/**
+	 * The entry of the moorings nearest each patch of sea: the count of patches, then per patch its x and y over
+	 * {@link #PATCH} (two shorts) and, per boat kind, {@link #NEARBY_MOORINGS} mooring ids plus 1, quickest first, 0 for
+	 * none.
+	 */
+	public static final String NEARBY = "nearby";
+	public static final int PATCH = 16, NEARBY_MOORINGS = 8;
 	public static final int AREA_BITS = 3, FITS_SHIFT = 3, WIDE_SHIFT = 6;
 
 	private static final int REGION_SHIFT = Integer.numberOfTrailingZeros(REGION_SIZE);
@@ -42,8 +52,10 @@ public final class SeaFlags
 	// Each region's numbers, by region index; null for a region with no sea
 	private final short[][] regions;
 	private final int minRegionX, minRegionY, regionsAcross, regionsDown;
+	// The NEARBY entry's ids by patch (x << 16 | y)
+	private final Map<Integer, byte[]> nearby = new HashMap<>();
 
-	private SeaFlags(CollisionMap map, byte[] data, byte[] inputs)
+	private SeaFlags(CollisionMap map, byte[] data, byte[] inputs, byte[] nearbyData)
 	{
 		this.inputs = inputs == null ? null : new String(inputs, StandardCharsets.UTF_8).trim();
 		SplitFlagMap.RegionExtent extent = map.regionExtent();
@@ -54,6 +66,17 @@ public final class SeaFlags
 		int count = regionsAcross * regionsDown;
 		regions = new short[count][];
 		present = data != null;
+		if (nearbyData != null)
+		{
+			ByteBuffer in = ByteBuffer.wrap(nearbyData);
+			for (int patches = in.getInt(); patches > 0; patches--)
+			{
+				int patch = in.getShort() << 16 | in.getShort();
+				byte[] ids = new byte[SailingVessel.Kind.values().length * NEARBY_MOORINGS];
+				in.get(ids);
+				nearby.put(patch, ids);
+			}
+		}
 		if (data == null) return;
 		TileLayer layer = new TileLayer(data, 0, count, this::regionIndex);
 		for (int region = 0; region < count; region++)
@@ -71,7 +94,7 @@ public final class SeaFlags
 		if (cached == null || cachedMap != map.dataIdentity())
 		{
 			Map<String, byte[]> entries = map.layers(LAYER);
-			cached = new SeaFlags(map, entries.get(ENTRY), entries.get(INPUTS));
+			cached = new SeaFlags(map, entries.get(ENTRY), entries.get(INPUTS), entries.get(NEARBY));
 			cachedMap = map.dataIdentity();
 		}
 		return cached;
@@ -80,7 +103,7 @@ public final class SeaFlags
 	/** The flags in {@code data}, for the data build before the layer is written. */
 	static SeaFlags of(CollisionMap map, byte[] data)
 	{
-		return new SeaFlags(map, data, null);
+		return new SeaFlags(map, data, null, null);
 	}
 
 	/** Whether the map has the layer. */
@@ -99,6 +122,21 @@ public final class SeaFlags
 	public static int areaCode(SeaArea area)
 	{
 		return area == null ? 1 : area.ordinal() + 2;
+	}
+
+	/**
+	 * The ids of the moorings a boat of {@code kind} reaches quickest from {@code tile}'s patch of sea, quickest first;
+	 * none off the sea or without the {@value #NEARBY} entry.
+	 */
+	int[] nearby(SailingVessel.Kind kind, int tile)
+	{
+		byte[] ids = nearby.get(WorldPointUtil.unpackWorldX(tile) / PATCH << 16 | WorldPointUtil.unpackWorldY(tile) / PATCH);
+		if (ids == null) return new int[0];
+		int[] out = new int[NEARBY_MOORINGS];
+		int count = 0;
+		for (int i = kind.ordinal() * NEARBY_MOORINGS; i < (kind.ordinal() + 1) * NEARBY_MOORINGS && ids[i] != 0; i++)
+			out[count++] = Byte.toUnsignedInt(ids[i]) - 1;
+		return Arrays.copyOf(out, count);
 	}
 
 	/** Whether {@code tile} is sea. */
