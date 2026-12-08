@@ -375,6 +375,17 @@ public class AStarSailingRoutesTest
 	}
 
 	@Test
+	public void aboardWithNoWayToATargetAtSeaIsUnreachable()
+	{
+		// Aboard a raft, which takes no part for fetid water, with no other boat: nothing sails to the target in it,
+		// so the search has no target at all, and finds no route rather than failing
+		AStarPathfinder search = search(aboard(point(2392, 2749), SailingVessel.Kind.RAFT), 99, point(2392, 2749),
+			point(2397, 2768));
+		assertFalse(search.getResult().isReached());
+		assertEquals(PathTerminationReason.SEARCH_EXHAUSTED, search.getResult().getTerminationReason());
+	}
+
+	@Test
 	public void aSlowBoatSailsStraightToATargetAtSeaRatherThanByALegAndBoardingAgain()
 	{
 		// From Void Knights' Outpost to the south of the Pearl Bank, a raft at 1.5 tiles a tick takes 586 ticks straight

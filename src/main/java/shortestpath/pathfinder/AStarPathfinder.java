@@ -393,7 +393,7 @@ public final class AStarPathfinder implements ActiveSearch
 			// no walkable tile exists within the unreachable distance, no state can
 			// satisfy the goal set — skip the search.
 			boolean landGoals = goals.hasViableGoal() && packedTargets.length != 0;
-			if (!cancelled && (landGoals || sea.sails()))
+			if (!cancelled && (landGoals || sea.sailsToTarget()))
 			{
 				// One search towards every target at once; it ends at the cheapest one to reach.
 				phaseStarted = System.nanoTime();

@@ -108,10 +108,10 @@ public final class SailingQuery
 		return seaTargets.contains(tile);
 	}
 
-	/** Whether the query adds anything to the search. */
-	public boolean sails()
+	/** Whether some target at sea is sailed to: a route can end there. */
+	public boolean sailsToTarget()
 	{
-		return !seaTargets.isEmpty() || transports.startsAboard();
+		return !seaTargets.isEmpty();
 	}
 
 	/**
