@@ -23,7 +23,9 @@ public final class QueryTransports
 		new PrimitiveIntHashMap<>(8), new PrimitiveIntHashMap<>(8)};
 	// What adds each origin's transports the first time the search reaches it; DONE once it has
 	private final PrimitiveIntHashMap<IntConsumer> lazy = new PrimitiveIntHashMap<>(8);
-	private static final IntConsumer DONE = budget -> {};
+	private static final IntConsumer DONE = budget ->
+	{
+	};
 
 	public QueryTransports(boolean startsAboard)
 	{
