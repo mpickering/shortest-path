@@ -413,9 +413,11 @@ public final class AStarForwardSearch
 			{
 				int node = space.node(transport.getDestination());
 				if (node < 0 || !space.stepAllowed(from / 2, node)) continue;
-				if (target.isTarget(transport.getDestination()))
+				int reached = target.targetIndex(transport.getDestination());
+				if (reached >= 0 && target.seedCost(reached) == 0)
 				{
-					// Onto a target, perhaps one at sea the walking estimate can't see: nothing is left to estimate
+					// Onto a destination, perhaps one at sea the walking estimate can't see: nothing is left to estimate.
+					// A target the estimate is only hinted at, such as a mooring, is relaxed like any other tile
 					count(TRANSPORT_CANDIDATES);
 					int state = stateForNode(node, banked), arrived = CostArithmetic.add(cost, transport.getDuration());
 					if (arrived != CostArithmetic.INF && arrived < best.get(state))

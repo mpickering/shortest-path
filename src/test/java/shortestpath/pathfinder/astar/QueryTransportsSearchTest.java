@@ -36,6 +36,13 @@ public class QueryTransportsSearchTest
 
 	private static AStarForwardSearch.Result search(int start, QueryTransports extra, Transport... account) throws Exception
 	{
+		return search(start, extra, new int[0], new int[0], account);
+	}
+
+	/** As above, the estimate also hinted at {@code hinted} tiles, from which the rest of a route costs {@code hints}. */
+	private static AStarForwardSearch.Result search(int start, QueryTransports extra, int[] hinted, int[] hints,
+		Transport... account) throws Exception
+	{
 		Set<Integer> walkable = new HashSet<>();
 		List<int[]> steps = new ArrayList<>();
 		for (int x = 10; x <= 40; x++)
@@ -51,9 +58,16 @@ public class QueryTransportsSearchTest
 			new int[0], tile(10)).routingStatic;
 		PreparedRoutingAccount prepared = PreparedRoutingAccount.compile(TransportAvailabilityFixture.of(account),
 			TransportAvailabilityFixture.of(account), false, Set.of(), 0, Set.of(), 0, true, ignored -> 0);
-		return PreparedTarget.prepare(new SiteGraph(stat, prepared), collision, new int[] {TARGET, AT_SEA},
-			new int[] {ANY_LAYER, ANY_LAYER}).search(start, () -> false, 1, SearchRestrictions.none(),
-			AStarForwardSearch.NO_PROGRESS, (tile, banked) -> true, StartOverlay.none(stat), extra);
+		int[] tiles = new int[2 + hinted.length], layers = new int[tiles.length], seeds = new int[tiles.length];
+		tiles[0] = TARGET;
+		tiles[1] = AT_SEA;
+		System.arraycopy(hinted, 0, tiles, 2, hinted.length);
+		System.arraycopy(hints, 0, seeds, 2, hints.length);
+		Arrays.fill(layers, ANY_LAYER);
+		long[] targets = TargetOverlay.canonicalTargets(tiles, layers);
+		return PreparedTarget.prepare(new SiteGraph(stat, prepared), collision, targets,
+			TargetOverlay.canonicalSeedCosts(targets, tiles, seeds)).search(start, () -> false, 1, SearchRestrictions.none(),
+			AStarForwardSearch.NO_PROGRESS, (tile, banked) -> tile == TARGET || tile == AT_SEA, StartOverlay.none(stat), extra);
 	}
 
 	@Test
@@ -119,6 +133,19 @@ public class QueryTransportsSearchTest
 		assertEquals("4 ashore, 2 teleporting, 1 walked", 7, result.cost());
 		assertTrue(result.route().steps().stream().anyMatch(step -> step.getTransport() == teleport));
 		assertTrue("never from the boat", result.route().steps().get(1).getPackedPosition() == tile(20));
+	}
+
+	@Test
+	public void aRouteStartingAboardTeleportsOnceAshoreWhereTheEstimateIsHinted() throws Exception
+	{
+		// A mooring the estimate is hinted at, as one a boat is boarded at, is still ashore, not a destination
+		Transport teleport = new Transport.TransportBuilder().destination(tile(39)).type(TransportType.TELEPORTATION_ITEM)
+			.duration(2).maxWildernessLevel(0).build();
+
+		AStarForwardSearch.Result result = search(tile(101), both(true, hop(tile(101), tile(20), 4)),
+			new int[] {tile(20)}, new int[] {5}, teleport);
+
+		assertEquals("4 ashore, 2 teleporting, 1 walked", 7, result.cost());
 	}
 
 	@Test
