@@ -18,7 +18,6 @@ import shortestpath.pathfinder.*;
 import shortestpath.pathfinder.sailing.*;
 import shortestpath.pathfinder.astar.AStarRoutingSession;
 import shortestpath.sailing.*;
-import shortestpath.transport.Transport;
 
 /**
  * Owns the plugin's pathfinding concurrency: the single-worker executor, the mutex that pairs
@@ -258,10 +257,7 @@ public class PathScheduler
 			if (onBoat && next.isSailing())
 			{
 				SailingMooring mooring = SailingMoorings.atLand(step.getPackedPosition());
-				Transport boarding = boarding(path, i);
-				if (mooring != null && mooring.inDockingRange(aboard.tile()) && boarding != null
-					&& boarding.getDisplayInfo() != null
-					&& boarding.getDisplayInfo().contains(" " + SailingTransports.name(aboard.vessel()) + " "))
+				if (mooring != null && mooring.inDockingRange(aboard.tile()) && SailingTransports.boards(path, i, aboard.vessel()))
 				{
 					return true;
 				}
@@ -273,18 +269,6 @@ public class PathScheduler
 			}
 		}
 		return false;
-	}
-
-	// The sailing transport boarded from land step i: on its first point at sea, or on the step it lands on
-	private static Transport boarding(List<PathStep> path, int i)
-	{
-		Transport shown = path.get(i + 1).getTransport();
-		if (shown != null) return shown;
-		int landing = i + 1;
-		while (landing < path.size() && path.get(landing).isSailing()) landing++;
-		Transport transport = landing < path.size() ? path.get(landing).getTransport() : null;
-		return transport != null && transport.getType() != null && transport.getType().isSailing()
-			&& transport.getOrigin() == path.get(i).getPackedPosition() ? transport : null;
 	}
 
 	boolean isNearPath(int location)

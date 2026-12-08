@@ -2,6 +2,7 @@ package shortestpath.pathfinder.sailing;
 
 import java.util.*;
 import net.runelite.api.gameval.ItemID;
+import shortestpath.pathfinder.PathStep;
 import shortestpath.requirement.model.*;
 import shortestpath.transport.*;
 
@@ -108,6 +109,24 @@ public final class SailingTransports
 	public static String name(SailingVessel vessel)
 	{
 		return vessel.kind().name().toLowerCase(Locale.ROOT);
+	}
+
+	/**
+	 * Whether {@code path} boards a boat of {@code vessel}'s kind from its land step {@code i}: by the sailing transport
+	 * on the step after, its first point at sea, or else on the step it lands on.
+	 */
+	public static boolean boards(List<PathStep> path, int i, SailingVessel vessel)
+	{
+		Transport transport = path.get(i + 1).getTransport();
+		if (transport == null)
+		{
+			int landing = i + 1;
+			while (landing < path.size() && path.get(landing).isSailing()) landing++;
+			transport = landing < path.size() ? path.get(landing).getTransport() : null;
+			if (transport == null || transport.getType() == null || !transport.getType().isSailing()
+				|| transport.getOrigin() != path.get(i).getPackedPosition()) return false;
+		}
+		return transport.getDisplayInfo() != null && transport.getDisplayInfo().contains(" " + name(vessel) + " ");
 	}
 
 	/**
