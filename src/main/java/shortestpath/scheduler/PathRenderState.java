@@ -84,8 +84,8 @@ public final class PathRenderState
 			return false;
 		}
 
-		// A route that ends with a sailing leg arrives once the boat's hull covers the target, with the boat's own tile
-		// up to a boat length from it, so the search says whether it got there
+		// A route that ends at sea arrives with the boat's own tile up to its hull's reach from the target, so the
+		// search says whether it got there
 		if (!path.isEmpty() && path.get(path.size() - 1).isSailing())
 		{
 			PathfinderResult result = pathfinder.getResult();

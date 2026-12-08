@@ -315,8 +315,8 @@ public class RefreshCoordinator
 			return;
 		}
 
-		// A sailing path arrives once the boat's hull covers a target, which can leave the boat's own
-		// tile farther than the reached distance on long hulls — check the live boat rather than the
+		// A route that ends at sea arrives with the boat within its hull's reach of the target, which on
+		// a long hull is farther than the reached distance — check the live boat rather than the
 		// player's tile, and not the search's verdict: that says a route was found, not that it sailed
 		// there. The reached-distance check below still runs for goal-tile arrivals and disembarking.
 		// Aboard, the boat moves the player along the route whatever animation they are in
