@@ -123,7 +123,7 @@ public class SailingDataTest
 							int dx = WorldPointUtil.unpackWorldX(tiles[k]) - x, dy = WorldPointUtil.unpackWorldY(tiles[k]) - y;
 							int heading = replay.headings[k], turn = Math.abs(heading - replay.headings[k - 1]);
 							assertTrue(name + " move " + k, Math.min(turn, 16 - turn) <= replay.ticks[k] - replay.ticks[k - 1]);
-							assertEquals(name + " move " + k, heading, moves.headingOf(dx, dy));
+							assertEquals(name + " move " + k, heading, TestSail.headingOf(moves, dx, dy));
 							assertTrue(name + " move " + k, hull.canMove(MAP, x, y, 0, heading, dx, dy));
 							SeaArea area = flags.area(tiles[k]);
 							assertTrue(name + " move " + k, area == null || (leg.areas & 1 << area.ordinal()) != 0);

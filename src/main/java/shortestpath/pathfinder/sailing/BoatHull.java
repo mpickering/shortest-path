@@ -1,14 +1,9 @@
 package shortestpath.pathfinder.sailing;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-
 import static net.runelite.api.Constants.REGION_SIZE;
 import net.runelite.api.Perspective;
 import shortestpath.pathfinder.*;
-import shortestpath.WorldPointUtil;
-import lombok.Getter;
-import lombok.experimental.Accessors;
 
 /**
  * The hull of the player's boat, so that a sailing move is only taken if the whole boat fits along it, not just its
@@ -40,12 +35,8 @@ public final class BoatHull
 	private final int boundsWidth;
 	private final int boundsHeight;
 
-	// Tiles the hull covers, relative to the tile it starts on: {first row, then each row's first and last column}.
-	// Concurrent: the search fills it on the pathfinding thread while the client thread's arrival
-	// check reads and fills it too (ShortestPathPlugin asks covers() each tick for the live boat)
-	private final Map<Long, int[]> shapes = new ConcurrentHashMap<>();
-	// How far the hull reaches from the centre of the boat's tile, facing any heading, in tiles
-	@Getter @Accessors(fluent = true) private final double reach;
+	// Tiles the hull covers, relative to the tile it starts on: {first row, then each row's first and last column}
+	private final Map<Long, int[]> shapes = new HashMap<>();
 	// Tiles that block a boat, as one bit per tile and one long per row of each region and plane, filled in as the
 	// search reaches them
 	private final SplitFlagMap.RegionExtent extent;
@@ -59,82 +50,24 @@ public final class BoatHull
 		this.boundsHeight = boundsHeight;
 		extent = SplitFlagMap.getRegionExtents();
 		blockedRows = new long[(extent.getWidth() + 1) * (extent.getHeight() + 1) * PLANES][];
-
-		reach = reach(boundsX, boundsY, boundsWidth, boundsHeight);
 	}
 
-	/** How far a hull with these bounds reaches from the centre of the boat's tile, facing any heading, in tiles. */
-	static double reach(int boundsX, int boundsY, int boundsWidth, int boundsHeight)
-	{
-		double corner = 0;
-		for (int across = -1; across <= 1; across += 2)
-		{
-			for (int along = -1; along <= 1; along += 2)
-			{
-				corner = Math.max(corner, Math.hypot(boundsX + across * boundsWidth / 2.0, boundsY + along * boundsHeight / 2.0));
-			}
-		}
-		// A local unit more, for the game's rounding when it turns the hull
-		return (corner + 1) / Perspective.LOCAL_TILE_SIZE;
-	}
-
-	/**
-	 * @param boundsX      centre of the boat's rectangle across the boat, in local units (128 per tile)
-	 * @param boundsY      centre of the rectangle along the boat, in local units; negative is toward the bow
-	 * @param boundsWidth  width of the rectangle, in local units
-	 * @param boundsHeight length of the rectangle, in local units
-	 * @return the hull, or {@code null} if the bounds are empty
-	 */
 	/** A new hull for {@code vessel}'s kind. Hulls cache what they sweep, so each search gets its own. */
 	public static BoatHull of(SailingVessel vessel)
 	{
 		int[] bounds = vessel.kind().bounds();
-		return fromBounds(bounds[0], bounds[1], bounds[2], bounds[3]);
-	}
-
-	public static BoatHull fromBounds(int boundsX, int boundsY, int boundsWidth, int boundsHeight)
-	{
-		if (boundsWidth <= 0 || boundsHeight <= 0)
-		{
-			return null;
-		}
-		return new BoatHull(boundsX, boundsY, boundsWidth, boundsHeight);
-	}
-
-	/**
-	 * The hull's corners facing {@code heading}, in order round the rectangle, in tiles from the centre of the tile the
-	 * boat is on: {x0, y0, x1, y1, x2, y2, x3, y3}.
-	 */
-	public double[] outline(int heading)
-	{
-		// corners() lists them across then along, so swap the last two to go round
-		double[] corners = corners(heading * ANGLES_PER_HEADING, 0, 0);
-		return new double[]{corners[0], corners[1], corners[2], corners[3], corners[6], corners[7], corners[4], corners[5]};
+		return new BoatHull(bounds[0], bounds[1], bounds[2], bounds[3]);
 	}
 
 	/**
 	 * Whether the hull, on a tile facing {@code heading}, covers the tile (dx, dy) tiles from it: overlaps it by more
 	 * than touching its edge.
 	 */
-	public boolean covers(int heading, int dx, int dy)
+	boolean covers(int heading, int dx, int dy)
 	{
 		int[] shape = shape(heading, 0, 0);
 		int row = dy - shape[0];
 		return row >= 0 && row < rows(shape) && dx >= shape[1 + 2 * row] && dx <= shape[2 + 2 * row];
-	}
-
-	/** Whether the hull on {@code tile} facing {@code heading} (-1 any) covers the packed tile {@code target}. */
-	public boolean coversTile(int target, int tile, int heading)
-	{
-		if (WorldPointUtil.unpackWorldPlane(target) != WorldPointUtil.unpackWorldPlane(tile)) return false;
-		int dx = WorldPointUtil.unpackWorldX(target) - WorldPointUtil.unpackWorldX(tile);
-		int dy = WorldPointUtil.unpackWorldY(target) - WorldPointUtil.unpackWorldY(tile);
-		if (heading >= 0) return covers(heading, dx, dy);
-		for (int facing = 0; facing < HEADINGS; facing++)
-		{
-			if (covers(facing, dx, dy)) return true;
-		}
-		return false;
 	}
 
 	/**

@@ -20,9 +20,7 @@ import shortestpath.sailing.BoatSpeed;
  */
 public final class SailingMoves
 {
-	private static final String[] HEADING_NAMES = {
-		"S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE"
-	};
+	private static final int HEADINGS = 16;
 
 	/**
 	 * The moves at {@link BoatSpeed#ESTIMATED}, for when the boat's base speed can't be read. Straight and diagonal
@@ -44,21 +42,15 @@ public final class SailingMoves
 	private final int[] dy;
 	private final int[] ticks;
 	private final int[] headings;
-	private final String[] names;
-	private final double topSpeed;
 	// The convex hull of the moves' velocities, as facets {nx, ny}: a velocity v is inside when n.v <= 1 for each
 	private double[] facetX, facetY;
 
-	private SailingMoves(int[] dx, int[] dy, int[] ticks, int[] headings, String[] names)
+	private SailingMoves(int[] dx, int[] dy, int[] ticks, int[] headings)
 	{
 		this.dx = dx;
 		this.dy = dy;
 		this.ticks = ticks;
 		this.headings = headings;
-		this.names = names;
-		double top = 0;
-		for (int move = 0; move < dx.length; move++) top = Math.max(top, Math.hypot(dx[move], dy[move]) / ticks[move]);
-		topSpeed = top;
 		buildFacets();
 	}
 
@@ -71,13 +63,12 @@ public final class SailingMoves
 		{
 			return ESTIMATE;
 		}
-		int[] dx = new int[HEADING_NAMES.length];
-		int[] dy = new int[HEADING_NAMES.length];
-		int[] ticks = new int[HEADING_NAMES.length];
-		int[] headings = new int[HEADING_NAMES.length];
-		String[] names = new String[HEADING_NAMES.length];
+		int[] dx = new int[HEADINGS];
+		int[] dy = new int[HEADINGS];
+		int[] ticks = new int[HEADINGS];
+		int[] headings = new int[HEADINGS];
 		int count = 0;
-		for (int heading = 0; heading < HEADING_NAMES.length; heading++)
+		for (int heading = 0; heading < HEADINGS; heading++)
 		{
 			// Headings are 128 angle units apart: 0 is south, 512 west, 1024 north, 1536 east
 			int angle = heading * 128;
@@ -97,7 +88,6 @@ public final class SailingMoves
 			dy[count] = k * quarterY / 4;
 			ticks[count] = k;
 			headings[count] = heading;
-			names[count] = HEADING_NAMES[heading];
 			count++;
 		}
 		if (count == 0)
@@ -107,8 +97,7 @@ public final class SailingMoves
 			return ESTIMATE;
 		}
 		return new SailingMoves(Arrays.copyOf(dx, count), Arrays.copyOf(dy, count),
-			Arrays.copyOf(ticks, count), Arrays.copyOf(headings, count),
-			Arrays.copyOf(names, count));
+			Arrays.copyOf(ticks, count), Arrays.copyOf(headings, count));
 	}
 
 	/**
@@ -122,7 +111,6 @@ public final class SailingMoves
 		int n = dx.length;
 		int[] bx = Arrays.copyOf(dx, n + SLOW.size()), by = Arrays.copyOf(dy, n + SLOW.size());
 		int[] bt = Arrays.copyOf(ticks, n + SLOW.size()), bh = Arrays.copyOf(headings, n + SLOW.size());
-		String[] bn = Arrays.copyOf(names, n + SLOW.size());
 		int count = n;
 		for (int move = 0; move < SLOW.size(); move++)
 		{
@@ -130,11 +118,10 @@ public final class SailingMoves
 			bx[count] = SLOW.dx[move];
 			by[count] = SLOW.dy[move];
 			bt[count] = SLOW.ticks[move];
-			bh[count] = SLOW.headings[move];
-			bn[count++] = SLOW.names[move] + " slowly";
+			bh[count++] = SLOW.headings[move];
 		}
 		both = new SailingMoves(Arrays.copyOf(bx, count), Arrays.copyOf(by, count), Arrays.copyOf(bt, count),
-			Arrays.copyOf(bh, count), Arrays.copyOf(bn, count));
+			Arrays.copyOf(bh, count));
 		withSlow = both;
 		return both;
 	}
@@ -217,32 +204,6 @@ public final class SailingMoves
 	public int heading(int move)
 	{
 		return headings[move];
-	}
-
-	public String name(int move)
-	{
-		return names[move];
-	}
-
-	/** How far the move sails in a straight line, in tiles. */
-	public double distance(int move)
-	{
-		return Math.hypot(dx[move], dy[move]);
-	}
-
-	/** The fastest any move sails in a straight line, in tiles per tick. */
-	public double topSpeed()
-	{
-		return topSpeed;
-	}
-
-	/**
-	 * The heading of the move that goes (dx, dy) tiles, or -1 if there is none.
-	 */
-	public int headingOf(int dx, int dy)
-	{
-		int move = indexOf(dx, dy);
-		return move < 0 ? -1 : headings[move];
 	}
 
 	/**

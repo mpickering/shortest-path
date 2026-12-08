@@ -20,6 +20,7 @@ import org.mockito.junit.MockitoJUnitRunner;
 import shortestpath.TestShortestPathConfig;
 import shortestpath.settings.TeleportationItem;
 import shortestpath.WorldPointUtil;
+import shortestpath.sailing.BoatSpeed;
 import shortestpath.pathfinder.CollisionMap;
 import shortestpath.pathfinder.PathStep;
 import shortestpath.pathfinder.PathfinderConfig;
@@ -28,10 +29,8 @@ import shortestpath.pathfinder.TestPathfinderConfig;
 @RunWith(MockitoJUnitRunner.Silent.class)
 public class BoatHullTest
 {
-	// The game's bounds for each boat, in local units: across, along (negative is toward the bow), width, length
-	private static final int[] RAFT = {0, 0, 128, 384};
-	private static final int[] SKIFF = {0, 0, 256, 640};
-	private static final int[] SLOOP = {0, -256, 384, 1280};
+	private static final SailingVessel.Kind RAFT = SailingVessel.Kind.RAFT, SKIFF = SailingVessel.Kind.SKIFF,
+		SLOOP = SailingVessel.Kind.SLOOP;
 	private static final int SOUTH = 0;
 	private static final int WEST = 4;
 	private static final int NORTH = 8;
@@ -128,7 +127,7 @@ public class BoatHullTest
 	public void testSloopCantGetPastTheElidDeltaIslands()
 	{
 		// As in game, the channels between the islands are too narrow for a sloop
-		assertNull(TestSail.sail(map, SailingMoves.forSpeed(1.5), SailingVessel.Kind.SLOOP, -1, UNKAH_HARBOUR,
+		assertNull(TestSail.sail(map, SailingMoves.forSpeed(1.5), SailingVessel.Kind.SLOOP, UNKAH_HARBOUR,
 			TOP_OF_ELID_DELTA));
 	}
 
@@ -145,41 +144,6 @@ public class BoatHullTest
 	}
 
 	@Test
-	public void testAStartTargetCountsOnlyOnTheBoatsHeading()
-	{
-		// A sloop reaches 7 tiles toward its bow but only 3 astern: a target 5 tiles north is under the
-		// hull only facing north
-		int here = WorldPointUtil.packWorldPoint(2948, 3074, 0);
-		int target = WorldPointUtil.packWorldPoint(2948, 3079, 0);
-		BoatHull sloop = hull(SLOOP);
-
-		assertFalse("Facing south the target is astern, out of the hull", sloop.coversTile(target, here, SOUTH));
-		assertTrue("Facing north it's under the bow", sloop.coversTile(target, here, NORTH));
-		assertTrue("Unknown heading tries them all", sloop.coversTile(target, here, -1));
-	}
-
-	@Test
-	public void testASailingSearchDoesNotArriveOnTheSpotBehindTheStern()
-	{
-		// Aboard in open water at (2705, 3038) facing south, the target at (2705, 3043) is under the hull only
-		// facing north: the search must sail round to it rather than ending with the boat still on the spot, which
-		// is what trying every heading at the start did
-		int start = WorldPointUtil.packWorldPoint(2705, 3038, 0);
-		int target = WorldPointUtil.packWorldPoint(2705, 3043, 0);
-
-		SailingMoves moves = SailingMoves.forSpeed(1.5);
-		List<PathStep> astern = TestSail.sail(map, moves, SailingVessel.Kind.SLOOP, SOUTH, start, target);
-		assertNotNull("Still reached it by sailing", astern);
-		assertTrue("Not on the spot facing away from the target", astern.size() > 1);
-
-		List<PathStep> facing = TestSail.sail(map, moves, SailingVessel.Kind.SLOOP, NORTH, start, target);
-		assertEquals("A target already under the bow still arrives on the spot", 1, facing.size());
-
-		List<PathStep> noHeading = TestSail.sail(map, moves, SailingVessel.Kind.SLOOP, -1, start, target);
-		assertEquals("An unknown heading still counts an under-hull target as arrived", 1, noHeading.size());
-	}
-
-	@Test
 	public void testRaftSailsOutOfTheLumLagoon()
 	{
 		// West out of the Lum Lagoon through the channel past the stepping stone (see above)
@@ -191,9 +155,9 @@ public class BoatHullTest
 		assertNull(hullHit(path, moves, 0.5, 1.5, 1.5));
 	}
 
-	private static BoatHull hull(int[] bounds)
+	private static BoatHull hull(SailingVessel.Kind kind)
 	{
-		return BoatHull.fromBounds(bounds[0], bounds[1], bounds[2], bounds[3]);
+		return BoatHull.of(SailingVessel.of(kind, BoatSpeed.ESTIMATED));
 	}
 
 	// Whether the boat's hull, where the path ends and facing the way it sailed there, covers the target
@@ -201,7 +165,7 @@ public class BoatHullTest
 	{
 		int from = path.get(path.size() - 2).getPackedPosition();
 		int end = path.get(path.size() - 1).getPackedPosition();
-		int heading = moves.withSlow().headingOf(WorldPointUtil.unpackWorldX(end) - WorldPointUtil.unpackWorldX(from),
+		int heading = TestSail.headingOf(moves.withSlow(), WorldPointUtil.unpackWorldX(end) - WorldPointUtil.unpackWorldX(from),
 			WorldPointUtil.unpackWorldY(end) - WorldPointUtil.unpackWorldY(from));
 		return hull.covers(heading, WorldPointUtil.unpackWorldX(target) - WorldPointUtil.unpackWorldX(end),
 			WorldPointUtil.unpackWorldY(target) - WorldPointUtil.unpackWorldY(end));
@@ -209,7 +173,7 @@ public class BoatHullTest
 
 	private List<PathStep> findPath(int start, int target, SailingMoves moves, SailingVessel.Kind kind)
 	{
-		List<PathStep> path = TestSail.sail(map, moves, kind, -1, start, target);
+		List<PathStep> path = TestSail.sail(map, moves, kind, start, target);
 		assertNotNull("Target should be reachable", path);
 		return path;
 	}
@@ -227,7 +191,7 @@ public class BoatHullTest
 			int y = WorldPointUtil.unpackWorldY(from);
 			int dx = WorldPointUtil.unpackWorldX(to) - x;
 			int dy = WorldPointUtil.unpackWorldY(to) - y;
-			double angle = moves.withSlow().headingOf(dx, dy) * Math.PI / 8;
+			double angle = TestSail.headingOf(moves.withSlow(), dx, dy) * Math.PI / 8;
 			double forwardX = -Math.sin(angle);
 			double forwardY = -Math.cos(angle);
 			double halfLength = (stern + bow) / 2;

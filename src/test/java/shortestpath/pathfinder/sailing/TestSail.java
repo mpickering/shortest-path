@@ -19,11 +19,11 @@ final class TestSail
 	}
 
 	/**
-	 * The boat's tile at the start and after each move, from {@code start} facing {@code heading} (-1 for any) until its
-	 * hull covers {@code target}: the {@link SteeredSearch}'s path for a boat of {@code kind} with every part at the
-	 * speed {@code moves} are for, within {@link #MARGIN} tiles of the box round both; null if there is none.
+	 * The boat's tile at the start and after each move, from {@code start} until its hull covers {@code target}: the
+	 * {@link SteeredSearch}'s path for a boat of {@code kind} with every part at the speed {@code moves} are for, within
+	 * {@link #MARGIN} tiles of the box round both; null if there is none.
 	 */
-	static List<PathStep> sail(CollisionMap map, SailingMoves moves, SailingVessel.Kind kind, int heading, int start, int target)
+	static List<PathStep> sail(CollisionMap map, SailingMoves moves, SailingVessel.Kind kind, int start, int target)
 	{
 		SailingVessel vessel = SailingVessel.of(kind, speedOf(moves)).fullyFitted();
 		int x0 = Math.min(WorldPointUtil.unpackWorldX(start), WorldPointUtil.unpackWorldX(target)) - MARGIN;
@@ -35,13 +35,29 @@ final class TestSail
 			&& WorldPointUtil.unpackWorldY(tile) >= y0 && WorldPointUtil.unpackWorldY(tile) <= y1 ? 0 : SteeredSearch.NO_ROUTE;
 		SteeredSearch search = new SteeredSearch(map, SeaFlags.of(map), vessel, SeaGate.NONE);
 		BoatHull cover = BoatHull.of(vessel);
-		SteeredSearch.Path sailed = search.sail(new int[] {start}, heading, inBox,
-			(tile, facing) -> cover.coversTile(target, tile, facing), SteeredSearch.NO_ROUTE - 1, Integer.MAX_VALUE, () -> false);
+		SteeredSearch.Path sailed = search.sail(new int[] {start}, -1, inBox,
+			(tile, facing) -> covers(cover, target, tile, facing), SteeredSearch.NO_ROUTE - 1, Integer.MAX_VALUE, () -> false);
 		search.release();
 		if (sailed == null) return null;
 		List<PathStep> path = new ArrayList<>();
 		for (int tile : sailed.tiles) path.add(PathStep.sailing(tile, BankVisitState.CARRIED));
 		return path;
+	}
+
+	/** The heading of the move of {@code moves} that goes (dx, dy) tiles, or -1 if there is none. */
+	static int headingOf(SailingMoves moves, int dx, int dy)
+	{
+		int move = moves.indexOf(dx, dy);
+		return move < 0 ? -1 : moves.heading(move);
+	}
+
+	// Whether hull on tile facing heading (-1 any) covers target
+	private static boolean covers(BoatHull hull, int target, int tile, int heading)
+	{
+		int dx = WorldPointUtil.unpackWorldX(target) - WorldPointUtil.unpackWorldX(tile);
+		int dy = WorldPointUtil.unpackWorldY(target) - WorldPointUtil.unpackWorldY(tile);
+		for (int facing = 0; facing < 16; facing++) if ((heading < 0 || facing == heading) && hull.covers(facing, dx, dy)) return true;
+		return false;
 	}
 
 	// The base speed, in BoatSpeed units, that moves were made for

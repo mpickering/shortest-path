@@ -125,7 +125,7 @@ public class SailingMovesTest
 
 		for (int i = 1; i < path.size(); i++)
 		{
-			assertNotEquals("Move " + i + " should be a boat heading", -1, SailingMoves.ESTIMATE.withSlow().headingOf(dx(path, i), dy(path, i)));
+			assertNotEquals("Move " + i + " should be a boat heading", -1, TestSail.headingOf(SailingMoves.ESTIMATE.withSlow(), dx(path, i), dy(path, i)));
 			assertNull("Move " + i + " should not pass over a blocked tile", blockedOnLine(path, i));
 		}
 	}
@@ -161,7 +161,7 @@ public class SailingMovesTest
 			path.stream().anyMatch(step -> WorldPointUtil.unpackWorldX(step.getPackedPosition()) != 2705));
 		for (int i = 1; i < path.size(); i++)
 		{
-			assertNotEquals("Move " + i + " should be a boat heading", -1, moves.withSlow().headingOf(dx(path, i), dy(path, i)));
+			assertNotEquals("Move " + i + " should be a boat heading", -1, TestSail.headingOf(moves.withSlow(), dx(path, i), dy(path, i)));
 			assertNull("Move " + i + " should not pass over the shipwreck", blockedOnLine(path, i));
 		}
 	}
@@ -169,7 +169,7 @@ public class SailingMovesTest
 	// A raft's leg from start to target
 	private List<PathStep> findPath(int start, int target, SailingMoves sailingMoves)
 	{
-		List<PathStep> path = TestSail.sail(pathfinderConfig.getMap(), sailingMoves, SailingVessel.Kind.RAFT, -1, start, target);
+		List<PathStep> path = TestSail.sail(pathfinderConfig.getMap(), sailingMoves, SailingVessel.Kind.RAFT, start, target);
 		assertNotNull("Target should be reachable", path);
 		return path;
 	}
@@ -198,11 +198,14 @@ public class SailingMovesTest
 		return null;
 	}
 
+	private static final List<String> HEADING_NAMES = List.of(
+		"S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW", "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE");
+
 	private static void assertMove(SailingMoves moves, String name, int dx, int dy, int ticks)
 	{
 		int index = moves.indexOf(dx, dy);
 		assertNotEquals(name + " should move (" + dx + ", " + dy + ")", -1, index);
-		assertEquals(name, moves.name(index));
+		assertEquals(name, HEADING_NAMES.get(moves.heading(index)));
 		assertEquals(name + " ticks", ticks, moves.ticks(index));
 	}
 
