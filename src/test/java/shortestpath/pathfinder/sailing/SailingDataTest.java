@@ -112,22 +112,25 @@ public class SailingDataTest
 						SailingLegs.Leg leg = from == to ? null : legs.leg(vessel, from, to);
 						if (leg == null) continue;
 						String name = vessel + " " + from.name() + " to " + to.name();
-						SailingLegs.Replay replay = SailingLegs.replay(leg);
-						int[] tiles = replay.tiles;
+						int[] tiles = SailingLegs.tiles(leg);
 						assertTrue(name, from.inDockingRange(tiles[0]));
 						assertTrue(name, to.inDockingRange(tiles[tiles.length - 1]));
-						assertEquals(name, leg.ticks, replay.ticks[tiles.length - 1]);
+						int ticks = 0, facing = leg.heading;
 						for (int k = 1; k < tiles.length; k++)
 						{
 							int x = WorldPointUtil.unpackWorldX(tiles[k - 1]), y = WorldPointUtil.unpackWorldY(tiles[k - 1]);
 							int dx = WorldPointUtil.unpackWorldX(tiles[k]) - x, dy = WorldPointUtil.unpackWorldY(tiles[k]) - y;
-							int heading = replay.headings[k], turn = Math.abs(heading - replay.headings[k - 1]);
-							assertTrue(name + " move " + k, Math.min(turn, 16 - turn) <= replay.ticks[k] - replay.ticks[k - 1]);
-							assertEquals(name + " move " + k, heading, TestSail.headingOf(moves, dx, dy));
+							int move = moves.indexOf(dx, dy);
+							assertTrue(name + " move " + k, move >= 0);
+							int heading = moves.heading(move), turn = Math.abs(heading - facing);
+							assertTrue(name + " move " + k, Math.min(turn, 16 - turn) <= moves.ticks(move));
+							ticks += moves.ticks(move);
+							facing = heading;
 							assertTrue(name + " move " + k, hull.canMove(MAP, x, y, 0, heading, dx, dy));
 							SeaArea area = flags.area(tiles[k]);
 							assertTrue(name + " move " + k, area == null || (leg.areas & 1 << area.ordinal()) != 0);
 						}
+						assertEquals(name, leg.ticks, ticks);
 						sailed++;
 					}
 				}

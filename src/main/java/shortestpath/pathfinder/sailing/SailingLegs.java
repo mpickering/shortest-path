@@ -65,21 +65,6 @@ public final class SailingLegs
 		}
 	}
 
-	/** A leg replayed move by move: the boat's tile, heading and ticks sailed, at the start and after each move. */
-	static final class Replay
-	{
-		final Leg leg;
-		final int[] tiles, headings, ticks;
-
-		Replay(Leg leg, int[] tiles, int[] headings, int[] ticks)
-		{
-			this.leg = leg;
-			this.tiles = tiles;
-			this.headings = headings;
-			this.ticks = ticks;
-		}
-	}
-
 	// By kind, then by mooring ids: every leg from one to the other
 	private final Map<SailingVessel.Kind, Leg[][][]> legs = new EnumMap<>(SailingVessel.Kind.class);
 
@@ -179,46 +164,32 @@ public final class SailingLegs
 				ticks += held;
 				continue;
 			}
-			int move = move(run), steps = (held + MOVES.ticks(move) - 1) / MOVES.ticks(move);
+			int move = move(run), steps = moves(run);
 			ticks += own.openWaterTicks(steps * MOVES.dx(move), steps * MOVES.dy(move));
 		}
 		return (int) Math.ceil(ticks - 1e-9);
 	}
 
-	/** {@code leg} replayed move by move. */
-	static Replay replay(Leg leg)
-	{
-		int count = 1;
-		for (int run : leg.runs)
-		{
-			int moveTicks = MOVES.ticks(move(run));
-			count += ((run >>> TICKS_SHIFT) + moveTicks - 1) / moveTicks;
-		}
-		int[] tiles = new int[count], headings = new int[count], ticks = new int[count];
-		int x = WorldPointUtil.unpackWorldX(leg.start), y = WorldPointUtil.unpackWorldY(leg.start);
-		tiles[0] = leg.start;
-		headings[0] = leg.heading;
-		int at = 1, sailed = 0;
-		for (int run : leg.runs)
-		{
-			int move = move(run), moveTicks = MOVES.ticks(move);
-			for (int t = 0; t < run >>> TICKS_SHIFT; t += moveTicks)
-			{
-				x += MOVES.dx(move);
-				y += MOVES.dy(move);
-				sailed += moveTicks;
-				tiles[at] = WorldPointUtil.packWorldPoint(x, y, 0);
-				headings[at] = run & HEADING_MASK;
-				ticks[at++] = sailed;
-			}
-		}
-		return new Replay(leg, tiles, headings, ticks);
-	}
-
 	/** The boat's tile where it casts off and after every move along {@code leg}. */
 	static int[] tiles(Leg leg)
 	{
-		return replay(leg).tiles;
+		int count = 1;
+		for (int run : leg.runs) count += moves(run);
+		int[] tiles = new int[count];
+		int x = WorldPointUtil.unpackWorldX(leg.start), y = WorldPointUtil.unpackWorldY(leg.start);
+		tiles[0] = leg.start;
+		int at = 1;
+		for (int run : leg.runs)
+		{
+			int move = move(run);
+			for (int k = moves(run); k > 0; k--)
+			{
+				x += MOVES.dx(move);
+				y += MOVES.dy(move);
+				tiles[at++] = WorldPointUtil.packWorldPoint(x, y, 0);
+			}
+		}
+		return tiles;
 	}
 
 	/** A run, as the legs store it. */
@@ -233,6 +204,13 @@ public final class SailingLegs
 		int mask = 0;
 		for (SeaArea area : areas) mask |= 1 << area.ordinal();
 		return mask;
+	}
+
+	// How many times a run makes its move
+	private static int moves(int run)
+	{
+		int moveTicks = MOVES.ticks(move(run));
+		return ((run >>> TICKS_SHIFT) + moveTicks - 1) / moveTicks;
 	}
 
 	// The move a run holds: its heading at full speed or slowed
