@@ -77,16 +77,15 @@ public class SailingService
 	static final int STORM_RESISTANCE_TO_ENTER = 1;
 
 	/**
-	 * Each boat slot's varbits, slot 1 first: whether it is owned, its type, the dock it is moored at, then the option
-	 * fitted in each slot of the boat that decides where it may sail (see {@link #boat}).
+	 * Boat slot 1's varbits: whether it is owned, its type, the dock it is moored at, then the option fitted in each
+	 * slot of the boat that decides where it may sail (see {@link #boat}). Each later slot's are {@link #SLOT_STRIDE}
+	 * on from the slot before's.
 	 */
-	private static final int[][] SLOT_VARBITS = {
-		{VarbitID.SAILING_BOAT_1_OWNED, VarbitID.SAILING_BOAT_1_TYPE, VarbitID.SAILING_BOAT_1_PORT, VarbitID.SAILING_BOAT_1_KEEL, VarbitID.SAILING_BOAT_1_HULL, VarbitID.SAILING_BOAT_1_SAIL, VarbitID.SAILING_BOAT_1_STEERING, VarbitID.SAILING_BOAT_1_BRAZIER, VarbitID.SAILING_BOAT_1_HOTSPOT_5, VarbitID.SAILING_BOAT_1_HOTSPOT_9},
-		{VarbitID.SAILING_BOAT_2_OWNED, VarbitID.SAILING_BOAT_2_TYPE, VarbitID.SAILING_BOAT_2_PORT, VarbitID.SAILING_BOAT_2_KEEL, VarbitID.SAILING_BOAT_2_HULL, VarbitID.SAILING_BOAT_2_SAIL, VarbitID.SAILING_BOAT_2_STEERING, VarbitID.SAILING_BOAT_2_BRAZIER, VarbitID.SAILING_BOAT_2_HOTSPOT_5, VarbitID.SAILING_BOAT_2_HOTSPOT_9},
-		{VarbitID.SAILING_BOAT_3_OWNED, VarbitID.SAILING_BOAT_3_TYPE, VarbitID.SAILING_BOAT_3_PORT, VarbitID.SAILING_BOAT_3_KEEL, VarbitID.SAILING_BOAT_3_HULL, VarbitID.SAILING_BOAT_3_SAIL, VarbitID.SAILING_BOAT_3_STEERING, VarbitID.SAILING_BOAT_3_BRAZIER, VarbitID.SAILING_BOAT_3_HOTSPOT_5, VarbitID.SAILING_BOAT_3_HOTSPOT_9},
-		{VarbitID.SAILING_BOAT_4_OWNED, VarbitID.SAILING_BOAT_4_TYPE, VarbitID.SAILING_BOAT_4_PORT, VarbitID.SAILING_BOAT_4_KEEL, VarbitID.SAILING_BOAT_4_HULL, VarbitID.SAILING_BOAT_4_SAIL, VarbitID.SAILING_BOAT_4_STEERING, VarbitID.SAILING_BOAT_4_BRAZIER, VarbitID.SAILING_BOAT_4_HOTSPOT_5, VarbitID.SAILING_BOAT_4_HOTSPOT_9},
-		{VarbitID.SAILING_BOAT_5_OWNED, VarbitID.SAILING_BOAT_5_TYPE, VarbitID.SAILING_BOAT_5_PORT, VarbitID.SAILING_BOAT_5_KEEL, VarbitID.SAILING_BOAT_5_HULL, VarbitID.SAILING_BOAT_5_SAIL, VarbitID.SAILING_BOAT_5_STEERING, VarbitID.SAILING_BOAT_5_BRAZIER, VarbitID.SAILING_BOAT_5_HOTSPOT_5, VarbitID.SAILING_BOAT_5_HOTSPOT_9}
-	};
+	static final int[] SLOT_1_VARBITS = {VarbitID.SAILING_BOAT_1_OWNED, VarbitID.SAILING_BOAT_1_TYPE,
+		VarbitID.SAILING_BOAT_1_PORT, VarbitID.SAILING_BOAT_1_KEEL, VarbitID.SAILING_BOAT_1_HULL,
+		VarbitID.SAILING_BOAT_1_SAIL, VarbitID.SAILING_BOAT_1_STEERING, VarbitID.SAILING_BOAT_1_BRAZIER,
+		VarbitID.SAILING_BOAT_1_HOTSPOT_5, VarbitID.SAILING_BOAT_1_HOTSPOT_9};
+	static final int SLOT_STRIDE = VarbitID.SAILING_BOAT_2_OWNED - VarbitID.SAILING_BOAT_1_OWNED, SLOTS = 5;
 	private static final int OWNED = 0, TYPE = 1, PORT = 2, KEEL = 3, HULL = 4, SAIL = 5, STEERING = 6, BRAZIER = 7,
 		HOTSPOT_5 = 8, HOTSPOT_9 = 9;
 	/** The first keel and helm option, in each boat's option list, that resists crystals and kelp: adamant. */
@@ -109,12 +108,12 @@ public class SailingService
 	private static List<SailingBoat> boats(PlayerStateSource source)
 	{
 		List<SailingBoat> boats = new ArrayList<>();
-		for (int slot = 1; slot <= SLOT_VARBITS.length; slot++)
+		for (int slot = 1; slot <= SLOTS; slot++)
 		{
-			int[] varbits = SLOT_VARBITS[slot - 1];
-			if (source.varbit(varbits[OWNED]) == 0) continue;
-			int[] values = new int[varbits.length];
-			for (int i = 0; i < varbits.length; i++) values[i] = source.varbit(varbits[i]);
+			int offset = (slot - 1) * SLOT_STRIDE;
+			if (source.varbit(SLOT_1_VARBITS[OWNED] + offset) == 0) continue;
+			int[] values = new int[SLOT_1_VARBITS.length];
+			for (int i = 0; i < values.length; i++) values[i] = source.varbit(SLOT_1_VARBITS[i] + offset);
 			boats.add(boat(source, slot, values));
 		}
 		return boats;
@@ -174,7 +173,7 @@ public class SailingService
 		varbits.add(VarbitID.SAILING_BOARDED_BOAT);
 		varbits.add(VarbitID.SAILING_SIDEPANEL_BOAT_BASESPEED);
 		varbits.add(VarbitID.SAILING_LAST_PERSONAL_BOAT_BOARDED);
-		for (int[] slot : SLOT_VARBITS) for (int varbit : slot) varbits.add(varbit);
+		for (int slot = 0; slot < SLOTS; slot++) for (int varbit : SLOT_1_VARBITS) varbits.add(varbit + slot * SLOT_STRIDE);
 		return Set.copyOf(varbits);
 	}
 
