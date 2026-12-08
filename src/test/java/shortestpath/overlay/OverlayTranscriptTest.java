@@ -420,7 +420,7 @@ public class OverlayTranscriptTest
 		Transport boat = transport(dock, packed(BASE + 30, BASE + 24), TransportType.SAILING, hint);
 		List<PathStep> path = List.of(step(BASE + 20, BASE + 20),
 			new PathStep(packed(BASE + 21, BASE + 20), shortestpath.pathfinder.BankVisitState.CARRIED,
-				boat, shortestpath.pathfinder.Traversal.SAILING),
+				boat, true),
 			PathStep.sailing(packed(BASE + 30, BASE + 24), shortestpath.pathfinder.BankVisitState.CARRIED));
 		when(search.getPath()).thenReturn(path);
 		org.mockito.Mockito.doCallRealMethod().when(annotator).nextPathStep(any(), anyInt());

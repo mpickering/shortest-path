@@ -105,7 +105,7 @@ public class AStarSailingRoutesTest
 		assertTrue(sailing.getResult().isReached());
 		assertEquals(walking.getResult().getPathCost(), sailing.getResult().getPathCost());
 		assertEquals(positions(walking.getPath()), positions(sailing.getPath()));
-		assertEquals(-1, lastIndexOf(sailing.getPath(), Traversal.SAILING));
+		assertEquals(-1, lastSailing(sailing.getPath()));
 	}
 
 	@Test
@@ -125,7 +125,7 @@ public class AStarSailingRoutesTest
 		// Before the landing: where the boat casts off, in docking range of the berth, then a point per move, the last
 		// within docking range of the next berth
 		int legStart = landing;
-		while (legStart > 0 && path.get(legStart - 1).getTraversal() == Traversal.SAILING) legStart--;
+		while (legStart > 0 && path.get(legStart - 1).isSailing()) legStart--;
 		assertTrue("the leg has moves", landing - legStart > 2);
 		assertTrue(SailingMoorings.atLand(transport.getOrigin()).inDockingRange(path.get(legStart).getPackedPosition()));
 		assertTrue(SailingMoorings.atLand(transport.getDestination()).inDockingRange(path.get(landing - 1).getPackedPosition()));
@@ -141,7 +141,7 @@ public class AStarSailingRoutesTest
 		assertTrue(result.getMessage(), result.isReached());
 		List<PathStep> path = search.getPath();
 		assertEquals(GREAT_CONCH_CLUE, path.get(path.size() - 1).getPackedPosition());
-		assertEquals(Traversal.WALK, path.get(path.size() - 1).getTraversal());
+		assertTrue(walked(path.get(path.size() - 1)));
 		assertTrue("and walks after docking", transportIndex(path) < path.size() - 2);
 	}
 
@@ -209,7 +209,7 @@ public class AStarSailingRoutesTest
 		assertTrue(boarding > 0);
 		Transport transport = path.get(boarding).getTransport();
 		assertEquals(path.get(boarding - 1).getPackedPosition(), transport.getOrigin());
-		assertEquals(Traversal.SAILING, path.get(boarding).getTraversal());
+		assertTrue(path.get(boarding).isSailing());
 		assertTrue(transport.getDisplayInfo().startsWith("Recover boat (4125 gp)"));
 		assertEquals(4125, transport.getItemRequirements().getRequirements().get(0).getBranches().get(0).getQuantity());
 		PathAnnotator annotator = PathAnnotatorTestServices.forTesting();
@@ -231,7 +231,7 @@ public class AStarSailingRoutesTest
 		assertEquals(MUDSKIPPER_DIVE, sailing.getSeaTarget());
 		List<PathStep> path = sailing.getPath();
 		assertEquals(PORT_SARIM_DOCK, path.get(0).getPackedPosition());
-		assertEquals(Traversal.SAILING, path.get(path.size() - 1).getTraversal());
+		assertTrue(path.get(path.size() - 1).isSailing());
 		assertNotNull(sailing.debugStats().get("Sea"));
 	}
 
@@ -244,7 +244,7 @@ public class AStarSailingRoutesTest
 		List<PathStep> path = search.getPath();
 		assertEquals(PORT_SARIM_BAY, path.get(0).getPackedPosition());
 		// No walking from the boat's tile: the route is the leg alone
-		for (PathStep step : path) assertEquals(Traversal.SAILING, step.getTraversal());
+		for (PathStep step : path) assertTrue(step.isSailing());
 		assertEquals(MUDSKIPPER_DIVE, search.getSeaTarget());
 	}
 
@@ -257,12 +257,12 @@ public class AStarSailingRoutesTest
 		List<PathStep> path = search.getPath();
 		assertEquals(PORT_SARIM_BAY, path.get(0).getPackedPosition());
 		assertEquals(WYDINS, path.get(path.size() - 1).getPackedPosition());
-		int lastSailing = lastIndexOf(path, Traversal.SAILING);
+		int lastSailing = lastSailing(path);
 		assertTrue("docks, then walks", lastSailing > 0 && lastSailing < path.size() - 1);
-		assertEquals(Traversal.WALK, path.get(path.size() - 1).getTraversal());
+		assertTrue(walked(path.get(path.size() - 1)));
 		// Docking is a transport onto the mooring's land tile, drawn as a jump ashore; the walk carries on from there
 		PathStep docking = path.get(lastSailing + 1);
-		assertEquals(Traversal.TRANSPORT, docking.getTraversal());
+		assertTrue(!docking.isSailing() && docking.getTransport() != null);
 		int ashore = docking.getPackedPosition();
 		assertTrue(shortestpath.pathfinder.sailing.SailingMoorings.all().stream()
 			.anyMatch(mooring -> mooring.landTile() == ashore));
@@ -290,16 +290,16 @@ public class AStarSailingRoutesTest
 			for (int i = 1; i < path.size(); i++)
 			{
 				PathStep from = path.get(i - 1), to = path.get(i);
-				if (to.getTraversal() == Traversal.SAILING) sailing++;
+				if (to.isSailing()) sailing++;
 				// A walking step is one tile from the last: the rewrite never walks across the sea
-				if (to.getTraversal() == Traversal.WALK && from.getTraversal() == Traversal.WALK)
+				if (walked(to) && walked(from))
 					assertTrue(i + ": " + from.getPackedPosition() + " -> " + to.getPackedPosition(),
 						WorldPointUtil.distanceBetween(from.getPackedPosition(), to.getPackedPosition()) <= 1);
 			}
 			// The boat in the bay is two moves from docking range, so its stretch may be that short
 			assertTrue("the leg is kept", sailing >= 2);
 			for (int kept : search.getKeptStepIndices())
-				assertEquals(Traversal.WALK, path.get(kept).getTraversal());
+				assertTrue(walked(path.get(kept)));
 		}
 	}
 
@@ -330,11 +330,11 @@ public class AStarSailingRoutesTest
 		// The filled-in leg sails through the storm with the part, and keeps out of it without
 		CollisionMap map = new CollisionMap(TestWorldData.map());
 		SeaFlags sea = SeaFlags.of(map);
-		assertTrue(through.getPath().stream().anyMatch(step -> step.getTraversal() == Traversal.SAILING
+		assertTrue(through.getPath().stream().anyMatch(step -> step.isSailing()
 			&& sea.area(step.getPackedPosition()) == SeaArea.TEMPOR_TANTRUM));
 		for (PathStep step : round.getPath())
 		{
-			if (step.getTraversal() == Traversal.SAILING) assertNull(sea.area(step.getPackedPosition()));
+			if (step.isSailing()) assertNull(sea.area(step.getPackedPosition()));
 		}
 	}
 
@@ -412,7 +412,7 @@ public class AStarSailingRoutesTest
 		assertEquals(alone.getResult().getPathCost(), both.getResult().getPathCost());
 		// Only the fitted raft may sail into the storm
 		SeaFlags sea = SeaFlags.of(new CollisionMap(TestWorldData.map()));
-		assertTrue(both.getPath().stream().anyMatch(step -> step.getTraversal() == Traversal.SAILING
+		assertTrue(both.getPath().stream().anyMatch(step -> step.isSailing()
 			&& sea.area(step.getPackedPosition()) == SeaArea.TEMPOR_TANTRUM));
 	}
 
@@ -469,7 +469,7 @@ public class AStarSailingRoutesTest
 	{
 		int landing = transportIndex(path);
 		SailingMooring docked = SailingMoorings.atLand(path.get(landing).getTransport().getDestination());
-		assertEquals(Traversal.SAILING, path.get(landing - 1).getTraversal());
+		assertTrue(path.get(landing - 1).isSailing());
 		assertTrue(docked.inDockingRange(path.get(landing - 1).getPackedPosition()));
 	}
 
@@ -488,9 +488,15 @@ public class AStarSailingRoutesTest
 		return -1;
 	}
 
-	private static int lastIndexOf(List<PathStep> path, Traversal traversal)
+	// A step reached by walking: neither sailed nor by a transport
+	private static boolean walked(PathStep step)
 	{
-		for (int i = path.size() - 1; i >= 0; i--) if (path.get(i).getTraversal() == traversal) return i;
+		return !step.isSailing() && step.getTransport() == null;
+	}
+
+	private static int lastSailing(List<PathStep> path)
+	{
+		for (int i = path.size() - 1; i >= 0; i--) if (path.get(i).isSailing()) return i;
 		return -1;
 	}
 
