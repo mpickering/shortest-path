@@ -85,7 +85,10 @@ from every mooring to every other with a full search over (tile, heading):
 It sails each pair once with every part fitted. Then, for each smaller set of
 parts, it sails the pair again if that set would need a different path. At
 runtime a boat takes the cheapest leg its parts allow (`SailingLegs.leg`). A
-slower boat follows the same line, with the ticks scaled by its top speed.
+slower boat follows the same line, timed by its own moves (`SailingLegs.ticks`):
+each straight run takes what the boat's moves take to go as far in open water.
+Scaling by top speed alone would be wrong, as a slow boat's headings round to
+different steps; on some legs it made a raft look 8% quicker than it sails.
 
 ### 2. A target at sea (query transports)
 
@@ -160,7 +163,7 @@ Its way is both what the trip costs and what is drawn, so the two always match.
 After the search, `SailingQuery.fill` replaces each sailing transport step with
 the boat's tiles (`PathStep` with `Traversal.SAILING`):
 
-- **A stored leg** is replayed move by move (`SailingLegs.replay`), so it
+- **A stored leg** is drawn move by move (`SailingLegs.tiles`), so it
   matches the plan exactly and can be sailed as drawn.
 - **Any other trip** is drawn along the way `SeaSearch` found: a point
   wherever the move changes, and at least every 12 tiles. So every line holds
@@ -176,9 +179,11 @@ the boat is within its hull's reach of the target
 
 An earlier design (#937) searched the sea tile by tile and heading by heading,
 inside the A* search itself, for every route. This version moves the hard
-work offline into stored legs, and uses a short aimed search for the rest. On the
-sailing benchmark it finds the same 253 of 299 routes, with costs within 0.3%
-on average and 2 ticks at worst. It adds about 9k tokens instead of about 25k.
+work offline into stored legs, and uses a short aimed search for the rest. It
+reaches the same routes on the sailing benchmarks: 253 of the 299 between
+named places, and 1,547 of the 1,688 to sea-charting spots across the whole sea,
+with no route docking on the way only to board again. It adds about 10k tokens
+instead of about 25k.
 
 The model is deliberately rough in the places below. Each one is a known
 trade-off, not a bug, and each says what a better version would do.
@@ -195,10 +200,10 @@ trade-off, not a bug, and each says what a better version would do.
 - **A boat at sea docks only at the nearest moorings.** It is joined to the
   first 4 moorings reached of the 8 nearest it by sea.
 - **Legs are sailed at one speed.** Stored legs are worked out at the fastest
-  hull speed, and a slower boat follows the same line, scaled by its speed. At
-  some speeds the in-between headings point a degree or two differently, so a
-  slow boat's best line may differ slightly. *Improvement:* store legs per hull
-  speed. There are only four, at the cost of a bigger data file.
+  hull speed, and a slower boat follows the same line, timed by its own moves.
+  At some speeds the in-between headings point a degree or two differently, so
+  a slow boat's best line may differ slightly. *Improvement:* store legs per
+  hull speed. There are only four, at the cost of a bigger data file.
 - **Boats don't move during a route.** After a route sails a boat from A to
   B, the model still has that boat at A. Speed is always the base speed: no
   boosts, wind or acceleration. *Improvement:* carry each boat's position in
