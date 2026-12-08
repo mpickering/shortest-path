@@ -87,8 +87,6 @@ public class ShortestPathPlugin extends Plugin
 	@Inject
 	private PathScheduler scheduler;
 	@Inject
-	private SailingTrace sailingTrace;
-	@Inject
 	private RefreshCoordinator coordinator;
 	@Inject
 	private WidgetGeometry geometry;
@@ -368,7 +366,6 @@ public class ShortestPathPlugin extends Plugin
 		respawn.onGameTick(new ClientPlayerStateSource(client));
 
 		coordinator.gameTick(client.getTickCount());
-		sailingTrace.onGameTick();
 
 		Player localPlayer = client.getLocalPlayer();
 
