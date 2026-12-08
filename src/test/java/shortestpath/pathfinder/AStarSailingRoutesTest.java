@@ -61,6 +61,8 @@ public class AStarSailingRoutesTest
 	// Off the Ruins of Unkah, and past the Elid Delta islands: a raft gets between the islands, a skiff doesn't
 	private static final int OFF_UNKAH = point(3143, 2847);
 	private static final int PAST_THE_ELID_DELTA = point(3273, 2738);
+	// A sea-charting spot: document the water depth in the south of the Pearl Bank
+	private static final int SOUTH_OF_THE_PEARL_BANK = point(3276, 2130);
 	private static final SailingFleet ABOARD_IN_THE_BAY = SailingFleet.aboard(
 		new SailingFleet.Aboard(PORT_SARIM_BAY, SailingVessel.of(SailingVessel.Kind.RAFT, 256)));
 
@@ -370,6 +372,22 @@ public class AStarSailingRoutesTest
 	private static SailingFleet aboard(int tile, SailingVessel.Kind kind)
 	{
 		return SailingFleet.aboard(new SailingFleet.Aboard(tile, SailingVessel.of(kind, 256).fullyFitted()));
+	}
+
+	@Test
+	public void aSlowBoatSailsStraightToATargetAtSeaRatherThanByALegAndBoardingAgain()
+	{
+		// From Void Knights' Outpost to the south of the Pearl Bank, a raft at 1.5 tiles a tick takes 586 ticks straight
+		// there. The stored leg to The Onyx Crest, timed as the fastest boat's scaled by top speed, looked 22 ticks quicker
+		// than the raft really sails it, so docking there and boarding again looked quicker too
+		SailingMooring outpost = SailingMoorings.all().stream().filter(m -> m.name().equals("Void Knights' Outpost")).findFirst().orElseThrow();
+		SailingVessel raft = SailingVessel.of(SailingVessel.Kind.RAFT, 192).withAreas(Set.of(SeaArea.TEMPOR_TANTRUM));
+		AStarPathfinder search = search(everywhere(raft), 99, QuestState.NOT_STARTED, outpost.landTile(), SOUTH_OF_THE_PEARL_BANK);
+		assertTrue(search.getResult().getMessage(), search.getResult().isReached());
+		List<String> sailed = search.getPath().stream().map(PathStep::getTransport)
+			.filter(transport -> transport != null && transport.getType().isSailing())
+			.map(Transport::getDisplayInfo).collect(Collectors.toList());
+		assertEquals(List.of("Board raft at Void Knights' Outpost"), sailed);
 	}
 
 	@Test

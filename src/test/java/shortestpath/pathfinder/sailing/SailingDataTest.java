@@ -153,6 +153,43 @@ public class SailingDataTest
 	}
 
 	@Test
+	public void aSlowerBoatsLegIsTimedByItsOwnMoves()
+	{
+		// A slower boat follows the line the fastest sailed, timed by its own moves: about as long as its own way between
+		// the same tiles, and never much quicker, as scaling by its top speed alone made it. The fastest boat's leg takes
+		// what it was sailed in
+		SailingLegs legs = SailingLegs.of(MAP);
+		SeaFlags flags = SeaFlags.of(MAP);
+		List<SailingMooring> moorings = SailingMoorings.all();
+		SailingVessel fastest = SailingVessel.of(SailingVessel.Kind.RAFT, BoatSpeed.FASTEST).fullyFitted();
+		int checked = 0;
+		for (int speed : new int[] {192, 256})
+		{
+			SailingVessel vessel = SailingVessel.of(SailingVessel.Kind.RAFT, speed).fullyFitted();
+			for (int i = 0; i < moorings.size(); i += 9)
+			{
+				for (int j = 4; j < moorings.size(); j += 11)
+				{
+					SailingMooring from = moorings.get(i), to = moorings.get(j);
+					SailingLegs.Leg leg = from == to ? null : legs.leg(vessel, from, to);
+					if (leg == null) continue;
+					String name = vessel + " " + from.name() + " to " + to.name();
+					assertEquals(name, leg.ticks, SailingLegs.ticks(leg, fastest));
+					int[] tiles = SailingLegs.tiles(leg);
+					SeaSearch.Path own = SeaSearch.sail(MAP, flags, vessel, new int[] {tiles[0]}, new int[] {tiles[tiles.length - 1]});
+					// Over a short way a tick's rounding is most of the difference
+					if (own == null || own.ticks < 20) continue;
+					int timed = SailingLegs.ticks(leg, vessel);
+					assertTrue(name + ": " + timed + " against its own " + own.ticks,
+						timed >= 0.97 * own.ticks && timed <= 1.1 * own.ticks);
+					checked++;
+				}
+			}
+		}
+		assertTrue(checked > 20);
+	}
+
+	@Test
 	public void aLegTransportIsTheBoatsOwnLeg()
 	{
 		// Sailing between moorings is a transport: boarding, the boat's stored leg and stepping off, with or without

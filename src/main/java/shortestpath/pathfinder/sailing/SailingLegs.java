@@ -11,7 +11,7 @@ import shortestpath.sailing.SeaArea;
  * The stored legs between moorings, from the collision map's sailing layer ({@value #ENTRY}). shortest-path-tooling's
  * {@code sailingData} task sails them, steering the boat a heading a tick with its hull clear, at the fastest hull
  * speed. A slower boat follows
- * the same line, taking longer in proportion.
+ * the same line, timed by its own moves ({@link #ticks}).
  * <p>
  * A pair of moorings has a leg for each set of parts that changes the path: the leg sailed with every part, then, for
  * each smaller set, the leg sailed with only those parts, unless a leg already found keeps to the areas that set
@@ -161,10 +161,28 @@ public final class SailingLegs
 		return false;
 	}
 
-	/** The ticks {@code vessel} takes over {@code leg}: the leg's ticks scaled by the fastest speed over its own. */
+	/**
+	 * The ticks {@code vessel} takes over {@code leg}: the line the fastest boat sailed, timed again by this boat's own
+	 * moves. A run at full speed takes the least its moves take to go as far in open water, which for a slower boat is
+	 * not in proportion to its top speed, as its headings round to different steps. A slowed run takes what it took, at
+	 * the speed every boat slows to.
+	 */
 	static int ticks(Leg leg, SailingVessel vessel)
 	{
-		return (int) Math.ceil(leg.ticks * FULL.topSpeed() / vessel.moves().topSpeed());
+		SailingMoves own = vessel.moves();
+		double ticks = 0;
+		for (int run : leg.runs)
+		{
+			int held = run >>> TICKS_SHIFT;
+			if ((run & SLOW_BIT) != 0)
+			{
+				ticks += held;
+				continue;
+			}
+			int move = move(run), steps = (held + MOVES.ticks(move) - 1) / MOVES.ticks(move);
+			ticks += own.openWaterTicks(steps * MOVES.dx(move), steps * MOVES.dy(move));
+		}
+		return (int) Math.ceil(ticks - 1e-9);
 	}
 
 	/** {@code leg} replayed move by move. */
