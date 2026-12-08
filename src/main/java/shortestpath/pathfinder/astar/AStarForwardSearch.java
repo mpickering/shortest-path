@@ -286,6 +286,9 @@ public final class AStarForwardSearch
 		final int tileStates;
 		final QueryTransports extra;
 		int startState = -1;
+		// The least cost any destination has been reached at so far, which a query transport worked out on first
+		// reaching its origin can only matter by beating
+		int incumbent = CostArithmetic.INF;
 
 		SearchCtx(TargetOverlay target, PreparedHeuristic heuristic, int start, boolean optimized,
 			double heuristicWeight, SearchRestrictions restrictions, StartOverlay startOverlay, QueryTransports extra)
@@ -409,7 +412,8 @@ public final class AStarForwardSearch
 
 		private void relaxQueryTransports(int tile, BankVisitState banked, int from, int cost)
 		{
-			for (Transport transport : extra.at(tile, banked))
+			for (Transport transport : extra.at(tile, banked,
+				incumbent == CostArithmetic.INF ? Integer.MAX_VALUE : Math.max(0, incumbent - cost)))
 			{
 				int node = space.node(transport.getDestination());
 				if (node < 0 || !space.stepAllowed(from / 2, node)) continue;
@@ -422,6 +426,7 @@ public final class AStarForwardSearch
 					int state = stateForNode(node, banked), arrived = CostArithmetic.add(cost, transport.getDuration());
 					if (arrived != CostArithmetic.INF && arrived < best.get(state))
 						improve(state, from, arrived, transport, arrived, PUSH_LOCAL);
+					if (arrived != CostArithmetic.INF) incumbent = Math.min(incumbent, arrived);
 					continue;
 				}
 				relaxTransport(from, banked, cost, transport.getDestination(), transport.getDuration(), transport, PUSH_LOCAL);

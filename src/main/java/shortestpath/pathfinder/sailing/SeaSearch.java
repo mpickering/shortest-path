@@ -42,23 +42,51 @@ final class SeaSearch
 	/** The quickest way for {@code vessel} from any of {@code from} to any of {@code to}; null if it can't sail there. */
 	static Path sail(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] from, int[] to)
 	{
+		return sail(map, flags, vessel, from, to, Integer.MAX_VALUE);
+	}
+
+	/** As {@link #sail(CollisionMap, SeaFlags, SailingVessel, int[], int[])}, in at most {@code most} ticks. */
+	static Path sail(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] from, int[] to, int most)
+	{
 		if (from.length == 0 || to.length == 0) return null;
 		Set<Integer> goal = new HashSet<>();
-		int left = Integer.MAX_VALUE, bottom = Integer.MAX_VALUE, right = Integer.MIN_VALUE, top = Integer.MIN_VALUE;
-		for (int tile : to)
-		{
-			goal.add(tile);
-			left = Math.min(left, WorldPointUtil.unpackWorldX(tile));
-			bottom = Math.min(bottom, WorldPointUtil.unpackWorldY(tile));
-			right = Math.max(right, WorldPointUtil.unpackWorldX(tile));
-			top = Math.max(top, WorldPointUtil.unpackWorldY(tile));
-		}
-		Search search = new Search(map, flags, vessel, left, bottom, right, top);
-		int straight = Integer.MAX_VALUE;
-		for (int tile : from) straight = Math.min(straight, search.estimate(tile));
-		Path path = search.run(from, goal, (2 * (straight / PER_TICK) + SLACK_TICKS) * PER_TICK);
+		for (int tile : to) goal.add(tile);
+		Search search = new Search(map, flags, vessel, box(to));
+		Path path = search.run(from, goal, Math.min(2 * leastTicks(vessel, from, to) + SLACK_TICKS, most) * PER_TICK);
 		search.hull.release();
 		return path;
+	}
+
+	/** The fewest ticks {@code vessel} could take from any of {@code from} to any of {@code to}: in a line in open water. */
+	static int leastTicks(SailingVessel vessel, int[] from, int[] to)
+	{
+		int[] box = box(to);
+		int least = Integer.MAX_VALUE;
+		for (int tile : from) least = Math.min(least, openWater(vessel.moves(), box, tile));
+		return least / PER_TICK;
+	}
+
+	// The box around tiles: its left, bottom, right and top
+	private static int[] box(int[] tiles)
+	{
+		int[] box = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+		for (int tile : tiles)
+		{
+			box[0] = Math.min(box[0], WorldPointUtil.unpackWorldX(tile));
+			box[1] = Math.min(box[1], WorldPointUtil.unpackWorldY(tile));
+			box[2] = Math.max(box[2], WorldPointUtil.unpackWorldX(tile));
+			box[3] = Math.max(box[3], WorldPointUtil.unpackWorldY(tile));
+		}
+		return box;
+	}
+
+	// The ticks in open water from tile to the nearest corner or side of box, in thousandths. The boat's moves are the
+	// same mirrored, so no other tile in the box is quicker to reach
+	private static int openWater(SailingMoves moves, int[] box, int tile)
+	{
+		int x = WorldPointUtil.unpackWorldX(tile), y = WorldPointUtil.unpackWorldY(tile);
+		int dx = Math.max(0, Math.max(box[0] - x, x - box[2])), dy = Math.max(0, Math.max(box[1] - y, y - box[3]));
+		return (int) (moves.openWaterTicks(dx, dy) * PER_TICK);
 	}
 
 	private static final class Search
@@ -69,11 +97,11 @@ final class SeaSearch
 		private final SailingMoves moves;
 		private final int fullMoves;
 		private final BoatHull hull;
-		private final int left, bottom, right, top;
+		private final int[] box;
 		// Each tile's least cost so far, and the move that reached it at that cost (-1 for a start)
 		private final TileInts cost, via;
 
-		Search(CollisionMap map, SeaFlags flags, SailingVessel vessel, int left, int bottom, int right, int top)
+		Search(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] box)
 		{
 			this.map = map;
 			this.flags = flags;
@@ -81,21 +109,14 @@ final class SeaSearch
 			this.moves = vessel.moves().withSlow();
 			this.fullMoves = vessel.moves().size();
 			this.hull = BoatHull.of(vessel);
-			this.left = left;
-			this.bottom = bottom;
-			this.right = right;
-			this.top = top;
+			this.box = box;
 			cost = new TileInts(map.regionExtent(), Integer.MAX_VALUE, 0);
 			via = new TileInts(map.regionExtent(), -1, -1);
 		}
 
-		// The ticks in open water to the nearest corner or side of the goal's box, in thousandths. The boat's moves are
-		// the same mirrored, so no other tile in the box is quicker to reach
 		int estimate(int tile)
 		{
-			int x = WorldPointUtil.unpackWorldX(tile), y = WorldPointUtil.unpackWorldY(tile);
-			int dx = Math.max(0, Math.max(left - x, x - right)), dy = Math.max(0, Math.max(bottom - y, y - top));
-			return (int) (moves.openWaterTicks(dx, dy) * PER_TICK);
+			return openWater(moves, box, tile);
 		}
 
 		Path run(int[] from, Set<Integer> goal, int maxCost)

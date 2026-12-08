@@ -94,16 +94,22 @@ transports for that one route request (`QueryTransports`):
 
 1. It finds the water tiles near the target where the boat fits and its hull
    would cover the target: within the hull's reach (`SailingVessel.Kind.reach`).
-2. It picks moorings where the boat can be boarded, trying up to 8 until 4
-   are reached. It tries first those the sailing data lists as quickest to
-   reach from the target's 16 × 16 patch of sea (`sailing/nearby`), then the
-   rest by their stored leg's time to the quickest of those, and last any with
-   no such leg, by straight-line distance. It also tries the one nearest the
-   route's start, which saves the most walking.
-3. For each, it sails the boat from the mooring's cast-off tiles to those
-   water tiles (`SeaSearch`), and adds a transport from the land tile to the
-   target. Its time is boarding plus the ticks sailed. Any recovery fee is
-   added as for mooring-to-mooring trips.
+2. Up front, it sails the boat (`SeaSearch`) from the mooring quickest to
+   reach by sea, trying up to 3 until one gets there. It tries first those the
+   sailing data lists as quickest from the target's 16 × 16 patch of sea
+   (`sailing/nearby`), then the rest by their stored leg's time to the
+   quickest of those, and last any with no such leg, by straight-line distance.
+   If none gets there, the boat can't reach the target.
+3. Every other mooring where the boat can be boarded gets its trip when the
+   route search first reaches that mooring (`QueryTransports.addLazily`). So a
+   route never sails a stored leg to a mooring only to board again there. The
+   search passes the most the trip may take and still beat the cheapest route
+   found so far, and the trip is only searched within that. The search's
+   estimate is hinted at each such mooring by boarding plus the straight-line
+   time, which no trip beats.
+4. Each trip is a transport from the land tile to the target. Its time is
+   boarding plus the ticks sailed. Any recovery fee is added as for
+   mooring-to-mooring trips.
 
 The search's goal test accepts the sea target itself. The heuristic is seeded
 at the sea targets, and at each boarding mooring. A mooring's seed is the
@@ -114,7 +120,8 @@ A* heads for the right harbour.
 
 If the player is aboard, the route starts at the boat's tile:
 - **At sea:** the boat is sailed to the nearest moorings it fits, picked as
-  above, with a "Dock at X" transport for each. For each sea target it adds a
+  above but up front only, the first 4 reached of 8, with a "Dock at X"
+  transport for each. For each sea target it adds a
   direct trip.
 - **Still at a berth** (on a tile that isn't open water): the boat is treated
   as just boarded at the nearest mooring in docking range. That gives a
@@ -179,11 +186,14 @@ trade-off, not a bug, and each says what a better version would do.
 - **Trips at sea turn for free.** `SeaSearch` lets the boat turn any amount
   between moves, so sharp corners can be drawn. Stored legs use the slower
   `SteeredSearch` (in the test sources), which limits turning.
-- **Only a few moorings are tried.** A target at sea, or a boat at sea, is
-  joined to the first 4 moorings reached of the 8 nearest it by sea, and the
-  one nearest the route's start. A mooring further by sea but quick to reach
-  over land (by a teleport, say) can be missed. *Improvement:* also list per
-  patch the nearest moorings reachable without a boat.
+- **Hints are only straight lines.** Where the boat must sail far round the
+  coast, as an early raft to the far north, the hint at each mooring is far
+  below the real trip, so the route search reaches many moorings and can take
+  a few seconds. *Improvement:* store each listed mooring's sea time in
+  `sailing/nearby`; the last listed one's time also bounds every mooring not
+  listed.
+- **A boat at sea docks only at the nearest moorings.** It is joined to the
+  first 4 moorings reached of the 8 nearest it by sea.
 - **Legs are sailed at one speed.** Stored legs are worked out at the fastest
   hull speed, and a slower boat follows the same line, scaled by its speed. At
   some speeds the in-between headings point a degree or two differently, so a

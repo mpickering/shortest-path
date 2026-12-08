@@ -83,6 +83,42 @@ public class QueryTransportsSearchTest
 	}
 
 	@Test
+	public void aTransportAddedWhenTheSearchFirstReachesItsOriginIsTaken() throws Exception
+	{
+		QueryTransports extra = new QueryTransports(false);
+		Transport out = hop(tile(15), AT_SEA, 3);
+		int[] asked = {0};
+		extra.addLazily(tile(15), budget ->
+		{
+			asked[0]++;
+			assertEquals("no route found yet", Integer.MAX_VALUE, budget);
+			extra.add(BankVisitState.CARRIED, out);
+		});
+
+		AStarForwardSearch.Result result = search(tile(10), extra);
+
+		assertEquals("5 walked, 3 sailed", 8, result.cost());
+		assertEquals("worked out once", 1, asked[0]);
+	}
+
+	@Test
+	public void aTransportAddedWhenTheSearchFirstReachesItsOriginNeedOnlyBeatTheBestRouteSoFar() throws Exception
+	{
+		QueryTransports extra = both(false, hop(tile(11), AT_SEA, 40));
+		int[] given = {-1};
+		extra.addLazily(tile(15), budget ->
+		{
+			given[0] = budget;
+			extra.add(BankVisitState.CARRIED, hop(tile(15), AT_SEA, 3));
+		});
+
+		AStarForwardSearch.Result result = search(tile(10), extra);
+
+		assertEquals("41 at sea from tile 11, less the 5 walked to tile 15", 36, given[0]);
+		assertEquals(8, result.cost());
+	}
+
+	@Test
 	public void aQueryTransportDearerThanWalkingIsNot() throws Exception
 	{
 		assertEquals(30, search(tile(10), both(false, hop(tile(15), tile(35), 40))).cost());
