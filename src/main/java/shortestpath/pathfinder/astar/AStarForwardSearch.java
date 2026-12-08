@@ -308,8 +308,8 @@ public final class AStarForwardSearch
 		final int tileStates;
 		final QueryTransports extra;
 		int startState = -1;
-		// The least cost any destination has been reached at so far, which a query transport worked out on first
-		// reaching its origin can only matter by beating
+		// The least cost any destination has been reached at so far, which an offered transport can only matter by
+		// beating
 		int incumbent = CostArithmetic.INF;
 		// Offered transports in the queue, by their state less offerStates: past every tile and hub state
 		final int offerStates;
@@ -439,10 +439,9 @@ public final class AStarForwardSearch
 
 		private void relaxQueryTransports(int tile, BankVisitState banked, int from, int cost)
 		{
-			for (Transport transport : extra.at(tile, banked,
-				incumbent == CostArithmetic.INF ? Integer.MAX_VALUE : Math.max(0, incumbent - cost)))
+			for (Transport transport : extra.at(tile, banked))
 				relaxQueryTransport(from, banked, cost, transport);
-			for (QueryTransports.Offer offer : extra.offersAt(tile))
+			for (QueryTransports.Offer offer : extra.offersAt(tile, banked))
 			{
 				int node = space.node(offer.least.getDestination());
 				if (node < 0 || !space.stepAllowed(from / 2, node)) continue;

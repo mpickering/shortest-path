@@ -83,16 +83,15 @@ public class QueryTransportsSearchTest
 	}
 
 	@Test
-	public void aTransportAddedWhenTheSearchFirstReachesItsOriginIsTaken() throws Exception
+	public void anOfferedTransportIsWorkedOutOnceTheSearchReachesItsLeastCost() throws Exception
 	{
 		QueryTransports extra = new QueryTransports(false);
-		Transport out = hop(tile(15), AT_SEA, 3);
 		int[] asked = {0};
-		extra.addLazily(tile(15), budget ->
+		extra.offer(BankVisitState.CARRIED, hop(tile(15), AT_SEA, 2), most ->
 		{
 			asked[0]++;
-			assertEquals("no route found yet", Integer.MAX_VALUE, budget);
-			extra.add(BankVisitState.CARRIED, out);
+			assertEquals("no route found yet", Integer.MAX_VALUE, most);
+			return hop(tile(15), AT_SEA, 3);
 		});
 
 		AStarForwardSearch.Result result = search(tile(10), extra);
@@ -102,20 +101,32 @@ public class QueryTransportsSearchTest
 	}
 
 	@Test
-	public void aTransportAddedWhenTheSearchFirstReachesItsOriginNeedOnlyBeatTheBestRouteSoFar() throws Exception
+	public void anOfferedTransportNeedOnlyBeatTheBestRouteSoFar() throws Exception
 	{
 		QueryTransports extra = both(false, hop(tile(11), AT_SEA, 40));
 		int[] given = {-1};
-		extra.addLazily(tile(15), budget ->
+		extra.offer(BankVisitState.CARRIED, hop(tile(15), AT_SEA, 2), most ->
 		{
-			given[0] = budget;
-			extra.add(BankVisitState.CARRIED, hop(tile(15), AT_SEA, 3));
+			given[0] = most;
+			return hop(tile(15), AT_SEA, 3);
 		});
 
 		AStarForwardSearch.Result result = search(tile(10), extra);
 
 		assertEquals("41 at sea from tile 11, less the 5 walked to tile 15", 36, given[0]);
 		assertEquals(8, result.cost());
+	}
+
+	@Test
+	public void anOfferDearerThanTheRouteFoundIsNeverWorkedOut() throws Exception
+	{
+		QueryTransports extra = both(false, hop(tile(11), AT_SEA, 4));
+		extra.offer(BankVisitState.CARRIED, hop(tile(15), AT_SEA, 20), most ->
+		{
+			throw new AssertionError("worked out at " + most);
+		});
+
+		assertEquals(5, search(tile(10), extra).cost());
 	}
 
 	@Test

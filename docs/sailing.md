@@ -103,13 +103,13 @@ transports for that one route request (`QueryTransports`):
    (`sailing/nearby`), then the rest by their stored leg's time to the
    quickest of those, and last any with no such leg, by straight-line distance.
    If none gets there, the boat can't reach the target.
-3. Every other mooring where the boat can be boarded gets its trip when the
-   route search first reaches that mooring (`QueryTransports.addLazily`). So a
-   route never sails a stored leg to a mooring only to board again there. The
-   search passes the most the trip may take and still beat the cheapest route
-   found so far, and the trip is only searched within that. The search's
-   estimate is hinted at each such mooring by boarding plus the straight-line
-   time, which no trip beats.
+3. Every other mooring where the boat can be boarded offers its trip to the
+   route search at the least it could take: boarding plus the straight-line
+   time (`QueryTransports.offer`). The trip is sailed only when the search
+   reaches that cost, and only within what could still beat the cheapest route
+   found so far. So a route never sails a stored leg to a mooring only to board
+   again there, and trips that can't win are never sailed. The search's
+   estimate is hinted at each such mooring by the same least time.
 4. Each trip is a transport from the land tile to the target. Its time is
    boarding plus the ticks sailed. Any recovery fee is added as for
    mooring-to-mooring trips.

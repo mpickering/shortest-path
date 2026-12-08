@@ -2,6 +2,7 @@ package shortestpath.pathfinder.sailing;
 
 import java.util.*;
 import java.util.function.Function;
+import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -209,9 +210,9 @@ public final class SailingQuery
 		return drawing == null ? null : drawing.get();
 	}
 
-	// Each target at sea from the moorings this boat can be boarded at: sailed now from the nearest, and from each
-	// other once the search reaches it, so a route never sails to a nearer one only to board again there. The search's
-	// estimate is hinted at each of those by the least its trip could take
+	// Each target at sea from the moorings this boat can be boarded at: sailed now from the nearest, which shows whether
+	// the boat can get there at all, and offered from each other at the least its trip could take, so a route never
+	// sails to a nearer one only to board again there. The search's estimate is hinted at each by that least
 	private void toTargets(SailingVessel vessel, Map<SailingMooring, Integer> boardings)
 	{
 		for (int target : atSea)
@@ -227,14 +228,10 @@ public final class SailingQuery
 			{
 				int[] castOff = flags.castOff(mooring, vessel);
 				if (sailed.containsKey(mooring) || !mooring.fits(vessel) || castOff.length == 0) continue;
-				int least = SeaSearch.leastTicks(vessel, castOff, over);
+				int least = SeaSearch.leastTicks(vessel, castOff, over), coins = boardings.get(mooring);
 				boardingBounds.merge(mooring.landTile(), SailingMooring.BOARD_TICKS + least, Math::min);
-				transports.addLazily(mooring.landTile(), budget ->
-				{
-					// Only a trip quicker than the budget allows can make a cheaper route
-					int most = budget == Integer.MAX_VALUE ? budget : budget - SailingMooring.BOARD_TICKS;
-					if (most >= least) board(vessel, boardings, mooring, target, SeaSearch.sail(map, flags, vessel, castOff, over, most));
-				});
+				offer(coins, SailingMooring.BOARD_TICKS, least, most -> SeaSearch.sail(map, flags, vessel, castOff, over, most),
+					ticks -> boarding(vessel, mooring, target, ticks, coins));
 			}
 		}
 	}
@@ -244,14 +241,18 @@ public final class SailingQuery
 		SeaSearch.Path path)
 	{
 		if (path == null) return;
-		Transport transport = SailingTransports.withRecovery(new Transport.TransportBuilder()
-			.origin(mooring.landTile()).destination(target).type(TransportType.SAILING)
-			.duration(SailingMooring.BOARD_TICKS + path.ticks)
-			.displayInfo("Board " + SailingTransports.name(vessel) + " at " + mooring.name()).build(),
-			boardings.get(mooring));
+		Transport transport = boarding(vessel, mooring, target, path.ticks, boardings.get(mooring));
 		add(transport, boardings.get(mooring), path);
 		seaTargets.add(target);
 		boardingBounds.merge(mooring.landTile(), transport.getDuration(), Math::min);
+	}
+
+	// Boarding vessel at mooring, for coins, and sailing ticks to target at sea
+	private Transport boarding(SailingVessel vessel, SailingMooring mooring, int target, int ticks, int coins)
+	{
+		return SailingTransports.withRecovery(new Transport.TransportBuilder().origin(mooring.landTile()).destination(target)
+			.type(TransportType.SAILING).duration(SailingMooring.BOARD_TICKS + ticks)
+			.displayInfo("Board " + SailingTransports.name(vessel) + " at " + mooring.name()).build(), coins);
 	}
 
 	// Off the boat aboard: docked at any mooring, offered at the least the trip could take, or sailed straight to a target
@@ -268,15 +269,8 @@ public final class SailingQuery
 		{
 			int[] castOff = flags.castOff(mooring, vessel);
 			if (!mooring.fits(vessel) || castOff.length == 0) continue;
-			transports.offer(dock(mooring, SeaSearch.leastTicks(vessel, boat, castOff)), most ->
-			{
-				SeaSearch.Path path = SeaSearch.sail(map, flags, vessel, boat, castOff,
-					most == Integer.MAX_VALUE ? most : most - SailingMooring.DISEMBARK_TICKS);
-				if (path == null) return null;
-				Transport transport = dock(mooring, path.ticks);
-				drawings.put(transport, () -> path.tiles);
-				return transport;
-			});
+			offer(0, SailingMooring.DISEMBARK_TICKS, SeaSearch.leastTicks(vessel, boat, castOff),
+				most -> SeaSearch.sail(map, flags, vessel, boat, castOff, most), ticks -> dock(mooring, ticks));
 		}
 		toTargetsFrom(vessel, start, boat);
 	}
@@ -338,6 +332,24 @@ public final class SailingQuery
 	{
 		add(transport, coins);
 		drawings.put(transport, () -> path.tiles);
+	}
+
+	// A trip needing coins, offered as add adds, at least ticks at sea plus fixed ticks around it: worked out by
+	// sailing (sail, given the most ticks at sea that can matter), made into a transport (transport, given the ticks
+	// sailed) and drawn along the way
+	private void offer(int coins, int fixed, int least, IntFunction<SeaSearch.Path> sail, IntFunction<Transport> transport)
+	{
+		IntFunction<Transport> workOut = most ->
+		{
+			SeaSearch.Path path = sail.apply(most == Integer.MAX_VALUE ? most : most - fixed);
+			if (path == null) return null;
+			Transport sailed = transport.apply(path.ticks);
+			drawings.put(sailed, () -> path.tiles);
+			return sailed;
+		};
+		Transport atLeast = transport.apply(least);
+		if (coins <= sailing.fleet().carriedCoins()) transports.offer(BankVisitState.CARRIED, atLeast, workOut);
+		transports.offer(BankVisitState.BANKED, atLeast, workOut);
 	}
 
 	// The water near target the boat can be on with its hull over it
