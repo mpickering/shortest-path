@@ -194,7 +194,7 @@ public class AStarSailingRoutesTest
 		AStarPathfinder search = search(sloop, 99, PORT_SARIM_DOCK, WITCHAVEN_DOCK);
 		int landing = transportIndex(search.getPath());
 		assertTrue(landing > 0);
-		assertNotNull(search.debugStats().get("Sailing legs"));
+		assertNotNull(search.debugStats().get("Sea"));
 	}
 
 	@Test

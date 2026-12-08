@@ -51,13 +51,11 @@ public final class AStarPathfinder implements ActiveSearch
 	private volatile long heuristicPrepareNanos;
 	private volatile long forwardSearchNanos;
 	private volatile long walkNanos;
-	// Time filling in the boat's moves on the found route's sailing legs
-	private volatile long legFillNanos;
 	// The account's boats and moorings, prepared with the account: a start aboard and targets at sea come from it
 	private final PreparedSailingCapability sailing;
 	// The target at sea the route ends aboard at, or UNDEFINED
 	private volatile int seaTarget = WorldPointUtil.UNDEFINED;
-	// Time setting up the sea and drawing the route's stretches at sea
+	// Time planning at sea and drawing the route's stretches at sea
 	private volatile long seaNanos;
 	private volatile List<Integer> clickPoints = List.of();
 	private volatile List<Integer> keptStepIndices = List.of();
@@ -331,10 +329,6 @@ public final class AStarPathfinder implements ActiveSearch
 		{
 			entries.put("Sea", PathfinderStats.millis(seaNanos));
 		}
-		if (legFillNanos > 0)
-		{
-			entries.put("Sailing legs", PathfinderStats.millis(legFillNanos));
-		}
 		entries.put("Target prep", isTargetReused() ? "reused"
 			: PathfinderStats.millis(getReverseSearchNanos() + getHeuristicPrepareNanos()));
 		entries.put("Graph prep", isGraphReused() ? "reused"
@@ -476,12 +470,10 @@ public final class AStarPathfinder implements ActiveSearch
 					path = finalPath;
 					// A route that ends at sea ends on its target
 					int end = last(path);
-					phaseStarted = System.nanoTime();
 					SailingQuery.Filled withLegs = sea.fill(path);
 					keptStepIndices = moved(keptStepIndices, withLegs.indices);
 					clickPoints = moved(clickPoints, withLegs.indices);
 					path = withLegs.path;
-					legFillNanos = System.nanoTime() - phaseStarted;
 					seaNanos = sea.nanos();
 					if (best != null)
 					{
