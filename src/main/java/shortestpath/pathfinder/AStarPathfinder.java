@@ -403,19 +403,11 @@ public final class AStarPathfinder implements ActiveSearch
 			{
 				// One search towards every target at once; it ends at the cheapest one to reach.
 				phaseStarted = System.nanoTime();
-				AStarRoutingSession.Lookup<PreparedTarget> prepared;
-				if (!sea.sails())
-				{
-					prepared = session.target(graph.value(), collision, packedTargets, targetLayers);
-				}
-				else
-				{
-					// Targets at sea are approached through the moorings a boat can be boarded at
-					SailingQuery.HeuristicTargets heuristicTargets = sea.heuristicTargets(
-						landGoals ? packedTargets : new int[0], landGoals ? targetLayers : new int[0]);
-					prepared = session.target(graph.value(), collision, heuristicTargets.tiles(),
-						heuristicTargets.layers(), heuristicTargets.seedCosts());
-				}
+				// Targets at sea are approached through the moorings a boat can be boarded at
+				SailingQuery.HeuristicTargets heuristicTargets = sea.heuristicTargets(
+					landGoals ? packedTargets : new int[0], landGoals ? targetLayers : new int[0]);
+				AStarRoutingSession.Lookup<PreparedTarget> prepared = session.target(graph.value(), collision,
+					heuristicTargets.tiles(), heuristicTargets.layers(), heuristicTargets.seedCosts());
 				targetReused = prepared.reused();
 				if (targetReused)
 				{

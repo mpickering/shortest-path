@@ -71,19 +71,19 @@ public final class AStarRoutingSession
 	 */
 	public synchronized Lookup<PreparedTarget> target(SiteGraph graph, CollisionMap collision, int[] packedTargets)
 	{
-		return target(graph, collision, new TargetKey(packedTargets, null));
+		return target(graph, collision, new TargetKey(packedTargets, null, new int[packedTargets.length]));
 	}
 
 	/** Target identity includes the terminal layers; duplicate coordinates union their masks. */
-	public synchronized Lookup<PreparedTarget> target(SiteGraph graph, CollisionMap collision, int[] packedTargets,
+	public Lookup<PreparedTarget> target(SiteGraph graph, CollisionMap collision, int[] packedTargets,
 		int[] terminalLayers)
 	{
-		return target(graph, collision, new TargetKey(packedTargets, Objects.requireNonNull(terminalLayers)));
+		return target(graph, collision, packedTargets, terminalLayers, new int[packedTargets.length]);
 	}
 
 	/**
-	 * The prepared target for {@code packedTargets} with seed costs (see {@link PreparedTarget#prepare(SiteGraph,
-	 * CollisionMap, int[], int[], int[])}): the same target set with other seeds is another entry.
+	 * As above, with what reaching each target already costs ({@code seedCosts}, 0 for a destination): the same target
+	 * set with other costs is another entry.
 	 */
 	public synchronized Lookup<PreparedTarget> target(SiteGraph graph, CollisionMap collision, int[] packedTargets,
 		int[] terminalLayers, int[] seedCosts)
@@ -140,15 +140,9 @@ public final class AStarRoutingSession
 	{
 		@EqualsAndHashCode.Include
 		private final long[] states;
-		// Each canonical target's seed cost, or null for destinations alone
+		// Each canonical target's seed cost
 		@EqualsAndHashCode.Include
 		private final int[] seeds;
-
-		TargetKey(int[] packedTargets, int[] terminalLayers)
-		{
-			states = TargetOverlay.canonicalTargets(packedTargets, terminalLayers);
-			seeds = null;
-		}
 
 		TargetKey(int[] packedTargets, int[] terminalLayers, int[] seedCosts)
 		{
@@ -158,8 +152,7 @@ public final class AStarRoutingSession
 
 		PreparedTarget prepare(SiteGraph graph, CollisionMap collision)
 		{
-			return seeds == null ? PreparedTarget.prepare(graph, collision, states)
-				: PreparedTarget.prepare(graph, collision, states, seeds);
+			return PreparedTarget.prepare(graph, collision, states, seeds);
 		}
 	}
 

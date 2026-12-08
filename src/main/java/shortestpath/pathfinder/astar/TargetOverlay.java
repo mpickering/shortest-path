@@ -21,8 +21,7 @@ public final class TargetOverlay
 	@Getter(AccessLevel.PACKAGE) @Accessors(fluent = true) private final CollisionMap collision;
 	private final int[] packed;
 	private final byte[] terminalLayers;
-	// What reaching each target already costs: 0 for a destination, the rest of the route from it otherwise (see
-	// withSeedCosts)
+	// What reaching each target already costs: 0 for a destination, the rest of the route from it otherwise
 	private final int[] seedCosts;
 	private final int[] nodes;
 	private final int[][] components;
@@ -51,24 +50,6 @@ public final class TargetOverlay
 		this(graph, collision, targets, new int[targets.length]);
 	}
 
-	/**
-	 * An overlay whose targets are not destinations but places a route can go on from at a known least cost: a
-	 * heuristic towards it bounds the cost of reaching a target and carrying on from it, {@code seedCosts[i]} more
-	 * from {@code packedTargets[i]}. Each target is terminal in the layers of {@code terminalLayers} (null for both);
-	 * a tile listed twice keeps its smaller cost.
-	 */
-	public static TargetOverlay withSeedCosts(SiteGraph graph, CollisionMap collision, int[] packedTargets,
-		int[] terminalLayers, int[] seedCosts)
-	{
-		long[] targets = canonicalTargets(packedTargets, terminalLayers);
-		return new TargetOverlay(graph, collision, targets, canonicalSeedCosts(targets, packedTargets, seedCosts));
-	}
-
-	static TargetOverlay withCanonicalSeeds(SiteGraph graph, CollisionMap collision, long[] targets, int[] seeds)
-	{
-		return new TargetOverlay(graph, collision, targets, seeds);
-	}
-
 	/** Each canonical target's seed: the least of {@code seedCosts} given for its tile. */
 	static int[] canonicalSeedCosts(long[] targets, int[] packedTargets, int[] seedCosts)
 	{
@@ -87,7 +68,11 @@ public final class TargetOverlay
 		return costs;
 	}
 
-	private TargetOverlay(SiteGraph graph, CollisionMap collision, long[] targets, int[] seedCosts)
+	/**
+	 * An overlay whose targets may also be places a route goes on from at a known least cost, {@code seedCosts} by
+	 * canonical target ({@link #canonicalSeedCosts}): a heuristic towards one then bounds reaching it and carrying on.
+	 */
+	TargetOverlay(SiteGraph graph, CollisionMap collision, long[] targets, int[] seedCosts)
 	{
 		if (graph == null || collision == null)
 			throw new NullPointerException();
