@@ -112,6 +112,11 @@ public final class AStarForwardSearch
 				return Result.cancelled(ctx.snapshot(), startPath,
 					closest.path(ctx, startState, startPath), closest.cost());
 			int state = ctx.queue.state(), cost = ctx.queue.cost(), queuedPriority = ctx.queue.priority();
+			if (state >= ctx.offerStates)
+			{
+				ctx.workOut(state - ctx.offerStates);
+				continue;
+			}
 			if (cost != ctx.best.get(state))
 	{ ctx.count(STALE_ENTRIES); continue;
 	}
@@ -166,6 +171,23 @@ public final class AStarForwardSearch
 		}
 		return Result.unreachable(ctx.snapshot(), startPath,
 			closest.path(ctx, startState, startPath), closest.cost());
+	}
+
+	// A transport offered at the least it could cost, queued from state from at cost in layer banked, for state
+	private static final class Offered
+	{
+		final QueryTransports.Offer offer;
+		final int from, cost, state;
+		final BankVisitState banked;
+
+		Offered(QueryTransports.Offer offer, int from, BankVisitState banked, int cost, int state)
+		{
+			this.offer = offer;
+			this.from = from;
+			this.banked = banked;
+			this.cost = cost;
+			this.state = state;
+		}
 	}
 
 	/**
@@ -289,6 +311,9 @@ public final class AStarForwardSearch
 		// The least cost any destination has been reached at so far, which a query transport worked out on first
 		// reaching its origin can only matter by beating
 		int incumbent = CostArithmetic.INF;
+		// Offered transports in the queue, by their state less offerStates: past every tile and hub state
+		final int offerStates;
+		private final List<Offered> offered = new ArrayList<>();
 
 		SearchCtx(TargetOverlay target, PreparedHeuristic heuristic, int start, boolean optimized,
 			double heuristicWeight, SearchRestrictions restrictions, StartOverlay startOverlay, QueryTransports extra)
@@ -299,9 +324,11 @@ public final class AStarForwardSearch
 			this.optimized = optimized;
 			this.heuristicWeight = heuristicWeight;
 			space = SearchSpace.create(target, start, restrictions, startOverlay);
-			capability = capabilityAt(start);
+			// Aboard, nothing is cast until the boat docks: its hubs then cast what each landing allows
+			capability = extra.startsAboard() ? TeleportCapability.NONE : capabilityAt(start);
 			tileStates = space.tileCount * 2;
 			int stateCount = tileStates + (capability == TeleportCapability.ALL ? 0 : HUB_STATES);
+			offerStates = tileStates + HUB_STATES;
 			best = new PagedSearchArray(stateCount, CostArithmetic.INF);
 			previous = new PagedSearchArray(stateCount, 0);
 			restrictedHeuristic = capability != TeleportCapability.ALL && hasGlobals(target.account());
@@ -414,28 +441,49 @@ public final class AStarForwardSearch
 		{
 			for (Transport transport : extra.at(tile, banked,
 				incumbent == CostArithmetic.INF ? Integer.MAX_VALUE : Math.max(0, incumbent - cost)))
+				relaxQueryTransport(from, banked, cost, transport);
+			for (QueryTransports.Offer offer : extra.offersAt(tile))
 			{
-				int node = space.node(transport.getDestination());
+				int node = space.node(offer.least.getDestination());
 				if (node < 0 || !space.stepAllowed(from / 2, node)) continue;
-				int reached = target.targetIndex(transport.getDestination());
-				if (reached >= 0 && target.seedCost(reached) == 0)
-				{
-					// Onto a destination, perhaps one at sea the walking estimate can't see: nothing is left to estimate.
-					// A target the estimate is only hinted at, such as a mooring, is relaxed like any other tile
-					count(TRANSPORT_CANDIDATES);
-					int state = stateForNode(node, banked), arrived = CostArithmetic.add(cost, transport.getDuration());
-					if (arrived != CostArithmetic.INF && arrived < best.get(state))
-						improve(state, from, arrived, transport, arrived, PUSH_LOCAL);
-					if (arrived != CostArithmetic.INF) incumbent = Math.min(incumbent, arrived);
-					continue;
-				}
-				relaxTransport(from, banked, cost, transport.getDestination(), transport.getDuration(), transport, PUSH_LOCAL);
-				// Off the boat the route started aboard: its teleports are cast once ashore, as a walk's are from its start
-				int state = stateForNode(node, banked), landed = CostArithmetic.add(cost, transport.getDuration());
-				if (extra.startsAboard() && from == startState && banked == BankVisitState.CARRIED
-					&& best.get(state) == landed && capabilityAt(transport.getDestination()) == capability)
-					seedGlobals(state, landed);
+				int state = stateForNode(node, banked), least = CostArithmetic.add(cost, offer.least.getDuration());
+				if (least == CostArithmetic.INF || least >= Math.min(best.get(state), incumbent)) continue;
+				int h = effectiveHeuristic(state, least);
+				if (h == CostArithmetic.INF) continue;
+				// Queued at the least it could cost, apart from the state's own cost, so a route there it doesn't beat is
+				// never held back by it
+				offered.add(new Offered(offer, from, banked, cost, state));
+				push(offerStates + offered.size() - 1, least, priority(least, h, heuristicWeight), false, PUSH_LOCAL);
 			}
+		}
+
+		// The offered transport the queue has reached at the least it could cost: worked out within what could still
+		// beat the route to its destination, and to any destination, so far
+		private void workOut(int index)
+		{
+			Offered o = offered.get(index);
+			int bound = Math.min(best.get(o.state), incumbent);
+			Transport transport = o.offer.workOut.apply(bound == CostArithmetic.INF ? Integer.MAX_VALUE : bound - o.cost);
+			if (transport != null) relaxQueryTransport(o.from, o.banked, o.cost, transport);
+		}
+
+		private void relaxQueryTransport(int from, BankVisitState banked, int cost, Transport transport)
+		{
+			int node = space.node(transport.getDestination());
+			if (node < 0 || !space.stepAllowed(from / 2, node)) return;
+			int reached = target.targetIndex(transport.getDestination());
+			if (reached >= 0 && target.seedCost(reached) == 0)
+			{
+				// Onto a destination, perhaps one at sea the walking estimate can't see: nothing is left to estimate.
+				// A target the estimate is only hinted at, such as a mooring, is relaxed like any other tile
+				count(TRANSPORT_CANDIDATES);
+				int state = stateForNode(node, banked), arrived = CostArithmetic.add(cost, transport.getDuration());
+				if (arrived != CostArithmetic.INF && arrived < best.get(state))
+					improve(state, from, arrived, transport, arrived, PUSH_LOCAL);
+				if (arrived != CostArithmetic.INF) incumbent = Math.min(incumbent, arrived);
+				return;
+			}
+			relaxTransport(from, banked, cost, transport.getDestination(), transport.getDuration(), transport, PUSH_LOCAL);
 		}
 
 		private void relaxTransport(int from, BankVisitState banked, int cost, int destination, int stepCost,

@@ -20,17 +20,18 @@ import shortestpath.transport.*;
  * target by sea ({@link SeaFlags#nearby}) is sailed before the route search, and shows whether the boat can get there
  * at all. From any other mooring it is sailed only once the route search reaches that mooring, and only within what
  * could still make a quicker route. The search's estimate is told the least each could take.</li>
- * <li>From the boat a route starts aboard: docking at the moorings nearest by sea, or sailing straight to a target at
- * sea.</li>
+ * <li>From the boat a route starts aboard: sailing straight to a target at sea, or docking at any mooring. Docking is
+ * offered to the search at the least each trip could take, and sailed only if the search gets that far
+ * ({@link QueryTransports#offer}), so the search, not distance, picks where to dock.</li>
  * </ul>
  */
 public final class SailingQuery
 {
 	/** The heuristic's accepted layers for a boarding: reached with or without a bank visit. */
 	private static final int ANY_BANK_STATE = 3;
-	// A boat at sea docks at the first 4 moorings reached of the 8 nearest it. A target at sea is sailed to now from the
-	// first one reached of the 3 nearest, and from any other once the search reaches it
-	private static final int DOCKINGS = 4, DOCKINGS_TRIED = 8, BOARDINGS = 1, BOARDINGS_TRIED = 3;
+	// A target at sea is sailed to now from the first one reached of the 3 nearest, and from any other once the search
+	// reaches it
+	private static final int BOARDINGS = 1, BOARDINGS_TRIED = 3;
 
 	/** The heuristic's targets: tiles, the bank states each accepts, and the cost left from each. */
 	@Value
@@ -253,26 +254,38 @@ public final class SailingQuery
 		boardingBounds.merge(mooring.landTile(), transport.getDuration(), Math::min);
 	}
 
-	// Off the boat aboard: docked at the nearest moorings, or sailed straight to a target
+	// Off the boat aboard: docked at any mooring, offered at the least the trip could take, or sailed straight to a target
 	private void fromAboard(SailingFleet.Aboard aboard)
 	{
 		SailingVessel vessel = aboard.vessel();
-		int boat = start;
-		if (!flags.water(vessel, boat))
+		int[] boat = {start};
+		if (!flags.water(vessel, start))
 		{
-			fromMoored(vessel, boat);
+			fromMoored(vessel, start);
 			return;
 		}
-		Map<SailingMooring, SeaSearch.Path> sailed = nearest(sailing.moorings(), vessel, boat, DOCKINGS, DOCKINGS_TRIED,
-			mooring -> SeaSearch.sail(map, flags, vessel, new int[] {boat}, flags.castOff(mooring, vessel)));
-		for (SailingMooring mooring : sailed.keySet())
+		for (SailingMooring mooring : sailing.moorings())
 		{
-			SeaSearch.Path path = sailed.get(mooring);
-			if (path == null) continue;
-			add(new Transport.TransportBuilder().origin(boat).destination(mooring.landTile()).type(TransportType.SAILING)
-				.duration(path.ticks + SailingMooring.DISEMBARK_TICKS).displayInfo("Dock at " + mooring.name()).build(), 0, path);
+			int[] castOff = flags.castOff(mooring, vessel);
+			if (!mooring.fits(vessel) || castOff.length == 0) continue;
+			transports.offer(dock(mooring, SeaSearch.leastTicks(vessel, boat, castOff)), most ->
+			{
+				SeaSearch.Path path = SeaSearch.sail(map, flags, vessel, boat, castOff,
+					most == Integer.MAX_VALUE ? most : most - SailingMooring.DISEMBARK_TICKS);
+				if (path == null) return null;
+				Transport transport = dock(mooring, path.ticks);
+				drawings.put(transport, () -> path.tiles);
+				return transport;
+			});
 		}
-		toTargetsFrom(vessel, boat, new int[] {boat});
+		toTargetsFrom(vessel, start, boat);
+	}
+
+	// Docking at mooring from the boat at the start, after sailing ticks
+	private Transport dock(SailingMooring mooring, int ticks)
+	{
+		return new Transport.TransportBuilder().origin(start).destination(mooring.landTile()).type(TransportType.SAILING)
+			.duration(ticks + SailingMooring.DISEMBARK_TICKS).displayInfo("Dock at " + mooring.name()).build();
 	}
 
 	// Aboard a boat still at its mooring, as if just boarded there: docking again, or a stored leg on
@@ -285,8 +298,7 @@ public final class SailingQuery
 			if (here == null || Tiles.distance(boat, mooring.berthTile()) < Tiles.distance(boat, here.berthTile())) here = mooring;
 		}
 		if (here == null) return;
-		add(new Transport.TransportBuilder().origin(boat).destination(here.landTile()).type(TransportType.SAILING)
-			.duration(SailingMooring.DISEMBARK_TICKS).displayInfo("Dock at " + here.name()).build(), 0);
+		add(dock(here, 0), 0);
 		for (SailingMooring to : sailing.moorings())
 		{
 			if (to == here || !to.fits(vessel)) continue;

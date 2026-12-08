@@ -269,6 +269,19 @@ public class AStarSailingRoutesTest
 	}
 
 	@Test
+	public void aboardSailsToAFarMooringNearTheTargetRatherThanOnlyTheNearest()
+	{
+		// Aboard west of Dognose Island, to the Onyx Crest, an island 200 tiles south whose mooring is not among the
+		// nearest the boat: the boat sails there and docks, with no other boat to board on the way
+		int offDognose = point(2975, 2485), onyxCrest = point(2994, 2279);
+		AStarPathfinder search = search(aboard(offDognose, SailingVessel.Kind.SKIFF), 99, offDognose, onyxCrest);
+		assertTrue(search.getResult().getMessage(), search.getResult().isReached());
+		List<PathStep> path = search.getPath();
+		int lastSailing = lastSailing(path);
+		for (int i = 0; i < lastSailing; i++) assertTrue("one stretch at sea, from the start", path.get(i).isSailing());
+	}
+
+	@Test
 	public void aMooringWithoutABoatIsNotBoardedForATargetAtSea()
 	{
 		SailingFleet unknown = nowhere(SailingVessel.of(SailingVessel.Kind.RAFT, 256));

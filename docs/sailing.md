@@ -122,18 +122,24 @@ A* heads for the right harbour.
 ### 3. Starting aboard (query transports)
 
 If the player is aboard, the route starts at the boat's tile:
-- **At sea:** the boat is sailed to the nearest moorings it fits, picked as
-  above but up front only, the first 4 reached of 8, with a "Dock at X"
-  transport for each. For each sea target it adds a
-  direct trip.
+- **At sea:** docking at every mooring the boat fits is offered to the route
+  search at the least the trip could take, a straight line in open water
+  (`QueryTransports.offer`). A trip is sailed only when the search reaches
+  that cost, within what could still beat the best route so far, so the
+  search, not distance, picks where to dock: a mooring far from the boat, off
+  an island the route goes to, is found as readily as a near one. For each sea
+  target it adds a direct trip.
 - **Still at a berth** (on a tile that isn't open water): the boat is treated
   as just boarded at the nearest mooring in docking range. That gives a
   "Dock at X" trip, a stored leg to every other mooring, and trips to sea
   targets.
 
 A route that starts aboard can only leave the boat by one of these transports
-(`AStarForwardSearch`). So it never teleports from the boat. Teleports become
-available once it has docked, as they would at the start of a walk.
+(`AStarForwardSearch`). So it never teleports from the boat: it starts in a
+teleport band that casts nothing (`TeleportCapability.NONE`), and teleports
+become available where it docks, as far as that tile's band allows. The
+search's estimate counts on them from there, so a mooring on an island with no
+way off but teleports is still a good place to dock.
 
 Rafts can never enter crystal-flecked or fetid water, whatever their parts
 (`SailingVessel.Kind`).
@@ -197,8 +203,6 @@ trade-off, not a bug, and each says what a better version would do.
   a few seconds. *Improvement:* store each listed mooring's sea time in
   `sailing/nearby`; the last listed one's time also bounds every mooring not
   listed.
-- **A boat at sea docks only at the nearest moorings.** It is joined to the
-  first 4 moorings reached of the 8 nearest it by sea.
 - **Legs are sailed at one speed.** Stored legs are worked out at the fastest
   hull speed, and a slower boat follows the same line, timed by its own moves.
   At some speeds the in-between headings point a degree or two differently, so
