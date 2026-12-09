@@ -252,16 +252,29 @@ public class SailingFuzzTest
 					found.add("sailed tile " + str(tile) + " (area " + sea.area(tile) + ") not water for " + vessels + " at step " + i);
 					break;
 				}
-				if (i > a)
+				if (i > a && !vessels.isEmpty())
 				{
+					// Every tile along the drawn line is water the boat can be on
 					int prev = path.get(i - 1).getPackedPosition();
-					double len = Math.hypot(WorldPointUtil.unpackWorldX(tile) - WorldPointUtil.unpackWorldX(prev),
-						WorldPointUtil.unpackWorldY(tile) - WorldPointUtil.unpackWorldY(prev));
-					if (len >= 13)
+					int x0 = WorldPointUtil.unpackWorldX(prev), y0 = WorldPointUtil.unpackWorldY(prev);
+					int dx = WorldPointUtil.unpackWorldX(tile) - x0, dy = WorldPointUtil.unpackWorldY(tile) - y0;
+					int samples = 4 * Math.max(Math.abs(dx), Math.abs(dy));
+					String bad = null;
+					for (int k = 1; k < samples && bad == null; k++)
 					{
-						found.add("a move of " + String.format("%.1f", len) + " tiles at step " + i);
+						int on = WorldPointUtil.packWorldPoint((int) Math.round(x0 + dx * (double) k / samples),
+							(int) Math.round(y0 + dy * (double) k / samples), 0);
+						if (vessels.stream().noneMatch(v -> SeaFlagsAccess.water(sea, v, on))) bad = str(on);
+					}
+					if (bad != null)
+					{
+						found.add("line " + str(prev) + " to " + str(tile) + " crosses " + bad + " (area " + sea.area(
+							WorldPointUtil.packWorldPoint(Integer.parseInt(bad.split(",")[0]), Integer.parseInt(bad.split(",")[1]), 0))
+							+ ", sea " + sea.contains(WorldPointUtil.packWorldPoint(Integer.parseInt(bad.split(",")[0]), Integer.parseInt(bad.split(",")[1]), 0))
+							+ ") at step " + i + " for " + vessels);
 						break;
 					}
+					if (prev == tile && i > 1) found.add("repeated tile " + str(tile) + " at step " + i);
 				}
 			}
 			if (after != null && after.getType() == TransportType.SAILING)
