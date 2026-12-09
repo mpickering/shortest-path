@@ -6,7 +6,8 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
 
 /**
  * The sea in cells {@value #CELL} tiles a side, for one kind of boat and set of parts: two touching cells are joined
- * where the boat can step from water in one to water in the next. A Dijkstra over the cells from a goal ({@link #toward})
+ * where the boat can step from water in one to water in the next, its hull clear facing the step or the reverse, as the
+ * sea flags were made. A Dijkstra over the cells from a goal ({@link #toward})
  * shows, for every tile, whether the boat can get there at all and about how long the way round land takes
  * ({@link #ticks}): a trip's price before it is sailed, and the sea search's aim.
  */
@@ -17,6 +18,8 @@ final class SeaCells
 	// cell
 	private static final int[] DX = {1, 1, 0, -1, -1, -1, 0, 1}, DY = {0, 1, 1, 1, 0, -1, -1, -1};
 	private static final int[] STEP = {10, 14, 10, 14, 10, 14, 10, 14};
+	// The boat's heading along each of the first 4 directions: east, north-east, north and north-west
+	private static final int[] HEADING = {12, 10, 8, 6};
 	/** Cells' steps run up to this much longer than a straight line, so a price is cut by it to stay a lower bound. */
 	static final double OCTILE = 1.0824;
 	private static final int FAR = Integer.MAX_VALUE;
@@ -46,6 +49,7 @@ final class SeaCells
 		width = box[2] / CELL - x0 + 1;
 		height = box[3] / CELL - y0 + 1;
 		joins = new byte[width * height];
+		BoatHull hull = BoatHull.of(vessel);
 		for (int x = box[0]; x <= box[2]; x++)
 		{
 			for (int y = box[1]; y <= box[3]; y++)
@@ -55,6 +59,9 @@ final class SeaCells
 				{
 					int a = cell(x, y), b = cell(x + DX[d], y + DY[d]);
 					if (a == b || b < 0 || !flags.water(vessel, x + DX[d], y + DY[d])) continue;
+					if (!flags.wideAlong(vessel.kind(), x, y, DX[d], DY[d])
+						&& !hull.canMove(flags.map, x, y, 0, HEADING[d], DX[d], DY[d])
+						&& !hull.canMove(flags.map, x, y, 0, (HEADING[d] + 8) % 16, DX[d], DY[d])) continue;
 					int dir = direction(b % width - a % width, b / width - a / width);
 					joins[a] |= (byte) (1 << dir);
 					joins[b] |= (byte) (1 << (dir + 4) % 8);

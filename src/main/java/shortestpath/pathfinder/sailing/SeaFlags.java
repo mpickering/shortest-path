@@ -52,12 +52,15 @@ public final class SeaFlags
 	// Each region's numbers, by region index; null for a region with no sea
 	private final short[][] regions;
 	private final SplitFlagMap.RegionExtent extent;
+	// The map the flags are of, for checking a hull against it
+	final CollisionMap map;
 	// The legs' entry, read on first ask
 	private final byte[] legData;
 	private SailingLegs legs;
 
 	private SeaFlags(CollisionMap map, byte[] data, byte[] inputs, byte[] legData)
 	{
+		this.map = map;
 		this.legData = legData;
 		this.inputs = inputs == null ? null : new String(inputs, StandardCharsets.UTF_8).trim();
 		extent = map.regionExtent();
