@@ -71,7 +71,7 @@ public final class SailingTransports
 		Supplier<int[]> tiles, int coins)
 	{
 		Transport.TransportBuilder builder = new Transport.TransportBuilder().origin(origin).destination(destination)
-			.type(TransportType.SAILING).duration(ticks).sailing(new Transport.Sailing(name(vessel), tiles))
+			.type(TransportType.SAILING).duration(ticks).sailing(new Transport.Sailing(vessel.kind().gameType(), tiles))
 			.displayInfo(coins > 0 ? "Recover boat (" + coins + " gp), then " + info : info);
 		if (coins > 0)
 			builder.itemRequirements(new TransportItems(List.of(new ItemRequirement(new int[] {ItemID.COINS}, null, null, coins))));
@@ -111,6 +111,6 @@ public final class SailingTransports
 			transport = landing < path.size() ? path.get(landing).getTransport() : null;
 			if (transport == null || transport.getOrigin() != path.get(i).getPackedPosition()) return false;
 		}
-		return transport.getSailing() != null && transport.getSailing().getBoat().equals(name(vessel));
+		return transport.getSailing() != null && transport.getSailing().getBoatType() == vessel.kind().gameType();
 	}
 }

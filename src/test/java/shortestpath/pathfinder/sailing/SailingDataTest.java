@@ -237,7 +237,7 @@ public class SailingDataTest
 		assertFalse(transports.isEmpty());
 		for (Transport transport : transports)
 		{
-			assertEquals("raft", transport.getSailing().getBoat());
+			assertEquals(SailingVessel.Kind.RAFT.gameType(), transport.getSailing().getBoatType());
 			assertTrue(transport.getSailing().getTiles().get().length > 0);
 		}
 	}

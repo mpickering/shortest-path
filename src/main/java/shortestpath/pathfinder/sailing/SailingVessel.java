@@ -61,6 +61,12 @@ public final class SailingVessel
 			return reach;
 		}
 
+		/** The game's number for this kind of boat. */
+		int gameType()
+		{
+			return gameType;
+		}
+
 		/** The kind the game's boat type {@code gameType} is, or {@code null} for a boat the router doesn't sail. */
 		public static Kind ofGameType(int gameType)
 		{

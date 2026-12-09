@@ -82,11 +82,14 @@ public class Transport
 	@Getter
 	private Sailing sailing;
 
-	/** What a sailing transport sails: the boat, by kind, and the tiles to draw the trip by, worked out on first ask. */
+	/**
+	 * What a sailing transport sails: the kind of boat, as the game's boat type numbers it (raft 0, skiff 1, sloop 2), and
+	 * the tiles to draw the trip by, worked out on first ask.
+	 */
 	@lombok.Value
 	public static class Sailing
 	{
-		String boat;
+		int boatType;
 		java.util.function.Supplier<int[]> tiles;
 	}
 	/**
