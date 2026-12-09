@@ -258,29 +258,23 @@ public class SailingFuzzTest
 					int prev = path.get(i - 1).getPackedPosition();
 					int x0 = WorldPointUtil.unpackWorldX(prev), y0 = WorldPointUtil.unpackWorldY(prev);
 					int dx = WorldPointUtil.unpackWorldX(tile) - x0, dy = WorldPointUtil.unpackWorldY(tile) - y0;
-					int samples = 4 * Math.max(Math.abs(dx), Math.abs(dy));
-					String bad = null;
-					for (int k = 1; k < samples && bad == null; k++)
+					// Where the boat is at each tick along the line, at the slowest of its boats' speeds
+					double length = Math.hypot(dx, dy);
+					double perTick = vessels.stream().mapToDouble(v -> shortestpath.sailing.BoatSpeed.tilesPerTick(v.speed())).min().orElse(1);
+					int ticks = Math.max(1, (int) Math.round(length / perTick));
+					for (int k = 1; k < ticks; k++)
 					{
-						double px = x0 + dx * (double) k / samples, py = y0 + dy * (double) k / samples;
-						// Bad only if every tile the boat's centre could be counted in is bad, so rounding at a coast is no fault
-						boolean ok = false;
-						int near = WorldPointUtil.packWorldPoint((int) Math.round(px), (int) Math.round(py), 0);
-						for (int fx = (int) Math.floor(px); fx <= (int) Math.ceil(px) && !ok; fx++)
-							for (int fy = (int) Math.floor(py); fy <= (int) Math.ceil(py) && !ok; fy++)
-							{
-								int on = WorldPointUtil.packWorldPoint(fx, fy, 0);
-								ok = (on == c.start && aboard != null) || vessels.stream().anyMatch(v -> SeaFlagsAccess.water(sea, v, on));
-							}
-						if (!ok) bad = str(near);
-					}
-					if (bad != null)
-					{
-						found.add("line " + str(prev) + " to " + str(tile) + " crosses " + bad + " (area " + sea.area(
-							WorldPointUtil.packWorldPoint(Integer.parseInt(bad.split(",")[0]), Integer.parseInt(bad.split(",")[1]), 0))
-							+ ", sea " + sea.contains(WorldPointUtil.packWorldPoint(Integer.parseInt(bad.split(",")[0]), Integer.parseInt(bad.split(",")[1]), 0))
-							+ ") at step " + i + " for " + vessels + " by " + (by == null ? "the boat aboard" : by.getDisplayInfo()));
-						break;
+						int on = WorldPointUtil.packWorldPoint((int) Math.round(x0 + dx * (double) k / ticks),
+							(int) Math.round(y0 + dy * (double) k / ticks), 0);
+						if (on == c.start && aboard != null) continue;
+						SeaArea area = sea.area(on);
+						String what = !sea.contains(on) ? "land" : area != null && vessels.stream().noneMatch(v -> v.canEnter(area)) ? area + " with no part" : null;
+						if (what != null)
+						{
+							found.add("a tick on " + what + " at " + str(on) + ", on the line " + str(prev) + " to " + str(tile)
+								+ " at step " + i + " for " + vessels + " by " + (by == null ? "the boat aboard" : by.getDisplayInfo()));
+							break;
+						}
 					}
 					if (prev == tile && i > 1) found.add("repeated tile " + str(tile) + " at step " + i);
 				}
