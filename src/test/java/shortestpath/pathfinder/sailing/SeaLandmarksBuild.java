@@ -133,7 +133,14 @@ public class SeaLandmarksBuild
 		}
 		out.flush();
 		System.out.println("LANDMARKS patches " + patches.size() + ", entry " + bytes.size() / 1024 + " KB");
-		write(SeaFlags.LAYER + "/" + SeaLandmarks.ENTRY, bytes.toByteArray());
+		Map<String, byte[]> set = new HashMap<>();
+		set.put(SeaFlags.LAYER + "/" + SeaLandmarks.ENTRY, bytes.toByteArray());
+		// The landmarks stand in for the table of nearest moorings, and the fingerprint says so
+		set.put(SeaFlags.LAYER + "/nearby", null);
+		set.put(SeaFlags.LAYER + "/" + SeaFlags.INPUTS, SailingDataFingerprint.of(
+			Files.readAllBytes(Paths.get("src", "main", "resources", "collision-map.zip")), SailingMoorings.all())
+			.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		write(set);
 	}
 
 	private int index(int x, int y)
@@ -198,8 +205,8 @@ public class SeaLandmarksBuild
 		return dist;
 	}
 
-	// The plugin's collision map with entry set to data, every other entry as it was
-	private static void write(String entry, byte[] data) throws IOException
+	// The plugin's collision map with each entry of set set to its data, or removed for null, every other as it was
+	private static void write(Map<String, byte[]> set) throws IOException
 	{
 		Path zip = Paths.get("src", "main", "resources", "collision-map.zip"), temp = Paths.get("build", "collision-map.zip.new");
 		Files.createDirectories(temp.getParent());
@@ -207,7 +214,7 @@ public class SeaLandmarksBuild
 		{
 			for (ZipEntry e : Collections.list(in.entries()))
 			{
-				if (e.getName().equals(entry)) continue;
+				if (set.containsKey(e.getName())) continue;
 				out.putNextEntry(new ZipEntry(e.getName()));
 				try (InputStream body = in.getInputStream(e))
 				{
@@ -215,9 +222,13 @@ public class SeaLandmarksBuild
 				}
 				out.closeEntry();
 			}
-			out.putNextEntry(new ZipEntry(entry));
-			out.write(data);
-			out.closeEntry();
+			for (Map.Entry<String, byte[]> e : set.entrySet())
+			{
+				if (e.getValue() == null) continue;
+				out.putNextEntry(new ZipEntry(e.getKey()));
+				out.write(e.getValue());
+				out.closeEntry();
+			}
 		}
 		Files.move(temp, zip, StandardCopyOption.REPLACE_EXISTING);
 	}

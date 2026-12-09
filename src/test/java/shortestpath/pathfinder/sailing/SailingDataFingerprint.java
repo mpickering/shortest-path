@@ -62,7 +62,7 @@ public final class SailingDataFingerprint
 		crc.update(data.toString().getBytes(StandardCharsets.UTF_8));
 		return Long.toHexString(crc.getValue()) + " layer " + LAYER_VERSION + " speed " + shortestpath.sailing.BoatSpeed.FASTEST
 			+ " slow " + SailingMoves.SLOW_SPEED + " turning " + SteeredSearch.TURNING_PER_TICK + " weight " + SteeredSearch.WEIGHT
-			+ " nearby " + SeaFlags.NEARBY_MOORINGS + " per " + SeaFlags.PATCH;
+			+ " landmarks per " + SeaFlags.PATCH;
 	}
 
 	static byte[] resource(String path)
