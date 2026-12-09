@@ -101,7 +101,7 @@ public class SeaLandmarksViz
 			moorings.append(String.format(Locale.ROOT,
 				"{\"name\":\"%s\",\"x\":%d,\"y\":%d,\"line\":%d,\"landmark\":%d,\"true\":%s,\"by\":%d,\"aNear\":%d,\"aFar\":%d,\"bNear\":%d,\"bFar\":%d}",
 				mooring.name().replace("\"", "'"), x(bestTile), y(bestTile), (int) line,
-				straight, trueQ == Integer.MAX_VALUE ? "null" : Integer.toString((int) (trueQ / 4.0 * perTile)), bestL,
+				straight, sailed(map, flags, raft, castOff, over), bestL,
 				bestL < 0 ? 0 : (int) a[2 * bestL], bestL < 0 ? 0 : (int) a[2 * bestL + 1],
 				bestL < 0 ? 0 : (int) b[2 * bestL], bestL < 0 ? 0 : (int) b[2 * bestL + 1]));
 		}
@@ -109,17 +109,17 @@ public class SeaLandmarksViz
 
 		// Ways to draw: the raft's true way from two moorings, and the landmark's ways to the target and one mooring
 		StringBuilder ways = new StringBuilder("{");
-		for (String name : new String[] {"Port Piscarilius", "Rellekka", "Lunar Isle", "Etceteria"})
+		for (String name : new String[] {"Port Piscarilius", "Rellekka", "Catherby"})
 		{
-			SailingMooring m = SailingMoorings.all().stream().filter(s -> s.name().equals(name)).findFirst().orElse(null);
+			SailingMooring m = SailingMoorings.all().stream().filter(q -> q.name().equals(name)).findFirst().orElse(null);
 			if (m == null) continue;
-			int[] castOff = flags.castOff(m, raft);
-			if (castOff.length == 0) continue;
-			int best = castOff[0];
-			for (int c : castOff) if (fromTarget[0][i(x(c), y(c))] < fromTarget[0][i(x(best), y(best))]) best = c;
-			if (fromTarget[0][i(x(best), y(best))] == Integer.MAX_VALUE) continue;
+			SeaSearch.Path path = SeaSearch.sail(map, flags, raft, flags.castOff(m, raft), over);
+			if (path == null) continue;
 			if (ways.length() > 1) ways.append(',');
-			ways.append('"').append(name).append("\":").append(trace(fromTarget, i(x(best), y(best))));
+			ways.append('"').append(name).append("\":[");
+			for (int k = 0; k < path.tiles.length; k++)
+				ways.append(k == 0 ? "" : ",").append('[').append(x(path.tiles[k])).append(',').append(y(path.tiles[k])).append(']');
+			ways.append(']');
 		}
 		ways.append('}');
 		StringBuilder landmarkWays = new StringBuilder("[");
@@ -130,9 +130,9 @@ public class SeaLandmarksViz
 			int t = i(2716, 3757), r = i(2633, 3706);
 			// Nearest any-water tiles to the target and Rellekka's berth
 			t = nearestReached(fromL, 2716, 3757);
-			r = nearestReached(fromL, 2633, 3706);
-			landmarkWays.append("{\"toTarget\":").append(trace(fromL, t)).append(",\"toRellekka\":").append(trace(fromL, r))
-				.append(",\"dTarget\":").append(fromL[0][t]).append(",\"dRellekka\":").append(fromL[0][r]).append('}');
+			r = nearestReached(fromL, 2788, 3404);
+			landmarkWays.append("{\"toTarget\":").append(trace(fromL, t)).append(",\"toCatherby\":").append(trace(fromL, r))
+				.append(",\"dTarget\":").append(fromL[0][t]).append(",\"dCatherby\":").append(fromL[0][r]).append('}');
 		}
 		landmarkWays.append(']');
 
@@ -148,6 +148,12 @@ public class SeaLandmarksViz
 		json.append("\"cells\":\"").append(cells.toString().replace("\n", "|")).append("\"}");
 		Files.createDirectories(Paths.get("build"));
 		Files.writeString(Paths.get("build", "landmarks-viz.json"), json);
+	}
+
+	private static String sailed(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] from, int[] to)
+	{
+		SeaSearch.Path path = SeaSearch.sail(map, flags, vessel, from, to, 100000);
+		return path == null ? "null" : Integer.toString(path.ticks);
 	}
 
 	private int nearestReached(int[][] flood, int x, int y)
