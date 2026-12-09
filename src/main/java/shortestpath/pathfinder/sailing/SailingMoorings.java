@@ -12,8 +12,14 @@ import shortestpath.transport.parser.*;
 public final class SailingMoorings
 {
 	public static final String RESOURCE = "/sailing/moorings.tsv";
-	private static volatile List<SailingMooring> resource;
-	private static volatile Map<Integer, SailingMooring> byLand;
+	// Loaded with the class, once
+	private static final List<SailingMooring> ALL = load();
+	private static final Map<Integer, SailingMooring> BY_LAND = new HashMap<>();
+
+	static
+	{
+		for (SailingMooring mooring : ALL) BY_LAND.putIfAbsent(mooring.landTile(), mooring);
+	}
 
 	private SailingMoorings()
 	{
@@ -22,50 +28,31 @@ public final class SailingMoorings
 	/** The land tiles of the moorings, where boats are boarded and left. */
 	public static Set<Integer> landTiles()
 	{
-		return atLand().keySet();
+		return BY_LAND.keySet();
 	}
 
 	/** The mooring whose land tile is {@code landTile}, or {@code null}. */
 	public static SailingMooring atLand(int landTile)
 	{
-		return atLand().get(landTile);
+		return BY_LAND.get(landTile);
 	}
 
-	private static Map<Integer, SailingMooring> atLand()
-	{
-		Map<Integer, SailingMooring> found = byLand;
-		if (found == null)
-		{
-			found = new HashMap<>();
-			for (SailingMooring mooring : all()) found.putIfAbsent(mooring.landTile(), mooring);
-			byLand = found;
-		}
-		return found;
-	}
-
-	/** The moorings in the plugin's resource, loaded once. */
+	/** The moorings in the plugin's resource. */
 	public static List<SailingMooring> all()
 	{
-		List<SailingMooring> loaded = resource;
-		if (loaded == null)
+		return ALL;
+	}
+
+	private static List<SailingMooring> load()
+	{
+		try
 		{
-			synchronized (SailingMoorings.class)
-			{
-				if (resource == null)
-				{
-					try
-					{
-						resource = parse(Util.resourceString(RESOURCE));
-					}
-					catch (java.io.IOException error)
-					{
-						throw new IllegalStateException("cannot read " + RESOURCE, error);
-					}
-				}
-				loaded = resource;
-			}
+			return parse(Util.resourceString(RESOURCE));
 		}
-		return loaded;
+		catch (java.io.IOException error)
+		{
+			throw new IllegalStateException("cannot read " + RESOURCE, error);
+		}
 	}
 
 	/** Parses the moorings TSV; a quest name it doesn't know is dropped, as in the transport TSVs. */

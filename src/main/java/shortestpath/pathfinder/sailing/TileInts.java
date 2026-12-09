@@ -24,7 +24,7 @@ final class TileInts
 		this.extent = extent;
 		this.unset = unset;
 		this.offMap = offMap;
-		pages = new int[(extent.getWidth() + 1) * (extent.getHeight() + 1)][];
+		pages = new int[extent.count()][];
 	}
 
 	int get(int tile)
@@ -43,7 +43,7 @@ final class TileInts
 	/** {@link #get(int)} for tile (x, y) on plane 0. */
 	int get(int x, int y)
 	{
-		int region = region(x, y);
+		int region = extent.index(x >> REGION_SHIFT, y >> REGION_SHIFT);
 		if (region < 0) return offMap;
 		int[] page = pages[region];
 		return page == null ? unset : page[index(x, y)];
@@ -52,7 +52,7 @@ final class TileInts
 	/** {@link #set(int, int)} for tile (x, y) on plane 0. */
 	void set(int x, int y, int value)
 	{
-		int region = region(x, y);
+		int region = extent.index(x >> REGION_SHIFT, y >> REGION_SHIFT);
 		if (region < 0) return;
 		int[] page = pages[region];
 		if (page == null)
@@ -62,14 +62,6 @@ final class TileInts
 			pages[region] = page;
 		}
 		page[index(x, y)] = value;
-	}
-
-	// The page of (x, y), or -1 off the map
-	private int region(int x, int y)
-	{
-		int regionX = (x >> REGION_SHIFT) - extent.getMinX(), regionY = (y >> REGION_SHIFT) - extent.getMinY();
-		if (regionX < 0 || regionY < 0 || regionX > extent.getWidth() || regionY > extent.getHeight()) return -1;
-		return regionX + regionY * (extent.getWidth() + 1);
 	}
 
 	private static int index(int x, int y)

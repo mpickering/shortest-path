@@ -76,9 +76,7 @@ public final class SailingMooring
 	/** Whether a boat on {@code boatTile} is close enough to its berth to dock. */
 	public boolean inDockingRange(int boatTile)
 	{
-		return WorldPointUtil.unpackWorldPlane(boatTile) == WorldPointUtil.unpackWorldPlane(berthTile)
-			&& Math.abs(WorldPointUtil.unpackWorldX(boatTile) - WorldPointUtil.unpackWorldX(berthTile)) <= DOCKING_RANGE
-			&& Math.abs(WorldPointUtil.unpackWorldY(boatTile) - WorldPointUtil.unpackWorldY(berthTile)) <= DOCKING_RANGE;
+		return WorldPointUtil.distanceBetween(boatTile, berthTile) <= DOCKING_RANGE;
 	}
 
 	/** The tiles within docking range of the berth: where a boat can be to dock here. */

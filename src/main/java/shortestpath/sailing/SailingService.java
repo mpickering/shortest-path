@@ -62,7 +62,8 @@ public class SailingService
 	/**
 	 * The side panel's resistance varbits, by the restricted sea area each lets the boarded boat enter: each is set
 	 * when the boat has the part the area needs (an inoculation station, an adamant keel, an adamant helm, an eternal
-	 * brazier). Tempor Tantrum's is a level, the mast and sails' tier; see {@link #STORM_RESISTANCE_TO_ENTER}.
+	 * brazier). Tempor Tantrum's is a level, the mast and sails'
+	 * tier, and oak and linen sails or better (1) let a boat in.
 	 */
 	private static final Map<SeaArea, Integer> AREA_VARBITS = new EnumMap<>(Map.of(
 		SeaArea.FETID, VarbitID.SAILING_SIDEPANEL_BOAT_FETIDWATER_RESISTANT,
@@ -70,11 +71,6 @@ public class SailingService
 		SeaArea.KELP, VarbitID.SAILING_SIDEPANEL_BOAT_TANGLEDKELP_RESISTANT,
 		SeaArea.NORTHERN, VarbitID.SAILING_SIDEPANEL_BOAT_ICYSEAS_RESISTANT,
 		SeaArea.TEMPOR_TANTRUM, VarbitID.SAILING_SIDEPANEL_BOAT_STORMRESISTANCE));
-	/**
-	 * The storm resistance a boat needs to sail Tempor Tantrum's stormy seas: the wiki asks for oak and linen sails or
-	 * better, and the plain wooden ones are taken to resist nothing.
-	 */
-	static final int STORM_RESISTANCE_TO_ENTER = 1;
 
 	/**
 	 * Boat slot 1's varbits: whether it is owned, its type, the dock it is moored at, then the option fitted in each
@@ -183,8 +179,7 @@ public class SailingService
 		Set<SeaArea> areas = EnumSet.noneOf(SeaArea.class);
 		AREA_VARBITS.forEach((area, varbit) ->
 		{
-			int needed = area == SeaArea.TEMPOR_TANTRUM ? STORM_RESISTANCE_TO_ENTER : 1;
-			if (source.varbit(varbit) >= needed) areas.add(area);
+			if (source.varbit(varbit) >= 1) areas.add(area);
 		});
 		return areas;
 	}

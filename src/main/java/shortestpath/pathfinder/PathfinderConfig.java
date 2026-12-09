@@ -18,9 +18,6 @@ import shortestpath.pathfinder.sailing.*;
 import shortestpath.requirement.*;
 import shortestpath.transport.*;
 import shortestpath.sailing.*;
-import shortestpath.poh.*;
-import shortestpath.settings.Settings;
-import shortestpath.requirement.model.*;
 
 @SuppressWarnings("SameParameterValue")
 public class PathfinderConfig
@@ -422,7 +419,7 @@ public class PathfinderConfig
 	}
 
 	/**
-	 * The player's boats as far as the game shows them, with "Sail on boats" on ({@link SailingFleets#fromState}).
+	 * The player's boats as far as the game shows them, with "Sail on boats" on ({@link SailingFleet#of}).
 	 * An account model that knows its boats overrides this.
 	 */
 	protected SailingFleet sailingFleet()
@@ -433,7 +430,7 @@ public class PathfinderConfig
 		}
 		int carried = heldItems.carried().getOrDefault(ItemID.COINS, 0);
 		long owned = (long) carried + OwnedItems.collect(itemState.getBank()).getOrDefault(ItemID.COINS, 0);
-		return SailingFleets.fromState(sailing.getState(), Math.min(boatRecoveryThreshold, currencyThreshold), owned,
+		return SailingFleet.of(sailing.getState(), Math.min(boatRecoveryThreshold, currencyThreshold), owned,
 			carried);
 	}
 
@@ -859,7 +856,9 @@ public class PathfinderConfig
 		varPlayerValues = context.getVarPlayerValues();
 		requirements = new Requirements(context, policy, requirementHooks);
 		SailingFleet fleet = sailingFleet();
-		sailingTransports = SailingTransports.of(fleet, usableMoorings(), SailingLegs.of(getMap()));
+		// Without boats, the stored legs aren't loaded and the moorings aren't checked
+		sailingTransports = fleet.boats().isEmpty() ? SailingTransports.NONE
+			: SailingTransports.of(fleet, usableMoorings(), SeaFlags.of(getMap()).legs());
 		TransportAvailability.Builder withoutBank = new TransportAvailability.Builder(allTransports.length);
 		TransportAvailability.Builder withBank = new TransportAvailability.Builder(allTransports.length);
 		// Sailing between moorings: a shipwright's fee is paid from the coins carried, or from the bank after a visit

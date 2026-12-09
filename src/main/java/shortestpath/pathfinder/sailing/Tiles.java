@@ -13,8 +13,7 @@ final class Tiles
 	/** The straight-line distance between the centres of tiles {@code a} and {@code b}, in tiles. */
 	static double distance(int a, int b)
 	{
-		return Math.hypot(WorldPointUtil.unpackWorldX(a) - WorldPointUtil.unpackWorldX(b),
-			WorldPointUtil.unpackWorldY(a) - WorldPointUtil.unpackWorldY(b));
+		return Math.sqrt(WorldPointUtil.distanceBetween2D(a, b, WorldPointUtil.EUCLIDEAN_SQUARED_DISTANCE_METRIC));
 	}
 
 	/** The tiles on {@code centre}'s plane whose centres are within {@code radius} tiles of its centre. */

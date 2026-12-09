@@ -103,7 +103,7 @@ public final class SailingTransports
 	SailingLegs.Leg leg(Transport transport)
 	{
 		SailingLegs.Leg leg = legs.get(transport);
-		return leg != null || transport.getType() == null || !transport.getType().isSailing() ? leg : byKey.get(key(transport));
+		return leg != null || transport.getType() != TransportType.SAILING ? leg : byKey.get(key(transport));
 	}
 
 	public static String name(SailingVessel vessel)
@@ -123,7 +123,7 @@ public final class SailingTransports
 			int landing = i + 1;
 			while (landing < path.size() && path.get(landing).isSailing()) landing++;
 			transport = landing < path.size() ? path.get(landing).getTransport() : null;
-			if (transport == null || transport.getType() == null || !transport.getType().isSailing()
+			if (transport == null || transport.getType() != TransportType.SAILING
 				|| transport.getOrigin() != path.get(i).getPackedPosition()) return false;
 		}
 		return transport.getDisplayInfo() != null && transport.getDisplayInfo().contains(" " + name(vessel) + " ");

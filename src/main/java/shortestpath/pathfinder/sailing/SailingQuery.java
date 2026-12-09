@@ -66,7 +66,7 @@ public final class SailingQuery
 		this.map = map;
 		this.sailing = sailing;
 		this.flags = sails ? SeaFlags.of(map) : null;
-		this.stored = sails ? SailingLegs.of(map) : null;
+		this.stored = sails ? flags.legs() : null;
 		this.start = start;
 		this.landTargets = new HashSet<>(targets);
 		this.atSea = sails ? targets.stream().filter(flags::contains).mapToInt(Integer::intValue).toArray() : new int[0];
@@ -77,7 +77,7 @@ public final class SailingQuery
 	public static SailingQuery prepare(CollisionMap map, PreparedSailingCapability capability, int start, Set<Integer> targets)
 	{
 		long started = System.nanoTime();
-		boolean sails = capability.active() && SeaFlags.of(map).present() && SailingLegs.of(map).present();
+		boolean sails = capability.active() && SeaFlags.of(map).present() && SeaFlags.of(map).legs().present();
 		SailingQuery query = new SailingQuery(map, sails ? capability : PreparedSailingCapability.NONE, start, targets);
 		if (sails)
 		{
@@ -146,16 +146,11 @@ public final class SailingQuery
 	}
 
 	/** A route with its stretches at sea drawn, and where each step of the route it was made from went. */
+	@lombok.AllArgsConstructor
 	public static final class Filled
 	{
 		public final List<PathStep> path;
 		public final int[] indices;
-
-		Filled(List<PathStep> path, int[] indices)
-		{
-			this.path = path;
-			this.indices = indices;
-		}
 	}
 
 	/**
@@ -171,7 +166,7 @@ public final class SailingQuery
 		{
 			PathStep step = path.get(i);
 			Transport transport = step.getTransport();
-			int[] tiles = transport == null || !transport.getType().isSailing() ? null : draw(transport);
+			int[] tiles = transport == null || transport.getType() != TransportType.SAILING ? null : draw(transport);
 			if (tiles == null)
 			{
 				indices[i] = out.size();

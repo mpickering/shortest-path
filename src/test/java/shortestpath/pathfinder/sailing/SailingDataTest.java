@@ -54,7 +54,7 @@ public class SailingDataTest
 	{
 		// Each boat sails a leg through only the areas its parts let it into; another part never makes it dearer, and
 		// for some legs a boat without every part goes another way
-		SailingLegs legs = SailingLegs.of(MAP);
+		SailingLegs legs = SeaFlags.of(MAP).legs();
 		List<SailingMooring> moorings = SailingMoorings.all();
 		int differ = 0;
 		for (SailingVessel.Kind kind : SailingVessel.Kind.values())
@@ -94,7 +94,7 @@ public class SailingDataTest
 	{
 		// Replayed move by move at the fastest speed: it casts off and docks in range, turns a heading a tick at most,
 		// clears its hull, and goes only through the areas it says
-		SailingLegs legs = SailingLegs.of(MAP);
+		SailingLegs legs = SeaFlags.of(MAP).legs();
 		SeaFlags flags = SeaFlags.of(MAP);
 		SailingMoves moves = SailingMoves.forSpeed(BoatSpeed.tilesPerTick(BoatSpeed.FASTEST)).withSlow();
 		List<SailingMooring> moorings = SailingMoorings.all();
@@ -145,7 +145,7 @@ public class SailingDataTest
 	{
 		// Pandemonium to Dognose Island: a raft with the stormy sails goes through Tempor Tantrum, one without them
 		// round it
-		SailingLegs legs = SailingLegs.of(MAP);
+		SailingLegs legs = SeaFlags.of(MAP).legs();
 		SailingMooring pandemonium = mooring("The Pandemonium"), dognose = mooring("Dognose Island");
 		SailingVessel raft = SailingVessel.of(SailingVessel.Kind.RAFT, BoatSpeed.FASTEST);
 		SailingVessel stormy = raft.withAreas(Set.of(SeaArea.TEMPOR_TANTRUM));
@@ -161,7 +161,7 @@ public class SailingDataTest
 		// A slower boat follows the line the fastest sailed, timed by its own moves: about as long as its own way between
 		// the same tiles, and never much quicker, as scaling by its top speed alone made it. The fastest boat's leg takes
 		// what it was sailed in
-		SailingLegs legs = SailingLegs.of(MAP);
+		SailingLegs legs = SeaFlags.of(MAP).legs();
 		SeaFlags flags = SeaFlags.of(MAP);
 		List<SailingMooring> moorings = SailingMoorings.all();
 		SailingVessel fastest = SailingVessel.of(SailingVessel.Kind.RAFT, BoatSpeed.FASTEST).fullyFitted();
@@ -197,7 +197,7 @@ public class SailingDataTest
 	{
 		// Sailing between moorings is a transport: boarding, the boat's stored leg and stepping off, with or without
 		// its parts
-		SailingLegs legs = SailingLegs.of(MAP);
+		SailingLegs legs = SeaFlags.of(MAP).legs();
 		List<SailingMooring> moorings = SailingMoorings.all();
 		int sailed = 0;
 		for (SailingVessel.Kind kind : SailingVessel.Kind.values())
@@ -231,8 +231,8 @@ public class SailingDataTest
 		// The search keeps its prepared graph across refreshes, so a route may carry the transport an earlier refresh made
 		SailingFleet fleet = new SailingFleet(List.of(SailingFleet.Boat.at(SailingVessel.of(SailingVessel.Kind.RAFT, 256),
 			mooring("Port Sarim").dock(), SailingFleet.UNAVAILABLE)), null, 0);
-		SailingTransports earlier = SailingTransports.of(fleet, SailingMoorings.all(), SailingLegs.of(MAP));
-		SailingTransports now = SailingTransports.of(fleet, SailingMoorings.all(), SailingLegs.of(MAP));
+		SailingTransports earlier = SailingTransports.of(fleet, SailingMoorings.all(), SeaFlags.of(MAP).legs());
+		SailingTransports now = SailingTransports.of(fleet, SailingMoorings.all(), SeaFlags.of(MAP).legs());
 		assertFalse(earlier.all().isEmpty());
 		for (Transport transport : earlier.all()) assertNotNull(now.leg(transport));
 	}
@@ -245,7 +245,7 @@ public class SailingDataTest
 		// Moored at the Pandemonium, brought to Port Sarim for 500 coins
 		SailingFleet fleet = new SailingFleet(List.of(SailingFleet.Boat.at(vessel, pandemonium.dock(), 500)), null, 100);
 		boolean fromSarim = false, fromPandemonium = false;
-		for (Transport transport : SailingTransports.of(fleet, SailingMoorings.all(), SailingLegs.of(MAP)).all())
+		for (Transport transport : SailingTransports.of(fleet, SailingMoorings.all(), SeaFlags.of(MAP).legs()).all())
 		{
 			boolean fee = transport.getItemRequirements() != null && !transport.getItemRequirements().getRequirements().isEmpty();
 			if (transport.getOrigin() == sarim.landTile())

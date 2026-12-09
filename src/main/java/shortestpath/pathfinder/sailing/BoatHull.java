@@ -20,7 +20,7 @@ import shortestpath.pathfinder.*;
  */
 public final class BoatHull
 {
-	private static final int HEADINGS = 16;
+	private static final int HEADINGS = SailingMoves.HEADINGS;
 	// The game's angles: 2048 per turn, 128 per heading
 	private static final int ANGLES_PER_HEADING = 2048 / HEADINGS;
 	private static final double EPSILON = 1e-6;
@@ -49,7 +49,7 @@ public final class BoatHull
 		this.boundsWidth = boundsWidth;
 		this.boundsHeight = boundsHeight;
 		extent = SplitFlagMap.getRegionExtents();
-		blockedRows = new long[(extent.getWidth() + 1) * (extent.getHeight() + 1) * PLANES][];
+		blockedRows = new long[extent.count() * PLANES][];
 	}
 
 	/** A new hull for {@code vessel}'s kind. Hulls cache what they sweep, so each search gets its own. */
@@ -138,12 +138,9 @@ public final class BoatHull
 	// The tiles of a region and plane that block a boat, one long per row, or null off the map
 	private long[] regionRows(CollisionMap map, int regionX, int regionY, int z)
 	{
-		if (regionX < extent.getMinX() || regionX > extent.getMaxX() || regionY < extent.getMinY()
-			|| regionY > extent.getMaxY() || z < 0 || z >= PLANES)
-		{
-			return null;
-		}
-		int index = ((regionX - extent.getMinX()) + (regionY - extent.getMinY()) * (extent.getWidth() + 1)) * PLANES + z;
+		int region = extent.index(regionX, regionY);
+		if (region < 0 || z < 0 || z >= PLANES) return null;
+		int index = region * PLANES + z;
 		long[] rows = blockedRows[index];
 		if (rows == null)
 		{
@@ -295,7 +292,7 @@ public final class BoatHull
 	}
 
 	// Andrew's monotone chain; returns the hull's corners in order as {x0, y0, x1, y1, ...}
-	private static double[] convexHull(double[] points)
+	static double[] convexHull(double[] points)
 	{
 		int n = points.length / 2;
 		Integer[] order = new Integer[n];

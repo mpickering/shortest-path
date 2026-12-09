@@ -1,9 +1,8 @@
 package shortestpath.pathfinder.sailing;
 
-import java.io.*;
+import java.nio.ByteBuffer;
 import java.util.*;
 import shortestpath.WorldPointUtil;
-import shortestpath.pathfinder.CollisionMap;
 import shortestpath.sailing.BoatSpeed;
 import shortestpath.sailing.SeaArea;
 
@@ -26,28 +25,23 @@ public final class SailingLegs
 {
 	/** The sailing layer's entry for the legs. */
 	public static final String ENTRY = "legs";
-	private static final int HEADINGS = 16, HEADING_MASK = HEADINGS - 1, SLOW_BIT = 1 << 4, TICKS_SHIFT = 5;
+	private static final int HEADINGS = SailingMoves.HEADINGS, HEADING_MASK = HEADINGS - 1, SLOW_BIT = 1 << 4, TICKS_SHIFT = 5;
 	private static final Leg[] NONE = new Leg[0];
 	// A tick weighs this many units of turning, as the search that sailed the legs weighed them
 	private static final int TURNING_PER_TICK = 4;
 	private static final SailingMoves FULL = SailingMoves.forSpeed(BoatSpeed.tilesPerTick(BoatSpeed.FASTEST));
 	private static final SailingMoves MOVES = FULL.withSlow();
 
-	private static Object cachedMap;
-	private static SailingLegs cached;
-
 	/** A stored leg. */
 	static final class Leg
 	{
-		final int from, to, ticks, areas, start, heading;
+		final int ticks, areas, start, heading;
 		final int[] runs;
 		/** Ticks and turning, weighed as the search that sailed it weighed them. */
 		final int cost;
 
-		Leg(int from, int to, int ticks, int areas, int start, int heading, int[] runs)
+		Leg(int ticks, int areas, int start, int heading, int[] runs)
 		{
-			this.from = from;
-			this.to = to;
 			this.ticks = ticks;
 			this.areas = areas;
 			this.start = start;
@@ -68,52 +62,33 @@ public final class SailingLegs
 	// By kind, then by mooring ids: every leg from one to the other
 	private final Map<SailingVessel.Kind, Leg[][][]> legs = new EnumMap<>(SailingVessel.Kind.class);
 
-	private SailingLegs(byte[] data, int moorings)
+	SailingLegs(byte[] data, int moorings)
 	{
 		if (data == null) return;
 		List<SailingMooring> byId = SailingMoorings.all();
-		try (DataInputStream in = new DataInputStream(new ByteArrayInputStream(data)))
+		ByteBuffer in = ByteBuffer.wrap(data);
+		for (int kinds = unsigned(in); kinds > 0; kinds--)
 		{
-			int kinds = in.readUnsignedByte();
-			for (int k = 0; k < kinds; k++)
+			SailingVessel.Kind kind = SailingVessel.Kind.values()[unsigned(in)];
+			Leg[][][] all = new Leg[moorings][moorings][];
+			for (Leg[][] from : all) Arrays.fill(from, NONE);
+			for (int count = in.getInt(); count > 0; count--)
 			{
-				SailingVessel.Kind kind = SailingVessel.Kind.values()[in.readUnsignedByte()];
-				Leg[][][] all = new Leg[moorings][moorings][];
-				for (Leg[][] from : all) Arrays.fill(from, NONE);
-				int count = in.readInt();
-				for (int l = 0; l < count; l++)
-				{
-					int from = in.readUnsignedByte(), to = in.readUnsignedByte();
-					int ticks = in.readUnsignedShort(), areas = in.readUnsignedByte();
-					int berth = byId.get(from).berthTile();
-					int start = WorldPointUtil.packWorldPoint(
-						WorldPointUtil.unpackWorldX(berth) + in.readUnsignedByte() - SailingMooring.DOCKING_RANGE,
-						WorldPointUtil.unpackWorldY(berth) + in.readUnsignedByte() - SailingMooring.DOCKING_RANGE, 0);
-					int heading = in.readUnsignedByte();
-					int[] runs = new int[readVarint(in)];
-					for (int r = 0; r < runs.length; r++) runs[r] = readVarint(in);
-					Leg[] pair = Arrays.copyOf(all[from][to], all[from][to].length + 1);
-					pair[pair.length - 1] = new Leg(from, to, ticks, areas, start, heading, runs);
-					all[from][to] = pair;
-				}
-				legs.put(kind, all);
+				int from = unsigned(in), to = unsigned(in);
+				int ticks = Short.toUnsignedInt(in.getShort()), areas = unsigned(in);
+				int berth = byId.get(from).berthTile();
+				int start = WorldPointUtil.packWorldPoint(
+					WorldPointUtil.unpackWorldX(berth) + unsigned(in) - SailingMooring.DOCKING_RANGE,
+					WorldPointUtil.unpackWorldY(berth) + unsigned(in) - SailingMooring.DOCKING_RANGE, 0);
+				int heading = unsigned(in);
+				int[] runs = new int[readVarint(in)];
+				for (int r = 0; r < runs.length; r++) runs[r] = readVarint(in);
+				Leg[] pair = Arrays.copyOf(all[from][to], all[from][to].length + 1);
+				pair[pair.length - 1] = new Leg(ticks, areas, start, heading, runs);
+				all[from][to] = pair;
 			}
+			legs.put(kind, all);
 		}
-		catch (IOException e)
-		{
-			throw new UncheckedIOException("sailing legs are malformed", e);
-		}
-	}
-
-	/** The legs of {@code map}'s sailing layer, read once per collision data. */
-	public static synchronized SailingLegs of(CollisionMap map)
-	{
-		if (cached == null || cachedMap != map.dataIdentity())
-		{
-			cached = new SailingLegs(map.layers(SeaFlags.LAYER).get(ENTRY), SailingMoorings.all().size());
-			cachedMap = map.dataIdentity();
-		}
-		return cached;
 	}
 
 	/** Whether the map has the legs. */
@@ -225,12 +200,17 @@ public final class SailingLegs
 		throw new IllegalStateException("no move for run " + run);
 	}
 
-	private static int readVarint(DataInputStream in) throws IOException
+	private static int unsigned(ByteBuffer in)
+	{
+		return Byte.toUnsignedInt(in.get());
+	}
+
+	private static int readVarint(ByteBuffer in)
 	{
 		int value = 0, shift = 0, b;
 		do
 		{
-			b = in.readUnsignedByte();
+			b = unsigned(in);
 			value |= (b & 0x7F) << shift;
 			shift += 7;
 		}

@@ -240,12 +240,6 @@ public enum TransportType
 		return costKey != null;
 	}
 
-	/** Whether this is boarding, sailing or leaving the player's own boat. */
-	public boolean isSailing()
-	{
-		return this == SAILING;
-	}
-
 	/**
 	 * Stores which transport type this transport shares destinations with, if any.
 	 * Used for delayed visit pathfinding so both types can compete in the priority queue.

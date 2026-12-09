@@ -21,6 +21,7 @@ import shortestpath.pathfinder.sailing.*;
 import shortestpath.poh.PohService;
 import shortestpath.presentation.*;
 import shortestpath.transport.Transport;
+import shortestpath.transport.TransportType;
 import shortestpath.requirement.TransportEligibility;
 import shortestpath.scheduler.*;
 
@@ -559,7 +560,8 @@ public class PathTileOverlay extends Overlay
 			return;
 		}
 
-		if (renderState.isPathUnreachable() || !search.isDone())
+		// Within a stretch at sea no transport is taken, so there is none to look up
+		if (renderState.isPathUnreachable() || !search.isDone() || PathStep.sailedInto(path, pathIndex + 1))
 		{
 			return;
 		}
@@ -568,7 +570,7 @@ public class PathTileOverlay extends Overlay
 		// Boarding a boat: label the boat at its berth, not the land tile it is boarded from nor the first tile at sea,
 		// which can be several tiles out
 		if (!currentStep.isSailing() && pathIndex + 1 < path.size() && path.get(pathIndex + 1).isSailing()
-			&& candidateTransports.stream().anyMatch(transport -> transport.getType() != null && transport.getType().isSailing()))
+			&& candidateTransports.stream().anyMatch(transport -> transport.getType() == TransportType.SAILING))
 		{
 			SailingMooring mooring = SailingMoorings.atLand(location);
 			location = mooring != null ? mooring.berthTile() : path.get(pathIndex + 1).getPackedPosition();

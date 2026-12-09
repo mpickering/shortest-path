@@ -7,6 +7,7 @@ import java.awt.*;
 
 import net.runelite.api.*;
 import net.runelite.api.Point;
+import net.runelite.api.coords.WorldPoint;
 import net.runelite.client.ui.overlay.*;
 import shortestpath.WorldPointUtil;
 import shortestpath.pathfinder.*;
@@ -15,6 +16,9 @@ import shortestpath.widgets.WidgetGeometry;
 
 public class PathMinimapOverlay extends Overlay
 {
+	// Tiles from the player beyond which nothing shows on the minimap, however far it is zoomed out
+	private static final int OFF_MINIMAP = 64;
+
 	private final Client client;
 	private final Settings settings;
 	private final PathRenderState renderState;
@@ -73,6 +77,8 @@ public class PathMinimapOverlay extends Overlay
 		Color walkingColor = renderState.getPathColor();
 		Color sailingColor = renderState.getSailingPathColor();
 		int plane = client.getTopLevelWorldView().getPlane();
+		Player player = client.getLocalPlayer();
+		WorldPoint here = player == null ? null : player.getWorldLocation();
 		for (int i = 0; i < pathPoints.size(); i++)
 		{
 			int pathPoint = pathPoints.get(i).getPackedPosition();
@@ -89,6 +95,12 @@ public class PathMinimapOverlay extends Overlay
 			int from = pathPoints.get(i - 1).getPackedPosition();
 			int fx = WorldPointUtil.unpackWorldX(from), fy = WorldPointUtil.unpackWorldY(from);
 			int dx = WorldPointUtil.unpackWorldX(pathPoint) - fx, dy = WorldPointUtil.unpackWorldY(pathPoint) - fy;
+			// Far off the minimap, a move's tiles would only be projected to be thrown away
+			if (here != null && (here.getX() < Math.min(fx, fx + dx) - OFF_MINIMAP || here.getX() > Math.max(fx, fx + dx) + OFF_MINIMAP
+				|| here.getY() < Math.min(fy, fy + dy) - OFF_MINIMAP || here.getY() > Math.max(fy, fy + dy) + OFF_MINIMAP))
+			{
+				continue;
+			}
 			int steps = Math.max(Math.abs(dx), Math.abs(dy));
 			for (int s = 1; s <= steps; s++)
 			{

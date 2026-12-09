@@ -20,7 +20,8 @@ import shortestpath.sailing.BoatSpeed;
  */
 public final class SailingMoves
 {
-	private static final int HEADINGS = 16;
+	/** The headings a boat sails: a sixteenth of a turn apart. */
+	static final int HEADINGS = 16;
 
 	/**
 	 * The moves at {@link BoatSpeed#ESTIMATED}, for when the boat's base speed can't be read. Straight and diagonal
@@ -135,39 +136,24 @@ public final class SailingMoves
 
 	private void buildFacets()
 	{
-		int n = dx.length;
-		double[][] v = new double[n][];
-		for (int i = 0; i < n; i++) v[i] = new double[] {(double) dx[i] / ticks[i], (double) dy[i] / ticks[i]};
-		Arrays.sort(v, (a, b) -> a[0] != b[0] ? Double.compare(a[0], b[0]) : Double.compare(a[1], b[1]));
-		double[][] hull = new double[2 * n + 1][];
-		int k = 0;
-		for (int i = 0; i < n; i++)
+		double[] velocities = new double[2 * dx.length];
+		for (int i = 0; i < dx.length; i++)
 		{
-			while (k >= 2 && cross(hull[k - 2], hull[k - 1], v[i]) <= 1e-12) k--;
-			hull[k++] = v[i];
+			velocities[2 * i] = (double) dx[i] / ticks[i];
+			velocities[2 * i + 1] = (double) dy[i] / ticks[i];
 		}
-		int lower = k + 1;
-		for (int i = n - 2; i >= 0; i--)
-		{
-			while (k >= lower && cross(hull[k - 2], hull[k - 1], v[i]) <= 1e-12) k--;
-			hull[k++] = v[i];
-		}
-		k--;
+		double[] hull = BoatHull.convexHull(velocities);
+		int k = hull.length / 2;
 		facetX = new double[k];
 		facetY = new double[k];
 		for (int i = 0; i < k; i++)
 		{
-			double[] a = hull[i], b = hull[(i + 1) % k];
-			double nx = b[1] - a[1], ny = a[0] - b[0];
-			double scale = nx * a[0] + ny * a[1];
+			int j = (i + 1) % k;
+			double nx = hull[2 * j + 1] - hull[2 * i + 1], ny = hull[2 * i] - hull[2 * j];
+			double scale = nx * hull[2 * i] + ny * hull[2 * i + 1];
 			facetX[i] = nx / scale;
 			facetY[i] = ny / scale;
 		}
-	}
-
-	private static double cross(double[] o, double[] a, double[] b)
-	{
-		return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
 	}
 
 	/** A lower bound on the ticks to sail (x, y) tiles by these moves, however they are combined. */

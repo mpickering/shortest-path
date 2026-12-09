@@ -88,7 +88,7 @@ public class SailingMooringsTest
 			.withAreas(shortestpath.sailing.SeaArea.ALL);
 		assertTrue(sea.castOff(byName(moorings, "Port Sarim"), raft).length > 0);
 		assertNotNull("Port Sarim and Dognose Island are on the same sea",
-			SailingLegs.of(map).leg(raft, byName(moorings, "Port Sarim"), byName(moorings, "Dognose Island")));
+			SeaFlags.of(map).legs().leg(raft, byName(moorings, "Port Sarim"), byName(moorings, "Dognose Island")));
 		assertTrue("a raft can get to the dive site", sea.water(raft, point(2979, 3085)));
 	}
 

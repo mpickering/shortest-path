@@ -247,7 +247,7 @@ public class PathScheduler
 		ActiveSearch search = pathfinder;
 		List<PathStep> path = search == null || !search.isDone() ? null : search.getPath();
 		if (path == null) return false;
-		SailingFleet.Aboard aboard = SailingFleets.aboard(sailing.getState());
+		SailingFleet.Aboard aboard = SailingFleet.aboardIn(sailing.getState());
 		boolean onBoat = sailing.getState().isAboard();
 		if (onBoat && aboard == null) return false;
 		for (int i = 0; i + 1 < path.size(); i++)

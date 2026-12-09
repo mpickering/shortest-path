@@ -250,5 +250,18 @@ public class SplitFlagMap
 		{
 			return maxY - minY;
 		}
+
+		/** How many regions the extent spans. */
+		public int count()
+		{
+			return (getWidth() + 1) * (getHeight() + 1);
+		}
+
+		/** The index of region (regionX, regionY) among them, a row at a time from the south-west, or -1 outside. */
+		public int index(int regionX, int regionY)
+		{
+			int x = regionX - minX, y = regionY - minY;
+			return x < 0 || y < 0 || x > getWidth() || y > getHeight() ? -1 : x + y * (getWidth() + 1);
+		}
 	}
 }

@@ -267,7 +267,7 @@ public class PathAnnotator
 
 	private static boolean isSailingLeg(PathStep step)
 	{
-		return step.getTransport() != null && step.getTransport().getType().isSailing();
+		return step.getTransport() != null && step.getTransport().getType() == TransportType.SAILING;
 	}
 
 	public String formatTransportDisplay(Transport transport)

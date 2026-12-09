@@ -1,6 +1,7 @@
 package shortestpath.pathfinder.sailing;
 
 import java.util.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.experimental.Accessors;
 import shortestpath.sailing.*;
@@ -10,6 +11,7 @@ import shortestpath.sailing.*;
  * ({@link BoatSpeed}), and the restricted sea areas its parts let it enter.
  */
 @Getter
+@EqualsAndHashCode
 @Accessors(fluent = true)
 public final class SailingVessel
 {
@@ -93,6 +95,7 @@ public final class SailingVessel
 	/** The restricted sea areas the boat's parts let it enter; open water it always may. */
 	private final Set<SeaArea> areas;
 	/** The moves this boat sails at its base speed. */
+	@EqualsAndHashCode.Exclude
 	private final SailingMoves moves;
 
 	private SailingVessel(Kind kind, int speed, Set<SeaArea> areas, SailingMoves moves)
@@ -142,20 +145,6 @@ public final class SailingVessel
 	public boolean reaches(int target, int tile)
 	{
 		return Tiles.distance(tile, target) <= kind.reach;
-	}
-
-	@Override
-	public boolean equals(Object other)
-	{
-		if (!(other instanceof SailingVessel)) return false;
-		SailingVessel vessel = (SailingVessel) other;
-		return kind == vessel.kind && speed == vessel.speed && areas.equals(vessel.areas);
-	}
-
-	@Override
-	public int hashCode()
-	{
-		return Objects.hash(kind, speed, areas);
 	}
 
 	@Override

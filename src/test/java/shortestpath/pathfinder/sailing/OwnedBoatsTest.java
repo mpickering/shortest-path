@@ -262,7 +262,7 @@ public class OwnedBoatsTest
 		pathfinderConfig.refresh();
 		// The skiff moored at Catherby is boarded there for free, whatever the others cost to bring
 		boolean freeFromCatherby = false;
-		for (Transport transport : SailingTransports.of(fleet, SailingMoorings.all(), SailingLegs.of(pathfinderConfig.getMap())).all())
+		for (Transport transport : SailingTransports.of(fleet, SailingMoorings.all(), SeaFlags.of(pathfinderConfig.getMap()).legs()).all())
 			freeFromCatherby |= transport.getOrigin() == catherby.landTile() && !transport.getDisplayInfo().startsWith("Recover");
 		assertTrue(freeFromCatherby);
 	}
@@ -339,7 +339,7 @@ public class OwnedBoatsTest
 		PrimitiveIntHashMap<Transport[]> packed = pathfinderConfig.getTransportAvailability(banked).getTransportsPacked();
 		for (int origin : SailingMoorings.landTiles())
 			for (Transport transport : packed.getOrDefault(origin, new Transport[0]))
-				if (transport.getType().isSailing()) found.add(transport);
+				if (transport.getType() == shortestpath.transport.TransportType.SAILING) found.add(transport);
 		return found;
 	}
 

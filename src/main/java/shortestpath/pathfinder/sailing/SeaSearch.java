@@ -1,6 +1,7 @@
 package shortestpath.pathfinder.sailing;
 
 import java.util.*;
+import lombok.AllArgsConstructor;
 import shortestpath.WorldPointUtil;
 import shortestpath.pathfinder.CollisionMap;
 import shortestpath.pathfinder.astar.AStarMinHeap;
@@ -8,7 +9,7 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
 /**
  * A* over the tiles a boat can be on, by its own moves: each holds one of its 16 headings for 1, 2 or 4 ticks, slowed
  * where the water isn't wide ({@link SailingMoves#withSlow}), with the hull swept along it ({@link BoatHull#canMove}).
- * As on master's sailing search, each tile is settled once and the boat turns freely between moves, a turn costing a
+ * Each tile is settled once and the boat turns freely between moves, a turn costing a
  * thousandth of a tick so that of equally quick ways the one with the fewest turns wins. It aims at the goal by the
  * ticks a straight line takes in open water, which is exact there, so the search stays close to the way it finds.
  */
@@ -23,16 +24,11 @@ final class SeaSearch
 	private static final int MAX_RUN = 12;
 
 	/** A way found: the tiles to draw it by, where it starts, turns, every few tiles along a line and ends; and its ticks. */
+	@AllArgsConstructor
 	static final class Path
 	{
 		final int[] tiles;
 		final int ticks;
-
-		Path(int[] tiles, int ticks)
-		{
-			this.tiles = tiles;
-			this.ticks = ticks;
-		}
 	}
 
 	private SeaSearch()
@@ -49,12 +45,10 @@ final class SeaSearch
 	static Path sail(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] from, int[] to, int most)
 	{
 		if (from.length == 0 || to.length == 0) return null;
-		Set<Integer> goal = new HashSet<>();
-		for (int tile : to) goal.add(tile);
-		Search search = new Search(map, flags, vessel, box(to));
-		Path path = search.run(from, goal, Math.min(2 * leastTicks(vessel, from, to) + SLACK_TICKS, most) * PER_TICK);
-		search.hull.release();
-		return path;
+		int[] goal = to.clone();
+		Arrays.sort(goal);
+		return new Search(map, flags, vessel, box(to)).run(from, goal,
+			Math.min(2 * leastTicks(vessel, from, to) + SLACK_TICKS, most) * PER_TICK);
 	}
 
 	/** The fewest ticks {@code vessel} could take from any of {@code from} to any of {@code to}: in a line in open water. */
@@ -119,7 +113,7 @@ final class SeaSearch
 			return openWater(moves, box, tile);
 		}
 
-		Path run(int[] from, Set<Integer> goal, int maxCost)
+		Path run(int[] from, int[] goal, int maxCost)
 		{
 			AStarMinHeap open = new AStarMinHeap(1024);
 			for (int tile : from)
@@ -133,7 +127,7 @@ final class SeaSearch
 			{
 				int tile = open.state(), costSoFar = open.cost();
 				if (costSoFar != cost.get(tile)) continue;
-				if (goal.contains(tile)) return path(tile);
+				if (Arrays.binarySearch(goal, tile) >= 0) return path(tile);
 				if (++settled > MAX_TILES) return null;
 				int x = WorldPointUtil.unpackWorldX(tile), y = WorldPointUtil.unpackWorldY(tile);
 				int arrived = via.get(tile), facing = arrived < 0 ? -1 : moves.heading(arrived);

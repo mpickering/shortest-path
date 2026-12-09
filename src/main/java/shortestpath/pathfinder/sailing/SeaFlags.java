@@ -10,7 +10,7 @@ import shortestpath.sailing.SeaArea;
 
 /**
  * Per-tile sailing data, from the collision map's {@value #LAYER} layer, which shortest-path-tooling's
- * {@code sailingData} task writes. The {@value #ENTRY} entry is a {@link TileLayer} whose number for a tile packs:
+ * {@code sailingData} task writes. The {@value #ENTRY} entry has a number per sea tile of plane 0, which packs:
  * <ul>
  * <li>bits 0-2, its area ({@link #areaCode}): 0 not sea, 1 open water, 2-6 a restricted {@link SeaArea};</li>
  * <li>bits 3-5, one per boat kind, whether a boat of that kind can be there: its hull is clear facing some heading, and
@@ -20,10 +20,17 @@ import shortestpath.sailing.SeaArea;
  * </ul>
  * The sea is the sea water, by floor texture, reachable by open tile edges from the water round a berth. A route ends
  * aboard only at a target in it. The {@value #NEARBY} entry lists, for each patch of sea {@value #PATCH} tiles a side,
- * the moorings each kind of boat reaches quickest from it ({@link #nearby}). The {@value #INPUTS} entry fingerprints
- * what the layer was built from.
+ * the moorings each kind of boat reaches quickest from it ({@link #nearby}). The layer's stored legs are read from it
+ * too ({@link #legs}). The {@value #INPUTS} entry fingerprints what the layer was built from.
  * <p>
- * The layer is decoded into an array per region on load, as the searches read it millions of times.
+ * The {@value #ENTRY} entry is the count of regions with sea, then per region its coordinates (two shorts) and one of:
+ * <ul>
+ * <li>{@code 0}, all its sea tiles one number: the number (an int) and a bit per tile, set where it is;</li>
+ * <li>{@code 1}, a few numbers: how many (a byte), each (an int), then a byte per tile, its number's place among them
+ * from 1, or 0;</li>
+ * <li>{@code 2}, any: an int per tile.</li>
+ * </ul>
+ * It is decoded into an array per region on load, as the searches read it millions of times.
  */
 public final class SeaFlags
 {
@@ -38,10 +45,11 @@ public final class SeaFlags
 	 */
 	public static final String NEARBY = "nearby";
 	public static final int PATCH = 16, NEARBY_MOORINGS = 8;
-	public static final int AREA_BITS = 3, FITS_SHIFT = 3, WIDE_SHIFT = 6;
+	static final int AREA_BITS = 3, FITS_SHIFT = 3, WIDE_SHIFT = 6;
 
 	private static final int REGION_SHIFT = Integer.numberOfTrailingZeros(REGION_SIZE);
-	private static final int REGION_MASK = REGION_SIZE - 1;
+	private static final int REGION_MASK = REGION_SIZE - 1, TILES = REGION_SIZE * REGION_SIZE;
+	private static final int UNIFORM = 0, PALETTE = 1;
 	private static final SeaArea[] AREAS = SeaArea.values();
 
 	private static Object cachedMap;
@@ -51,20 +59,19 @@ public final class SeaFlags
 	private final String inputs;
 	// Each region's numbers, by region index; null for a region with no sea
 	private final short[][] regions;
-	private final int minRegionX, minRegionY, regionsAcross, regionsDown;
+	private final SplitFlagMap.RegionExtent extent;
 	// The NEARBY entry's ids by patch (x << 16 | y)
 	private final Map<Integer, byte[]> nearby = new HashMap<>();
+	// The legs' entry, read on first ask
+	private final byte[] legData;
+	private SailingLegs legs;
 
-	private SeaFlags(CollisionMap map, byte[] data, byte[] inputs, byte[] nearbyData)
+	private SeaFlags(CollisionMap map, byte[] data, byte[] inputs, byte[] nearbyData, byte[] legData)
 	{
+		this.legData = legData;
 		this.inputs = inputs == null ? null : new String(inputs, StandardCharsets.UTF_8).trim();
-		SplitFlagMap.RegionExtent extent = map.regionExtent();
-		minRegionX = extent.getMinX();
-		minRegionY = extent.getMinY();
-		regionsAcross = extent.getWidth() + 1;
-		regionsDown = extent.getHeight() + 1;
-		int count = regionsAcross * regionsDown;
-		regions = new short[count][];
+		extent = map.regionExtent();
+		regions = new short[extent.count()][];
 		present = data != null;
 		if (nearbyData != null)
 		{
@@ -78,13 +85,36 @@ public final class SeaFlags
 			}
 		}
 		if (data == null) return;
-		TileLayer layer = new TileLayer(data, 0, count, this::regionIndex);
-		for (int region = 0; region < count; region++)
+		ByteBuffer in = ByteBuffer.wrap(data);
+		for (int left = in.getInt(); left > 0; left--)
 		{
-			if (!layer.has(region)) continue;
-			short[] numbers = new short[REGION_SIZE * REGION_SIZE];
-			for (int i = 0; i < numbers.length; i++) numbers[i] = (short) layer.get(region, i);
-			regions[region] = numbers;
+			int region = extent.index(in.getShort(), in.getShort());
+			short[] numbers = new short[TILES];
+			int format = in.get();
+			if (format == UNIFORM)
+			{
+				short number = (short) in.getInt();
+				for (int i = 0; i < TILES; i += Byte.SIZE)
+				{
+					int bits = in.get();
+					for (int b = 0; b < Byte.SIZE; b++) if ((bits & 1 << b) != 0) numbers[i + b] = number;
+				}
+			}
+			else if (format == PALETTE)
+			{
+				int[] palette = new int[Byte.toUnsignedInt(in.get())];
+				for (int p = 0; p < palette.length; p++) palette[p] = in.getInt();
+				for (int i = 0; i < TILES; i++)
+				{
+					int place = Byte.toUnsignedInt(in.get());
+					if (place != 0) numbers[i] = (short) palette[place - 1];
+				}
+			}
+			else
+			{
+				for (int i = 0; i < TILES; i++) numbers[i] = (short) in.getInt();
+			}
+			if (region >= 0) regions[region] = numbers;
 		}
 	}
 
@@ -94,7 +124,7 @@ public final class SeaFlags
 		if (cached == null || cachedMap != map.dataIdentity())
 		{
 			Map<String, byte[]> entries = map.layers(LAYER);
-			cached = new SeaFlags(map, entries.get(ENTRY), entries.get(INPUTS), entries.get(NEARBY));
+			cached = new SeaFlags(map, entries.get(ENTRY), entries.get(INPUTS), entries.get(NEARBY), entries.get(SailingLegs.ENTRY));
 			cachedMap = map.dataIdentity();
 		}
 		return cached;
@@ -103,7 +133,14 @@ public final class SeaFlags
 	/** The flags in {@code data}, for the data build before the layer is written. */
 	static SeaFlags of(CollisionMap map, byte[] data)
 	{
-		return new SeaFlags(map, data, null, null);
+		return new SeaFlags(map, data, null, null, null);
+	}
+
+	/** The layer's stored legs between moorings. */
+	public synchronized SailingLegs legs()
+	{
+		if (legs == null) legs = new SailingLegs(legData, SailingMoorings.all().size());
+		return legs;
 	}
 
 	/** Whether the map has the layer. */
@@ -119,7 +156,7 @@ public final class SeaFlags
 	}
 
 	/** The area code of open water ({@code null}) or a restricted area. */
-	public static int areaCode(SeaArea area)
+	static int areaCode(SeaArea area)
 	{
 		return area == null ? 1 : area.ordinal() + 2;
 	}
@@ -195,9 +232,8 @@ public final class SeaFlags
 
 	private int number(int x, int y)
 	{
-		int rx = (x >> REGION_SHIFT) - minRegionX, ry = (y >> REGION_SHIFT) - minRegionY;
-		if (rx < 0 || ry < 0 || rx >= regionsAcross || ry >= regionsDown) return 0;
-		short[] numbers = regions[rx + ry * regionsAcross];
+		int region = extent.index(x >> REGION_SHIFT, y >> REGION_SHIFT);
+		short[] numbers = region < 0 ? null : regions[region];
 		return numbers == null ? 0 : numbers[(y & REGION_MASK) << REGION_SHIFT | (x & REGION_MASK)];
 	}
 
@@ -207,9 +243,4 @@ public final class SeaFlags
 			: number(WorldPointUtil.unpackWorldX(tile), WorldPointUtil.unpackWorldY(tile));
 	}
 
-	private int regionIndex(int regionX, int regionY)
-	{
-		int rx = regionX - minRegionX, ry = regionY - minRegionY;
-		return rx < 0 || ry < 0 || rx >= regionsAcross || ry >= regionsDown ? -1 : rx + ry * regionsAcross;
-	}
 }

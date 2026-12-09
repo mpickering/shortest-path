@@ -409,7 +409,7 @@ public class AStarSailingRoutesTest
 		AStarPathfinder search = search(everywhere(raft), 99, QuestState.NOT_STARTED, outpost.landTile(), SOUTH_OF_THE_PEARL_BANK);
 		assertTrue(search.getResult().getMessage(), search.getResult().isReached());
 		List<String> sailed = search.getPath().stream().map(PathStep::getTransport)
-			.filter(transport -> transport != null && transport.getType().isSailing())
+			.filter(transport -> transport != null && transport.getType() == shortestpath.transport.TransportType.SAILING)
 			.map(Transport::getDisplayInfo).collect(Collectors.toList());
 		assertEquals(List.of("Board raft at Void Knights' Outpost"), sailed);
 	}
@@ -496,7 +496,7 @@ public class AStarSailingRoutesTest
 		for (int i = 0; i < path.size(); i++)
 		{
 			Transport transport = path.get(i).getTransport();
-			if (transport != null && transport.getType().isSailing()) return i;
+			if (transport != null && transport.getType() == shortestpath.transport.TransportType.SAILING) return i;
 		}
 		return -1;
 	}
