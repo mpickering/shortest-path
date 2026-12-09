@@ -97,19 +97,17 @@ transports for that one route request (`QueryTransports`):
 
 1. It finds the water tiles near the target where the boat fits and its hull
    would cover the target: within the hull's reach (`SailingVessel.Kind.reach`).
-2. Up front, it sails the boat (`SeaSearch`) from the mooring quickest to
-   reach by sea, trying up to 3 until one gets there. It tries first those the
-   sailing data lists as quickest from the target's 16 × 16 patch of sea
-   (`sailing/nearby`), then the rest by their stored leg's time to the
-   quickest of those, and last any with no such leg, by straight-line distance.
-   If none gets there, the boat can't reach the target.
-3. Every other mooring where the boat can be boarded offers its trip to the
-   route search at the least it could take: boarding plus the straight-line
-   time (`QueryTransports.offer`). The trip is sailed only when the search
-   reaches that cost, and only within what could still beat the cheapest route
-   found so far. So a route never sails a stored leg to a mooring only to board
-   again there, and trips that can't win are never sailed. The search's
-   estimate is hinted at each such mooring by the same least time.
+2. Each mooring where the boat can be boarded, and from which the sea's bodies
+   of water show it can get there (`SeaFlags.connects`, `sailing/bodies`),
+   offers its trip to the route search at the least it could take: boarding
+   plus the straight-line time (`QueryTransports.offer`). The trip is sailed
+   only when the search reaches that cost, and only within what could still
+   beat the cheapest route found so far. So a route never sails a stored leg
+   to a mooring only to board again there, and trips that can't win are never
+   sailed. The search's estimate is hinted at each such mooring by the same
+   least time. If no mooring connects, the boat can't reach the target.
+3. Whether a boat can get somewhere is known from the data, with no search: a
+   short walk over the bodies of water whose areas its parts let it enter.
 4. Each trip is a transport from the land tile to the target. Its time is
    boarding plus the ticks sailed. Any recovery fee is added as for
    mooring-to-mooring trips.
@@ -122,7 +120,7 @@ A* heads for the right harbour.
 ### 3. Starting aboard (query transports)
 
 If the player is aboard, the route starts at the boat's tile:
-- **At sea:** docking at every mooring the boat fits is offered to the route
+- **At sea:** docking at every mooring the boat fits and can get to is offered to the route
   search at the least the trip could take, a straight line in open water
   (`QueryTransports.offer`). A trip is sailed only when the search reaches
   that cost, within what could still beat the best route so far, so the
@@ -159,8 +157,9 @@ boat's own moves.
 - **Aim:** it heads for the goal by the ticks a straight line takes in open
   water (`SailingMoves.openWaterTicks`), which is exact there, so it stays close
   to the way it finds.
-- **Limits:** it gives up past twice the straight line's ticks plus 60, or
-  400,000 tiles.
+- **Limits:** it gives up past the ticks it is given, or 400,000 tiles. A
+  trip is given twice the straight line's ticks plus 60, or less if only that
+  could still beat the best route so far.
 
 Its way is both what the trip costs and what is drawn, so the two always match.
 
@@ -198,11 +197,11 @@ trade-off, not a bug, and each says what a better version would do.
   between moves, so sharp corners can be drawn. Stored legs use the slower
   `SteeredSearch` (in the test sources), which limits turning.
 - **Hints are only straight lines.** Where the boat must sail far round the
-  coast, as an early raft to the far north, the hint at each mooring is far
-  below the real trip, so the route search reaches many moorings and can take
-  a few seconds. *Improvement:* store each listed mooring's sea time in
-  `sailing/nearby`; the last listed one's time also bounds every mooring not
-  listed.
+  coast, the hint at each mooring is far below the real trip, so the route
+  search reaches many moorings and can take several seconds. A raft aboard in
+  the Simian Sea with a target at Sunset Bay takes about 6 seconds.
+  *Improvement:* store sea times to a few landmarks per 16 × 16 patch of sea,
+  which bound any trip's time from below much more tightly.
 - **Legs are sailed at one speed.** Stored legs are worked out at the fastest
   hull speed, and a slower boat follows the same line, timed by its own moves.
   At some speeds the in-between headings point a degree or two differently, so

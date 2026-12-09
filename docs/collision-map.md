@@ -10,7 +10,7 @@ The zip has three kinds of entry:
 |---|---|---|---|
 | `X_Y` (no folder) | Collision flags for one region | Yes | The collision map dumper |
 | `sea/…` | Which tiles are sea water, by area | No: a build input only | The collision map dumper |
-| `sailing/…` | Sea flags, stored legs, nearby moorings, fingerprint | Yes | The tooling's `sailingData` task |
+| `sailing/…` | Sea flags, bodies of water, stored legs, fingerprint | Yes | The tooling's `sailingData` task |
 
 `SplitFlagMap.fromZip` loads the regions and only the `sailing/` folder
 (`RUNTIME_LAYER`). Every other folder is skipped at load, so adding a build
@@ -109,6 +109,7 @@ The bits of each number (`SeaFlags`):
 | 0–2 | Area: 0 not sea, 1 open water, 2–6 a `SeaArea` (ordinal + 2) |
 | 3–5 | One per boat kind (raft, skiff, sloop): a boat of that kind can be here |
 | 6–8 | One per boat kind: the tile is *wide* for that kind |
+| 9–12 | Its body of water, from 1, or 0 for none |
 
 **"Can be here"** (bits 3–5) means two things are both true:
 - the kind's hull is clear facing at least one heading;
@@ -152,22 +153,26 @@ after every move.
 Mooring ids are positions in `moorings.tsv`. So reordering, adding or removing
 moorings means regenerating the layer, and the fingerprint below catches it.
 
-### `sailing/nearby`
+### `sailing/bodies`
 
-This lists, for each 16 × 16 patch of sea, the moorings each boat kind reaches
-quickest from it (`SeaFlags.nearby`). The tooling floods the sea once from each
-mooring's cast-off tiles, for a boat with every part at the fastest hull speed,
-and keeps a patch's least time to each mooring. Big-endian:
+This parts the sea into bodies of water by where boats can get to
+(`SeaFlags.connects`). Within a body, all in one area, a boat can sail from any
+tile to any other. A body joins another where a boat can sail from one into the
+next. The tooling floods the sea once per boat kind with every part, joins
+tiles a boat can step between, and keeps bodies of at least 1,000 tiles. Small
+pockets, such as a berth's corners, take the body next to them. The build
+fails if the kinds' bodies or joins don't agree. Big-endian:
 
 ```
-int   patch count
-per patch:
-  short x / 16, short y / 16
-  per kind (raft, skiff, sloop):
-    8 × byte  mooring id + 1, quickest first     (0 for none)
+byte  body count
+per body, from 1:
+  byte  area code                                (as bits 0–2 above)
+  byte  join count
+  join count × byte  body it joins
 ```
 
-A trip to or from open water tries these moorings first (see
+So whether a boat with some parts can get from one tile to another is a short
+walk over bodies whose areas it may enter, with no search (see
 [sailing.md](sailing.md)).
 
 ### `sailing/inputs`
@@ -177,10 +182,9 @@ This is a text fingerprint of what the layer was built from
 - a CRC of every zip entry outside `sailing/`;
 - the moorings;
 - the layer version;
-- the leg search's settings;
-- the patch size and the number of moorings listed per patch.
+- the leg search's settings.
 
-For example: `4e57baa6 layer 3 speed 384 slow 1.0 turning 4 weight 1.02 nearby 8 per 16`. The
+For example: `4e57baa6 layer 4 speed 384 slow 1.0 turning 4 weight 1.02`. The
 plugin doesn't route with it. `SailingDataTest` fails when it no longer matches
 the zip and `moorings.tsv`.
 
