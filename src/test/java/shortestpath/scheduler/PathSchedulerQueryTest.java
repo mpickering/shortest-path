@@ -187,6 +187,7 @@ public class PathSchedulerQueryTest
 		// provider throws a marker error on first use so the constructed
 		// search's run() fails fast — this unit test does not build world data.
 		when(pathfinderConfig.getAStarHeuristicWeight()).thenReturn(1.0);
+		when(pathfinderConfig.prepareSailingCapability()).thenReturn(PreparedSailingCapability.NONE);
 		when(pathfinderConfig.getMap()).thenReturn(mock(CollisionMap.class));
 		injectRoutingStatic(new AStarRoutingStaticProvider(() ->
 		{

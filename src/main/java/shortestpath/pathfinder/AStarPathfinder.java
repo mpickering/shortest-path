@@ -109,7 +109,9 @@ public final class AStarPathfinder implements ActiveSearch
 		long phaseStarted = System.nanoTime();
 		this.account = config.prepareAStarRoutingAccount(true, GoalStates.needsBank(targets, heldItems), start);
 		this.accountPrepareNanos = System.nanoTime() - phaseStarted;
-		this.sailing = sailing;
+		// A route starts aboard only from the boat: from anywhere else, such as another plugin's start, it is on foot
+		SailingFleet.Aboard aboard = sailing.fleet().aboard();
+		this.sailing = aboard == null || aboard.tile() == start ? sailing : sailing.onFoot();
 		this.restrictions = restrictions(config, targets.points());
 		this.cutoffMillis = config.getCalculationCutoffMillis();
 		this.heuristicWeight = heuristicWeight;

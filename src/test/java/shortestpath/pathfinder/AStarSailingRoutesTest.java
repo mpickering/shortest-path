@@ -295,6 +295,18 @@ public class AStarSailingRoutesTest
 	}
 
 	@Test
+	public void aRouteFromAshoreWhileAboardWalks()
+	{
+		// Another plugin asks for a route from the dock while the player is out in the bay: it starts on foot
+		AStarPathfinder search = search(ABOARD_IN_THE_BAY, 99, PORT_SARIM_DOCK, WYDINS);
+		PathfinderResult result = search.getResult();
+		assertTrue(result.getMessage(), result.isReached());
+		List<PathStep> path = search.getPath();
+		assertEquals(PORT_SARIM_DOCK, path.get(0).getPackedPosition());
+		for (PathStep step : path) assertTrue(!step.isSailing());
+	}
+
+	@Test
 	public void aboardSailsToAFarMooringNearTheTargetRatherThanOnlyTheNearest()
 	{
 		// Aboard west of Dognose Island, to the Onyx Crest, an island 200 tiles south whose mooring is not among the
