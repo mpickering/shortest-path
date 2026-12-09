@@ -117,6 +117,8 @@ final class SeaSearch
 		private final int[] box;
 		// The sea's cells and their distances to the goal, to aim by; null to aim by a straight line alone
 		private final SeaCells cells;
+		// Only a long way, aimed by the cells, is weighted: a short one is cheap to search exactly
+		private final double weight;
 		private final int[] toGoal;
 		private final double perTile;
 		// Each tile's least cost so far, and the move that reached it at that cost (-1 for a start)
@@ -125,6 +127,7 @@ final class SeaSearch
 		Search(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] box, SeaCells cells, int[] toGoal)
 		{
 			this.cells = cells;
+			this.weight = cells == null ? 1 : WEIGHT;
 			this.toGoal = toGoal;
 			this.perTile = vessel.moves().ticksPerTile();
 			this.map = map;
@@ -151,7 +154,7 @@ final class SeaSearch
 			{
 				if (cost.get(tile) == 0) continue;
 				cost.set(tile, 0);
-				open.push((int) (estimate(tile) * WEIGHT), 0, tile);
+				open.push((int) (estimate(tile) * weight), 0, tile);
 			}
 			int settled = 0;
 			while (open.poll())
@@ -176,7 +179,7 @@ final class SeaSearch
 					if (!flags.wideAlong(vessel.kind(), x, y, dx, dy) && !hull.canMove(map, x, y, 0, heading, dx, dy)) continue;
 					cost.set(next, nextCost);
 					via.set(next, m);
-					open.push(nextCost + (int) (toGo * WEIGHT), nextCost, next);
+					open.push(nextCost + (int) (toGo * weight), nextCost, next);
 				}
 			}
 			return null;
