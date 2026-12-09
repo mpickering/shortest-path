@@ -296,7 +296,7 @@ public class SailingDataTest
 	{
 		SplitFlagMap runtime = SplitFlagMap.fromResources();
 		assertTrue(runtime.layers("sea").isEmpty());
-		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY, SeaFlags.NEARBY),
+		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY, SeaFlags.NEARBY, SeaLandmarks.ENTRY),
 			runtime.layers(SeaFlags.LAYER).keySet());
 	}
 

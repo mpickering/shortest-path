@@ -156,6 +156,14 @@ public final class SailingMoves
 		}
 	}
 
+	/** The fewest ticks a tile of sailing takes by these moves, along the heading they go farthest on in a tick. */
+	public double ticksPerTile()
+	{
+		double fastest = 0;
+		for (int m = 0; m < dx.length; m++) fastest = Math.max(fastest, Math.hypot(dx[m], dy[m]) / ticks[m]);
+		return 1 / fastest;
+	}
+
 	/** A lower bound on the ticks to sail (x, y) tiles by these moves, however they are combined. */
 	public double openWaterTicks(double x, double y)
 	{

@@ -212,7 +212,8 @@ public final class SailingQuery
 			{
 				int[] castOff = flags.castOff(mooring, vessel);
 				if (sailed.containsKey(mooring) || !mooring.fits(vessel) || castOff.length == 0) continue;
-				int least = SeaSearch.leastTicks(vessel, castOff, over), coins = boardings.get(mooring);
+				int least = SeaSearch.leastTicks(flags, vessel, castOff, over), coins = boardings.get(mooring);
+				if (least == Integer.MAX_VALUE) continue;
 				offer(SailingMooring.BOARD_TICKS, least, most -> SeaSearch.sail(map, flags, vessel, castOff, over, most),
 					path -> boarding(vessel, mooring, target, path, coins));
 			}
@@ -249,7 +250,9 @@ public final class SailingQuery
 		{
 			int[] castOff = flags.castOff(mooring, vessel);
 			if (!mooring.fits(vessel) || castOff.length == 0) continue;
-			offer(SailingMooring.DISEMBARK_TICKS, SeaSearch.leastTicks(vessel, boat, castOff),
+			int least = SeaSearch.leastTicks(flags, vessel, boat, castOff);
+			if (least == Integer.MAX_VALUE) continue;
+			offer(SailingMooring.DISEMBARK_TICKS, least,
 				most -> SeaSearch.sail(map, flags, vessel, boat, castOff, most), path -> dock(vessel, mooring, path));
 		}
 		toTargetsFrom(vessel, start, boat);

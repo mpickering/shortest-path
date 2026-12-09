@@ -65,6 +65,9 @@ public final class SeaFlags
 	// The legs' entry, read on first ask
 	private final byte[] legData;
 	private SailingLegs legs;
+	// The landmarks' entry, read on first ask
+	private byte[] landmarkData;
+	private SeaLandmarks landmarks;
 
 	private SeaFlags(CollisionMap map, byte[] data, byte[] inputs, byte[] nearbyData, byte[] legData)
 	{
@@ -125,6 +128,7 @@ public final class SeaFlags
 		{
 			Map<String, byte[]> entries = map.layers(LAYER);
 			cached = new SeaFlags(map, entries.get(ENTRY), entries.get(INPUTS), entries.get(NEARBY), entries.get(SailingLegs.ENTRY));
+			cached.landmarkData = entries.get(SeaLandmarks.ENTRY);
 			cachedMap = map.dataIdentity();
 		}
 		return cached;
@@ -141,6 +145,13 @@ public final class SeaFlags
 	{
 		if (legs == null) legs = new SailingLegs(legData, SailingMoorings.all().size());
 		return legs;
+	}
+
+	/** The layer's landmarks, which bound how far apart stretches of sea are; none without them. */
+	public synchronized SeaLandmarks landmarks()
+	{
+		if (landmarks == null) landmarks = landmarkData == null ? SeaLandmarks.NONE : new SeaLandmarks(landmarkData);
+		return landmarks;
 	}
 
 	/** Whether the map has the layer. */
