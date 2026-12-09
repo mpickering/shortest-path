@@ -112,6 +112,11 @@ public final class SeaLandmarks
 		return most;
 	}
 
+	static int patchKey(int tile)
+	{
+		return patch(tile);
+	}
+
 	private static int patch(int tile)
 	{
 		return WorldPointUtil.unpackWorldX(tile) / PATCH << 16 | WorldPointUtil.unpackWorldY(tile) / PATCH;
