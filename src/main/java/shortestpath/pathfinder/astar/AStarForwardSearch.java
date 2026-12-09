@@ -447,6 +447,13 @@ public final class AStarForwardSearch
 		{
 			for (QueryTransports.Offer offer : extra.offersAt(tile, banked))
 			{
+				// A transport known already, or worked out for the other layer, is taken at once
+				Transport known = offer.known();
+				if (known != null)
+				{
+					relaxQueryTransport(from, banked, cost, known);
+					continue;
+				}
 				int node = space.node(offer.least.getDestination());
 				if (node < 0 || !space.stepAllowed(from / 2, node)) continue;
 				int state = stateForNode(node, banked), least = CostArithmetic.add(cost, offer.least.getDuration());

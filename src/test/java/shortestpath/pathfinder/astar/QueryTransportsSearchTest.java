@@ -124,7 +124,7 @@ public class QueryTransportsSearchTest
 		{
 			asked.add(most);
 			return most >= 12 ? quickest : null;
-		});
+		}, null);
 
 		assertEquals(null, offer.workOut(10));
 		assertEquals("none within 10 means none within 8", null, offer.workOut(8));

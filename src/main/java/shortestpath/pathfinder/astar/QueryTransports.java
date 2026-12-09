@@ -10,7 +10,7 @@ import shortestpath.transport.Transport;
  * Transports for one route query only, by bank layer and origin tile, taken beside the account's own: sailing to a
  * target at sea, or leaving the boat the route starts aboard. A route that starts aboard ({@link #startsAboard}) leaves
  * its start only by these. Each is offered at the least it could cost and worked out only if the search gets that far
- * ({@link #offer}); one known already is offered at its own cost ({@link #add}).
+ * ({@link #offer}); one known already ({@link #add}) is taken as soon as the search reaches its origin.
  */
 public final class QueryTransports
 {
@@ -28,7 +28,7 @@ public final class QueryTransports
 	 * A transport whose cost is only known once it is worked out: {@link #least} has its origin and destination, and
 	 * costs the least it could. Working it out is given the most it may cost to matter, and gives the quickest such
 	 * transport, or null if there is none within that. Each answer is remembered, whichever layer asks: once found, the
-	 * transport is known; once none is found within some cost, none is within less.
+	 * transport is known ({@link #known}); once none is found within some cost, none is within less.
 	 */
 	public static final class Offer
 	{
@@ -37,10 +37,17 @@ public final class QueryTransports
 		private Transport found;
 		private int noneWithin = -1;
 
-		Offer(Transport least, IntFunction<Transport> workOut)
+		Offer(Transport least, IntFunction<Transport> workOut, Transport found)
 		{
 			this.least = least;
 			this.workOut = workOut;
+			this.found = found;
+		}
+
+		/** The transport, once known; otherwise null. */
+		Transport known()
+		{
+			return found;
 		}
 
 		/** The quickest transport, if it costs at most {@code most}; otherwise perhaps null. */
@@ -66,16 +73,20 @@ public final class QueryTransports
 	 */
 	public QueryTransports offer(Collection<BankVisitState> layers, Transport least, IntFunction<Transport> workOut)
 	{
-		Offer offer = new Offer(least, workOut);
-		all.add(offer);
-		for (BankVisitState banked : layers) at(banked, least.getOrigin()).add(offer);
-		return this;
+		return offer(layers, new Offer(least, workOut, null));
 	}
 
-	/** Offers {@code transport}, known already, in bank layers {@code layers} at its own cost. */
+	/** Offers {@code transport}, known already, in bank layers {@code layers}. */
 	public QueryTransports add(Collection<BankVisitState> layers, Transport transport)
 	{
-		return offer(layers, transport, most -> transport);
+		return offer(layers, new Offer(transport, null, transport));
+	}
+
+	private QueryTransports offer(Collection<BankVisitState> layers, Offer offer)
+	{
+		all.add(offer);
+		for (BankVisitState banked : layers) at(banked, offer.least.getOrigin()).add(offer);
+		return this;
 	}
 
 	/**
