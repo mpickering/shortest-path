@@ -87,7 +87,7 @@ public class QueryTransportsSearchTest
 	{
 		QueryTransports extra = new QueryTransports(false);
 		int[] asked = {0};
-		extra.offer(BankVisitState.CARRIED, hop(tile(15), AT_SEA, 2), most ->
+		extra.offer(List.of(BankVisitState.CARRIED), hop(tile(15), AT_SEA, 2), most ->
 		{
 			asked[0]++;
 			assertEquals("no route found yet", Integer.MAX_VALUE, most);
@@ -105,7 +105,7 @@ public class QueryTransportsSearchTest
 	{
 		QueryTransports extra = both(false, hop(tile(11), AT_SEA, 40));
 		int[] given = {-1};
-		extra.offer(BankVisitState.CARRIED, hop(tile(15), AT_SEA, 2), most ->
+		extra.offer(List.of(BankVisitState.CARRIED), hop(tile(15), AT_SEA, 2), most ->
 		{
 			given[0] = most;
 			return hop(tile(15), AT_SEA, 3);
@@ -118,10 +118,28 @@ public class QueryTransportsSearchTest
 	}
 
 	@Test
+	public void anOfferRemembersWhatWorkingItOutFound()
+	{
+		List<Integer> asked = new ArrayList<>();
+		Transport quickest = hop(tile(15), AT_SEA, 12);
+		QueryTransports.Offer offer = new QueryTransports.Offer(hop(tile(15), AT_SEA, 2), most ->
+		{
+			asked.add(most);
+			return most >= 12 ? quickest : null;
+		});
+
+		assertEquals(null, offer.workOut(10));
+		assertEquals("none within 10 means none within 8", null, offer.workOut(8));
+		assertEquals(quickest, offer.workOut(30));
+		assertEquals("found once, known after", quickest, offer.workOut(50));
+		assertEquals(List.of(10, 30), asked);
+	}
+
+	@Test
 	public void anOfferDearerThanTheRouteFoundIsNeverWorkedOut() throws Exception
 	{
 		QueryTransports extra = both(false, hop(tile(11), AT_SEA, 4));
-		extra.offer(BankVisitState.CARRIED, hop(tile(15), AT_SEA, 20), most ->
+		extra.offer(List.of(BankVisitState.CARRIED), hop(tile(15), AT_SEA, 20), most ->
 		{
 			throw new AssertionError("worked out at " + most);
 		});

@@ -310,8 +310,10 @@ public final class SailingQuery
 			return path == null ? null : trip.apply(path);
 		};
 		Transport atLeast = trip.apply(new SeaSearch.Path(new int[0], least));
+		List<BankVisitState> layers = new ArrayList<>();
 		for (BankVisitState banked : BankVisitState.values())
-			if (sailing.usable().test(atLeast, banked)) transports.offer(banked, atLeast, workOut);
+			if (sailing.usable().test(atLeast, banked)) layers.add(banked);
+		transports.offer(layers, atLeast, workOut);
 	}
 
 	// The water near target the boat can be on with its hull over it

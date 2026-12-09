@@ -468,7 +468,7 @@ public final class AStarForwardSearch
 		{
 			Offered o = offered.get(index);
 			int bound = Math.min(best.get(o.state), incumbent);
-			Transport transport = o.offer.workOut.apply(bound == CostArithmetic.INF ? Integer.MAX_VALUE : bound - o.cost);
+			Transport transport = o.offer.workOut(bound == CostArithmetic.INF ? Integer.MAX_VALUE : bound - o.cost);
 			if (transport != null) relaxQueryTransport(o.from, o.banked, o.cost, transport);
 		}
 

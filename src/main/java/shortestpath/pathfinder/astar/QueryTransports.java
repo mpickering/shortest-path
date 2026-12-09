@@ -28,18 +28,31 @@ public final class QueryTransports
 
 	/**
 	 * A transport whose cost is only known once it is worked out: {@link #least} has its origin and destination, and
-	 * costs the least it could. {@link #workOut} is given the most it may cost to matter, and gives the transport, or
-	 * null if there is none within that.
+	 * costs the least it could. Working it out is given the most it may cost to matter, and gives the quickest such
+	 * transport, or null if there is none within that. Each answer is remembered, whichever layer asks: once found, the
+	 * transport is known; once none is found within some cost, none is within less.
 	 */
 	public static final class Offer
 	{
 		final Transport least;
-		final IntFunction<Transport> workOut;
+		private final IntFunction<Transport> workOut;
+		private Transport found;
+		private int noneWithin = -1;
 
 		Offer(Transport least, IntFunction<Transport> workOut)
 		{
 			this.least = least;
 			this.workOut = workOut;
+		}
+
+		/** The quickest transport, if it costs at most {@code most}; otherwise perhaps null. */
+		Transport workOut(int most)
+		{
+			if (found != null) return found;
+			if (most <= noneWithin) return null;
+			found = workOut.apply(most);
+			if (found == null) noneWithin = most;
+			return found;
 		}
 	}
 
@@ -56,13 +69,14 @@ public final class QueryTransports
 	}
 
 	/**
-	 * Offers a transport in bank layer {@code banked} at {@code least}'s cost, the least it could cost: the search works
+	 * Offers a transport in bank layers {@code layers} at {@code least}'s cost, the least it could cost: the search works
 	 * it out ({@code workOut}) only once no route it has yet could beat that, so the transports it never needs are never
-	 * worked out, and none cheaper is missed.
+	 * worked out, and none cheaper is missed. It is worked out once for every layer.
 	 */
-	public QueryTransports offer(BankVisitState banked, Transport least, IntFunction<Transport> workOut)
+	public QueryTransports offer(Collection<BankVisitState> layers, Transport least, IntFunction<Transport> workOut)
 	{
-		at(offers, banked, least.getOrigin()).add(new Offer(least, workOut));
+		Offer offer = new Offer(least, workOut);
+		for (BankVisitState banked : layers) at(offers, banked, least.getOrigin()).add(offer);
 		return this;
 	}
 
