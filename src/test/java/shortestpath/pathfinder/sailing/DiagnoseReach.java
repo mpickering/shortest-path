@@ -35,10 +35,13 @@ public class DiagnoseReach
 				int steps = Integer.MAX_VALUE;
 				for (int c : castOff) steps = Math.min(steps, flood.getOrDefault(c, Integer.MAX_VALUE));
 				if (!connects && steps == Integer.MAX_VALUE) continue;
+				SeaCells cells = SeaCells.of(flags, v);
+				int[] toGoal = cells.toward(over);
+				int coarse = cells.ticks(toGoal, castOff[0], v.moves().ticksPerTile()) / 1000;
 				long started = System.nanoTime();
 				SeaSearch.Path path = SeaSearch.sail(map, flags, v, castOff, over);
-				System.out.println(String.format(Locale.ROOT, "DIAG %s %-24s connects %-5s flood %-7s least %-6d sailed %-6s in %d ms",
-					kind, m.name(), connects, steps == Integer.MAX_VALUE ? "none" : Integer.toString(steps), least,
+				System.out.println(String.format(Locale.ROOT, "DIAG %s %-24s connects %-5s coarse %-6d flood %-7s least %-6d sailed %-6s in %d ms",
+					kind, m.name(), connects, coarse, steps == Integer.MAX_VALUE ? "none" : Integer.toString(steps), least,
 					path == null ? "null" : Integer.toString(path.ticks), (System.nanoTime() - started) / 1_000_000));
 			}
 		}
