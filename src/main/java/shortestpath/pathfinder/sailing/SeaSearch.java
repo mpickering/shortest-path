@@ -16,8 +16,6 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
 final class SeaSearch
 {
 	private static final int PER_TICK = 1000;
-	// A way may take twice the ticks of a straight line, plus this many, or it isn't sailed
-	private static final int SLACK_TICKS = 60;
 	// The most tiles a search may settle before it gives up
 	private static final int MAX_TILES = 400_000;
 	// The most tiles between points drawn along a line
@@ -48,7 +46,7 @@ final class SeaSearch
 		int[] goal = to.clone();
 		Arrays.sort(goal);
 		return new Search(map, flags, vessel, box(to)).run(from, goal,
-			Math.min(2 * leastTicks(vessel, from, to) + SLACK_TICKS, most) * PER_TICK);
+			(int) Math.min((long) most * PER_TICK, Integer.MAX_VALUE));
 	}
 
 	/** The fewest ticks {@code vessel} could take from any of {@code from} to any of {@code to}: in a line in open water. */

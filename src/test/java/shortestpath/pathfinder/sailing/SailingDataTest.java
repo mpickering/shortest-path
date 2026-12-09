@@ -5,7 +5,6 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -296,31 +295,22 @@ public class SailingDataTest
 	{
 		SplitFlagMap runtime = SplitFlagMap.fromResources();
 		assertTrue(runtime.layers("sea").isEmpty());
-		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY, SeaFlags.NEARBY),
+		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY, SeaFlags.BODIES),
 			runtime.layers(SeaFlags.LAYER).keySet());
 	}
 
 	@Test
-	public void aMooringIsNearbyWhereItsBoatsCastOff()
+	public void bodiesOfWaterJoinWhereBoatsSailOrNot()
 	{
-		// From where a boat casts off, the mooring is no time away, so its patch of sea lists it
 		SeaFlags flags = SeaFlags.of(MAP);
-		int checked = 0;
-		for (SailingVessel.Kind kind : SailingVessel.Kind.values())
-		{
-			SailingVessel vessel = SailingVessel.of(kind, BoatSpeed.FASTEST).fullyFitted();
-			for (SailingMooring mooring : SailingMoorings.all())
-			{
-				if (!mooring.fits(vessel)) continue;
-				for (int tile : flags.castOff(mooring, vessel))
-				{
-					int[] nearby = flags.nearby(kind, tile);
-					assertTrue(kind + " at " + mooring.name(), Arrays.stream(nearby).anyMatch(id -> id == mooring.id()));
-					checked++;
-				}
-			}
-		}
-		assertTrue(checked > 1000);
+		SailingVessel bare = SailingVessel.of(SailingVessel.Kind.SKIFF, BoatSpeed.FASTEST), fitted = bare.fullyFitted();
+		int[] portSarim = flags.castOff(mooring("Port Sarim"), fitted);
+		// Open water from Port Sarim to Port Tyras, around the south of the world
+		assertTrue(flags.connects(bare, portSarim, flags.castOff(mooring("Port Tyras"), fitted)));
+		// The Isafdar crate is in crystal-flecked water: only a boat with a crystal keel gets there
+		int[] crate = {WorldPointUtil.packWorldPoint(2161, 3203, 0)};
+		assertFalse(flags.connects(bare, portSarim, crate));
+		assertTrue(flags.connects(bare.withAreas(Set.of(SeaArea.CRYSTALLINE)), portSarim, crate));
 	}
 
 	static SailingMooring mooring(String name)

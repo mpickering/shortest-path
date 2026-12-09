@@ -16,12 +16,16 @@ import shortestpath.sailing.SeaArea;
  * <li>bits 3-5, one per boat kind, whether a boat of that kind can be there: its hull is clear facing some heading, and
  * a boat of the kind with every part can sail there from a berth;</li>
  * <li>bits 6-8, one per kind, whether the tile is wide for it: its hull cannot touch anything from anywhere on the tile
- * or within half a tile of it, so a move whose line stays on wide tiles needs no hull check.</li>
+ * or within half a tile of it, so a move whose line stays on wide tiles needs no hull check;</li>
+ * <li>bits 9-12, its body of water, from 1, or 0 for none.</li>
  * </ul>
  * The sea is the sea water, by floor texture, reachable by open tile edges from the water round a berth. A route ends
- * aboard only at a target in it. The {@value #NEARBY} entry lists, for each patch of sea {@value #PATCH} tiles a side,
- * the moorings each kind of boat reaches quickest from it ({@link #nearby}). The layer's stored legs are read from it
- * too ({@link #legs}). The {@value #INPUTS} entry fingerprints what the layer was built from.
+ * aboard only at a target in it. Its bodies of water part it by where boats get to: within a body, all in one area, a
+ * boat can sail from any tile to any other, and a body joins others where a boat can sail from one into the next. The
+ * {@value #BODIES} entry has each body's area and the bodies it joins, so whether a boat with some parts can get from
+ * one place to another is known without sailing there ({@link #connects}). Water a boat can be on but hardly move in,
+ * such as a cramped corner of a berth, is in no body. The layer's stored legs are read from it too ({@link #legs}). The
+ * {@value #INPUTS} entry fingerprints what the layer was built from.
  * <p>
  * The {@value #ENTRY} entry is the count of regions with sea, then per region its coordinates (two shorts) and one of:
  * <ul>
@@ -39,13 +43,13 @@ public final class SeaFlags
 	/** The layer's entries: the per-tile numbers, and the fingerprint of what they were built from. */
 	public static final String ENTRY = "flags", INPUTS = "inputs";
 	/**
-	 * The entry of the moorings nearest each patch of sea: the count of patches, then per patch its x and y over
-	 * {@link #PATCH} (two shorts) and, per boat kind, {@link #NEARBY_MOORINGS} mooring ids plus 1, quickest first, 0 for
-	 * none.
+	 * The entry of the bodies of water: their count, then per body from 1 its area code, the count of bodies it joins
+	 * and each of them, a byte apiece.
 	 */
-	public static final String NEARBY = "nearby";
-	public static final int PATCH = 16, NEARBY_MOORINGS = 8;
-	static final int AREA_BITS = 3, FITS_SHIFT = 3, WIDE_SHIFT = 6;
+	public static final String BODIES = "bodies";
+	static final int AREA_BITS = 3, FITS_SHIFT = 3, WIDE_SHIFT = 6, BODY_SHIFT = 9, BODY_BITS = 4;
+	/** The most bodies of water a tile's number has room for. */
+	static final int MAX_BODIES = (1 << BODY_BITS) - 1;
 
 	private static final int REGION_SHIFT = Integer.numberOfTrailingZeros(REGION_SIZE);
 	private static final int REGION_MASK = REGION_SIZE - 1, TILES = REGION_SIZE * REGION_SIZE;
@@ -60,29 +64,28 @@ public final class SeaFlags
 	// Each region's numbers, by region index; null for a region with no sea
 	private final short[][] regions;
 	private final SplitFlagMap.RegionExtent extent;
-	// The NEARBY entry's ids by patch (x << 16 | y)
-	private final Map<Integer, byte[]> nearby = new HashMap<>();
+	// Each body's area code, and the bodies it joins, by body from 1
+	private final int[] bodyAreas;
+	private final int[][] joins;
 	// The legs' entry, read on first ask
 	private final byte[] legData;
 	private SailingLegs legs;
 
-	private SeaFlags(CollisionMap map, byte[] data, byte[] inputs, byte[] nearbyData, byte[] legData)
+	private SeaFlags(CollisionMap map, byte[] data, byte[] inputs, byte[] bodies, byte[] legData)
 	{
 		this.legData = legData;
 		this.inputs = inputs == null ? null : new String(inputs, StandardCharsets.UTF_8).trim();
 		extent = map.regionExtent();
 		regions = new short[extent.count()][];
 		present = data != null;
-		if (nearbyData != null)
+		ByteBuffer read = ByteBuffer.wrap(bodies == null ? new byte[1] : bodies);
+		bodyAreas = new int[read.get() + 1];
+		joins = new int[bodyAreas.length][0];
+		for (int body = 1; body < bodyAreas.length; body++)
 		{
-			ByteBuffer in = ByteBuffer.wrap(nearbyData);
-			for (int patches = in.getInt(); patches > 0; patches--)
-			{
-				int patch = in.getShort() << 16 | in.getShort();
-				byte[] ids = new byte[SailingVessel.Kind.values().length * NEARBY_MOORINGS];
-				in.get(ids);
-				nearby.put(patch, ids);
-			}
+			bodyAreas[body] = read.get();
+			joins[body] = new int[read.get()];
+			for (int j = 0; j < joins[body].length; j++) joins[body][j] = read.get();
 		}
 		if (data == null) return;
 		ByteBuffer in = ByteBuffer.wrap(data);
@@ -124,16 +127,16 @@ public final class SeaFlags
 		if (cached == null || cachedMap != map.dataIdentity())
 		{
 			Map<String, byte[]> entries = map.layers(LAYER);
-			cached = new SeaFlags(map, entries.get(ENTRY), entries.get(INPUTS), entries.get(NEARBY), entries.get(SailingLegs.ENTRY));
+			cached = new SeaFlags(map, entries.get(ENTRY), entries.get(INPUTS), entries.get(BODIES), entries.get(SailingLegs.ENTRY));
 			cachedMap = map.dataIdentity();
 		}
 		return cached;
 	}
 
-	/** The flags in {@code data}, for the data build before the layer is written. */
-	static SeaFlags of(CollisionMap map, byte[] data)
+	/** The flags in {@code data}, with the bodies of water in {@code bodies}, for the data build before the layer is written. */
+	static SeaFlags of(CollisionMap map, byte[] data, byte[] bodies)
 	{
-		return new SeaFlags(map, data, null, null, null);
+		return new SeaFlags(map, data, null, bodies, null);
 	}
 
 	/** The layer's stored legs between moorings. */
@@ -162,18 +165,47 @@ public final class SeaFlags
 	}
 
 	/**
-	 * The ids of the moorings a boat of {@code kind} reaches quickest from {@code tile}'s patch of sea, quickest first;
-	 * none off the sea or without the {@value #NEARBY} entry.
+	 * Whether {@code vessel} can get from one of the tiles {@code from} to one of {@code to}: through bodies of water it
+	 * can be in, each joining the next, in areas its parts let it enter.
 	 */
-	int[] nearby(SailingVessel.Kind kind, int tile)
+	boolean connects(SailingVessel vessel, int[] from, int[] to)
 	{
-		byte[] ids = nearby.get(WorldPointUtil.unpackWorldX(tile) / PATCH << 16 | WorldPointUtil.unpackWorldY(tile) / PATCH);
-		if (ids == null) return new int[0];
-		int[] out = new int[NEARBY_MOORINGS];
-		int count = 0;
-		for (int i = kind.ordinal() * NEARBY_MOORINGS; i < (kind.ordinal() + 1) * NEARBY_MOORINGS && ids[i] != 0; i++)
-			out[count++] = Byte.toUnsignedInt(ids[i]) - 1;
-		return Arrays.copyOf(out, count);
+		boolean[] wanted = new boolean[bodyAreas.length], seen = new boolean[bodyAreas.length];
+		for (int tile : to) if (water(vessel, tile)) wanted[body(tile)] = true;
+		Deque<Integer> open = new ArrayDeque<>();
+		for (int tile : from)
+		{
+			int body = body(tile);
+			if (body != 0 && water(vessel, tile) && !seen[body])
+			{
+				seen[body] = true;
+				open.add(body);
+			}
+		}
+		while (!open.isEmpty())
+		{
+			int body = open.poll();
+			if (wanted[body]) return true;
+			for (int next : joins[body])
+			{
+				if (seen[next] || !enters(vessel, bodyAreas[next])) continue;
+				seen[next] = true;
+				open.add(next);
+			}
+		}
+		return false;
+	}
+
+	// The body of water tile is in, or 0
+	private int body(int tile)
+	{
+		return number(tile) >>> BODY_SHIFT & MAX_BODIES;
+	}
+
+	// Whether vessel's parts let it into the area with code
+	private static boolean enters(SailingVessel vessel, int code)
+	{
+		return code == 1 || code > 1 && vessel.canEnter(AREAS[code - 2]);
 	}
 
 	/** Whether {@code tile} is sea. */
@@ -202,9 +234,7 @@ public final class SeaFlags
 	boolean water(SailingVessel vessel, int x, int y)
 	{
 		int n = number(x, y);
-		if ((n & 1 << (FITS_SHIFT + vessel.kind().ordinal())) == 0) return false;
-		int code = n & ((1 << AREA_BITS) - 1);
-		return code == 1 || code > 1 && vessel.canEnter(AREAS[code - 2]);
+		return (n & 1 << (FITS_SHIFT + vessel.kind().ordinal())) != 0 && enters(vessel, n & ((1 << AREA_BITS) - 1));
 	}
 
 	boolean water(SailingVessel vessel, int tile)

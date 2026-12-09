@@ -21,7 +21,7 @@ import java.util.zip.ZipInputStream;
 public final class SailingDataFingerprint
 {
 	// Bump when the sailing layer's rules change, so the data is made again
-	private static final int LAYER_VERSION = 3;
+	private static final int LAYER_VERSION = 4;
 
 	private SailingDataFingerprint()
 	{
@@ -61,8 +61,7 @@ public final class SailingDataFingerprint
 			.append(SailingMooring.DOCKING_RANGE);
 		crc.update(data.toString().getBytes(StandardCharsets.UTF_8));
 		return Long.toHexString(crc.getValue()) + " layer " + LAYER_VERSION + " speed " + shortestpath.sailing.BoatSpeed.FASTEST
-			+ " slow " + SailingMoves.SLOW_SPEED + " turning " + SteeredSearch.TURNING_PER_TICK + " weight " + SteeredSearch.WEIGHT
-			+ " nearby " + SeaFlags.NEARBY_MOORINGS + " per " + SeaFlags.PATCH;
+			+ " slow " + SailingMoves.SLOW_SPEED + " turning " + SteeredSearch.TURNING_PER_TICK + " weight " + SteeredSearch.WEIGHT;
 	}
 
 	static byte[] resource(String path)
