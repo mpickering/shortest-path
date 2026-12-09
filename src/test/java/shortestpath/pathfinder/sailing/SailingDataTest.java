@@ -296,7 +296,7 @@ public class SailingDataTest
 	{
 		SplitFlagMap runtime = SplitFlagMap.fromResources();
 		assertTrue(runtime.layers("sea").isEmpty());
-		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY, SeaLandmarks.ENTRY),
+		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY, SeaFlags.BODIES, SeaLandmarks.ENTRY),
 			runtime.layers(SeaFlags.LAYER).keySet());
 	}
 
@@ -326,6 +326,23 @@ public class SailingDataTest
 		}
 		assertTrue(checked > 1000);
 		assertTrue(tighter > checked / 2);
+	}
+
+	@Test
+	public void bodiesOfWaterJoinWhereBoatsSailOrNot()
+	{
+		SeaFlags flags = SeaFlags.of(MAP);
+		SailingVessel bare = SailingVessel.of(SailingVessel.Kind.SKIFF, BoatSpeed.FASTEST), fitted = bare.fullyFitted();
+		int[] portSarim = flags.castOff(mooring("Port Sarim"), fitted);
+		// Open water from Port Sarim round to Catherby
+		assertTrue(flags.connects(bare, portSarim, flags.castOff(mooring("Catherby"), fitted)));
+		// Port Tyras and the Isafdar crate are in crystal-flecked water: only a boat with a crystal keel gets there
+		int[] portTyras = flags.castOff(mooring("Port Tyras"), fitted), crate = {WorldPointUtil.packWorldPoint(2161, 3203, 0)};
+		SailingVessel keeled = bare.withAreas(Set.of(SeaArea.CRYSTALLINE));
+		assertFalse(flags.connects(bare, portSarim, portTyras));
+		assertFalse(flags.connects(bare, portSarim, crate));
+		assertTrue(flags.connects(keeled, portSarim, portTyras));
+		assertTrue(flags.connects(keeled, portSarim, crate));
 	}
 
 	static SailingMooring mooring(String name)

@@ -21,7 +21,7 @@ import java.util.zip.ZipInputStream;
 public final class SailingDataFingerprint
 {
 	// Bump when the sailing layer's rules change, so the data is made again
-	private static final int LAYER_VERSION = 3;
+	private static final int LAYER_VERSION = 4;
 
 	private SailingDataFingerprint()
 	{
