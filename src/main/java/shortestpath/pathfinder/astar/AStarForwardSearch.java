@@ -139,8 +139,8 @@ public final class AStarForwardSearch
 			if (ctx.capability != TeleportCapability.ALL)
 				ctx.activateGlobal(tile, state, banked, cost);
 			int currentH = ctx.effectiveHeuristic(state, cost);
-			// A target reached by a query transport, perhaps at sea, is never dropped for the walking estimate
-			if (currentH == CostArithmetic.INF && target.isTarget(tile)) currentH = 0;
+			// A destination off the walking graph, such as a target at sea, has no walking estimate: nothing is left to go
+			if (currentH == CostArithmetic.INF && ctx.isDestination(tile)) currentH = 0;
 			if (currentH == CostArithmetic.INF) continue;
 			int currentPriority = priority(cost, currentH, heuristicWeight);
 			if (currentPriority > queuedPriority)
@@ -437,6 +437,12 @@ public final class AStarForwardSearch
 			}
 		}
 
+		boolean isDestination(int tile)
+		{
+			int index = target.targetIndex(tile);
+			return index >= 0 && target.isDestination(index);
+		}
+
 		private void relaxQueryTransports(int tile, BankVisitState banked, int from, int cost)
 		{
 			for (Transport transport : extra.at(tile, banked))
@@ -470,11 +476,10 @@ public final class AStarForwardSearch
 		{
 			int node = space.node(transport.getDestination());
 			if (node < 0 || !space.stepAllowed(from / 2, node)) return;
-			int reached = target.targetIndex(transport.getDestination());
-			if (reached >= 0 && target.seedCost(reached) == 0)
+			if (isDestination(transport.getDestination()))
 			{
 				// Onto a destination, perhaps one at sea the walking estimate can't see: nothing is left to estimate.
-				// A target the estimate is only hinted at, such as a mooring, is relaxed like any other tile
+				// A target the estimate is only pointed at, such as a mooring, is relaxed like any other tile
 				count(TRANSPORT_CANDIDATES);
 				int state = stateForNode(node, banked), arrived = CostArithmetic.add(cost, transport.getDuration());
 				if (arrived != CostArithmetic.INF && arrived < best.get(state))

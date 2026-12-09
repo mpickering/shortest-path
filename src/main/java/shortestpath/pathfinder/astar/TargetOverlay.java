@@ -164,6 +164,15 @@ public final class TargetOverlay
 	{
 		return seedCosts[target];
 	}
+
+	/**
+	 * Whether a route may end at target {@code target}, rather than the estimate only being pointed at it, as at a
+	 * mooring a boat is boarded at for a target at sea: a destination leaves nothing to go, so its seed is 0.
+	 */
+	public boolean isDestination(int target)
+	{
+		return seedCosts[target] == 0;
+	}
 	public int targetLayers(int target)
 	{
 		return terminalLayers[target];
