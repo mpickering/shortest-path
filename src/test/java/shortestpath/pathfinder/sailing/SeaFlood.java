@@ -143,15 +143,36 @@ final class SeaFlood
 			{
 				int nx = x + DX[k], ny = y + DY[k];
 				int next = at + cost[k];
-				if (next >= d.get(nx, ny) || !flags.water(vessel, nx, ny)) continue;
-				if (k >= 4 && !across(flags, vessel, x, y, DX[k], DY[k])) continue;
-				if (!sweeps(map, flags, vessel, hull, x, y, k)) continue;
+				if (next >= d.get(nx, ny) || !steps(map, flags, vessel, hull, x, y, k)) continue;
 				d.set(nx, ny, next);
 				open.add(toward < 0 ? next : next + aim(moves, nx, ny, tx, ty), WorldPointUtil.packWorldPoint(nx, ny, 0));
 			}
 		}
 		hull.release();
 		return flood;
+	}
+
+	/** The flood's steps: {@link #STEPS} of them, step {@code k} going by ({@link #dx}, {@link #dy}). */
+	static final int STEPS = DX.length;
+
+	static int dx(int k)
+	{
+		return DX[k];
+	}
+
+	static int dy(int k)
+	{
+		return DY[k];
+	}
+
+	/**
+	 * Whether {@code vessel} steps from (x, y) by step {@code k}: onto water it can be on, across water where the step cuts
+	 * across tiles, with its hull clear. A step is taken both ways or neither.
+	 */
+	static boolean steps(CollisionMap map, SeaFlags flags, SailingVessel vessel, BoatHull hull, int x, int y, int k)
+	{
+		return flags.water(vessel, x + DX[k], y + DY[k]) && (k < 4 || across(flags, vessel, x, y, DX[k], DY[k]))
+			&& sweeps(map, flags, vessel, hull, x, y, k);
 	}
 
 	/**
