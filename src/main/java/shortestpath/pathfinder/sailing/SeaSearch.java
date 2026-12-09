@@ -75,6 +75,11 @@ final class SeaSearch
 		return least / PER_TICK;
 	}
 
+	// How much the search trusts its estimate over the cost so far, in the order it tries tiles: above 1 it presses on
+	// toward the goal rather than ruling out every tile that could be on a quicker way, and may find a way up to that
+	// much longer than the quickest. Only the order: a way that couldn't beat the best route is still cut off unweighted
+	private static final double WEIGHT = 1.0;
+
 	// How much longer than a straight line the landmarks must show a way to be for the search to aim by them
 	private static final double ROUND = 1.1;
 
@@ -159,7 +164,7 @@ final class SeaSearch
 			{
 				if (cost.get(tile) == 0) continue;
 				cost.set(tile, 0);
-				open.push(estimate(tile), 0, tile);
+				open.push((int) (estimate(tile) * WEIGHT), 0, tile);
 			}
 			int settled = 0;
 			while (open.poll())
@@ -184,7 +189,7 @@ final class SeaSearch
 					if (!flags.wideAlong(vessel.kind(), x, y, dx, dy) && !hull.canMove(map, x, y, 0, heading, dx, dy)) continue;
 					cost.set(next, nextCost);
 					via.set(next, m);
-					open.push(nextCost + toGo, nextCost, next);
+					open.push(nextCost + (int) (toGo * WEIGHT), nextCost, next);
 				}
 			}
 			return null;
