@@ -257,7 +257,7 @@ public class SailingDataTest
 			{
 				fromSarim = true;
 				assertTrue(fee);
-				assertTrue(transport.getDisplayInfo().startsWith("Recover boat (500 gp)"));
+				assertTrue(transport.getDisplayInfo().startsWith("Recover skiff (500 gp), then sail to "));
 			}
 			if (transport.getOrigin() == pandemonium.landTile())
 			{

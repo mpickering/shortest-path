@@ -213,7 +213,7 @@ public final class SailingQuery
 	private Transport boarding(SailingVessel vessel, SailingMooring mooring, int target, SeaSearch.Path path, int coins)
 	{
 		return SailingTransports.transport(mooring.landTile(), target, SailingMooring.BOARD_TICKS + path.ticks,
-			"Board " + SailingTransports.name(vessel) + " at " + mooring.name(), vessel, () -> path.tiles, coins);
+			"the target", vessel, () -> path.tiles, coins);
 	}
 
 	// Off the boat aboard: docked at any mooring, offered at the least the trip could take, or sailed straight to a target

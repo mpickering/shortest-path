@@ -66,7 +66,8 @@ at a shipwright's mooring, if the recovery fee is within the
 transport, checked like any other transport's items: within the currency
 threshold, from the coins carried, or after a bank visit from the bank when
 bank visits are on and the teleportation item mode counts the bank. Its label
-says so: "Recover boat (N gp), then sail skiff to X". Every sailing transport
+says so: "Recover skiff (4,125 gp), then sail to X", where an ordinary leg says
+"Sail skiff to X", and a trip to a target at sea "Sail skiff to the target". Every sailing transport
 carries its boat and how to draw it (`Transport.getSailing`).
 
 These transports are built when the account refreshes. They join the transport
@@ -159,8 +160,8 @@ boat's own moves.
   weights that aim by 1.05: it presses on along the way rather than ruling out
   every tile that could be a little quicker. A way found can be up to 5%
   longer than the quickest, about 1% in practice.
-- **Limits:** it gives up past half as long again as the least the trip
-  could take, plus 60 ticks, or 400,000 tiles.
+- **Limits:** it gives up past the most ticks that could still beat the best
+  route found so far, or 400,000 tiles.
 
 Its way is both what the trip costs and what is drawn, so the two always match.
 

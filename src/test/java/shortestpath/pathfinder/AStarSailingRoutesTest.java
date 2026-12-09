@@ -236,7 +236,7 @@ public class AStarSailingRoutesTest
 		Transport transport = path.get(boarding).getTransport();
 		assertEquals(path.get(boarding - 1).getPackedPosition(), transport.getOrigin());
 		assertTrue(path.get(boarding).isSailing());
-		assertTrue(transport.getDisplayInfo().startsWith("Recover boat (4125 gp)"));
+		assertEquals("Recover raft (4,125 gp), then sail to the target", transport.getDisplayInfo());
 		assertEquals(4125, transport.getItemRequirements().getRequirements().get(0).getBranches().get(0).getQuantity());
 		PathAnnotator annotator = PathAnnotatorTestServices.forTesting();
 		assertEquals(Set.of(transport), annotator.transportsForEdge(path.get(boarding - 1),
@@ -445,10 +445,10 @@ public class AStarSailingRoutesTest
 		SailingVessel raft = SailingVessel.of(SailingVessel.Kind.RAFT, 192).withAreas(Set.of(SeaArea.TEMPOR_TANTRUM));
 		AStarPathfinder search = search(everywhere(raft), 99, QuestState.NOT_STARTED, outpost.landTile(), SOUTH_OF_THE_PEARL_BANK);
 		assertTrue(search.getResult().getMessage(), search.getResult().isReached());
-		List<String> sailed = search.getPath().stream().map(PathStep::getTransport)
+		List<Integer> boarded = search.getPath().stream().map(PathStep::getTransport)
 			.filter(transport -> transport != null && transport.getType() == shortestpath.transport.TransportType.SAILING)
-			.map(Transport::getDisplayInfo).collect(Collectors.toList());
-		assertEquals(List.of("Board raft at Void Knights' Outpost"), sailed);
+			.map(Transport::getOrigin).collect(Collectors.toList());
+		assertEquals("one trip, boarded at the outpost", List.of(outpost.landTile()), boarded);
 	}
 
 	@Test

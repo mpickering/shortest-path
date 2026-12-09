@@ -58,21 +58,24 @@ public final class SailingTransports
 			SailingLegs.Leg leg = to == from || !to.fits(vessel) ? null : stored.leg(vessel, from, to);
 			if (leg == null) continue;
 			legs.add(transport(origin, to.landTile(), before + SailingLegs.ticks(leg, vessel) + SailingMooring.DISEMBARK_TICKS,
-				"Sail " + name(vessel) + " to " + to.name(), vessel, () -> SailingLegs.tiles(leg), coins));
+				to.name(), vessel, () -> SailingLegs.tiles(leg), coins));
 		}
 		return legs;
 	}
 
 	/**
-	 * A sailing transport taking {@code ticks}, shown as {@code info}, sailing {@code vessel} along {@code tiles} (null if
-	 * nothing is drawn). A boat a shipwright must first bring ({@code coins} above 0) needs the coins, and says so.
+	 * A sailing transport taking {@code ticks}, sailing {@code vessel} along {@code tiles} (null if nothing is drawn), shown
+	 * as sailing it to {@code to}, or not at all if null, as from the boat the player is aboard. A boat a shipwright must
+	 * first bring ({@code coins} above 0) needs the coins, and says so.
 	 */
-	static Transport transport(int origin, int destination, int ticks, String info, SailingVessel vessel,
+	static Transport transport(int origin, int destination, int ticks, String to, SailingVessel vessel,
 		Supplier<int[]> tiles, int coins)
 	{
+		String info = to == null ? null : coins > 0
+			? String.format("Recover %s (%,d gp), then sail to %s", name(vessel), coins, to) : "Sail " + name(vessel) + " to " + to;
 		Transport.TransportBuilder builder = new Transport.TransportBuilder().origin(origin).destination(destination)
 			.type(TransportType.SAILING).duration(ticks).sailing(new Transport.Sailing(vessel.kind().gameType(), tiles))
-			.displayInfo(coins > 0 ? "Recover boat (" + coins + " gp), then " + info : info);
+			.displayInfo(info);
 		if (coins > 0)
 			builder.itemRequirements(new TransportItems(List.of(new ItemRequirement(new int[] {ItemID.COINS}, null, null, coins))));
 		return builder.build();
