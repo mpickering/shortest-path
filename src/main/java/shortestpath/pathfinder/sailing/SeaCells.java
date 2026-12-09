@@ -29,6 +29,8 @@ final class SeaCells
 	private final int x0, y0, width, height;
 	// Per cell, a bit per direction it is joined to the next cell that way
 	private final byte[] joins;
+	// Viz only: per cell, whether the boat can be on any tile of it
+	final boolean[] wetForViz;
 	// Distances to recent goals, by the goal's sorted tiles
 	private final LinkedHashMap<List<Integer>, int[]> kept = new LinkedHashMap<>(16, 0.75f, true)
 	{
@@ -46,6 +48,7 @@ final class SeaCells
 		this.width = width;
 		this.height = height;
 		this.joins = new byte[width * height];
+		this.wetForViz = new boolean[width * height];
 	}
 
 	/** The cells for {@code vessel}'s kind and parts, built on first ask. */
@@ -82,6 +85,7 @@ final class SeaCells
 			for (int y = box[1]; y <= box[3]; y++)
 			{
 				if (!flags.water(vessel, x, y)) continue;
+				if (cells.cell(x, y) >= 0) cells.wetForViz[cells.cell(x, y)] = true;
 				// Steps east, north-east, north and north-west cover every pair of touching tiles once
 				for (int d = 0; d < 4; d++)
 				{
@@ -168,6 +172,12 @@ final class SeaCells
 		if (c < 0 || dist[c] == FAR) return 0;
 		double tiles = dist[c] / 10.0 * CELL - AIM_SLACK_TILES;
 		return tiles <= 0 ? 0 : (int) (tiles * perTile * 1000);
+	}
+
+	/** Viz only: the first cell's tile x and y, and the cells across and up. */
+	int[] geometryForViz()
+	{
+		return new int[] {x0, y0, width, height};
 	}
 
 	private int cell(int x, int y)

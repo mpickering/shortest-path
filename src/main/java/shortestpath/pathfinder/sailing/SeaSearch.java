@@ -55,6 +55,20 @@ final class SeaSearch
 			(int) Math.min((long) Math.min(least + least / 2 + (long) SLACK_TICKS, most) * PER_TICK, Integer.MAX_VALUE));
 	}
 
+	/** Viz only: a sail aimed by the cells or not, at a weight, settling up to maxTiles, telling settled each tile settled. */
+	static Path sailForViz(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] from, int[] to, boolean aimByCells,
+		double weight, int maxTiles, java.util.function.IntConsumer settled)
+	{
+		int[] goal = to.clone();
+		Arrays.sort(goal);
+		SeaCells cells = aimByCells ? SeaCells.of(flags, vessel) : null;
+		Search search = new Search(map, flags, vessel, box(to), cells, cells == null ? null : cells.toward(to));
+		search.weightForViz = weight;
+		search.maxTilesForViz = maxTiles;
+		search.settledForViz = settled;
+		return search.run(from, goal, Integer.MAX_VALUE / 2);
+	}
+
 	/**
 	 * The fewest ticks {@code vessel} could take from any of {@code from} to any of {@code to}: in a line in open water,
 	 * or round land as the sea's cells show; {@link Integer#MAX_VALUE} if it can't get there at all. The cells' distances
@@ -125,7 +139,10 @@ final class SeaSearch
 		// The sea's cells and their distances to the goal, to aim by; null to aim by a straight line alone
 		private final SeaCells cells;
 		// Only a long way, aimed by the cells, is weighted: a short one is cheap to search exactly
-		private final double weight;
+		private double weight;
+		double weightForViz = -1;
+		int maxTilesForViz = MAX_TILES;
+		java.util.function.IntConsumer settledForViz;
 		private final int[] toGoal;
 		private final double perTile;
 		// Each tile's least cost so far, and the move that reached it at that cost (-1 for a start)
@@ -156,6 +173,7 @@ final class SeaSearch
 
 		Path run(int[] from, int[] goal, int maxCost)
 		{
+			if (weightForViz > 0) weight = weightForViz;
 			AStarMinHeap open = new AStarMinHeap(1024);
 			for (int tile : from)
 			{
@@ -169,7 +187,8 @@ final class SeaSearch
 				int tile = open.state(), costSoFar = open.cost();
 				if (costSoFar != cost.get(tile)) continue;
 				if (Arrays.binarySearch(goal, tile) >= 0) return path(tile);
-				if (++settled > MAX_TILES) return null;
+				if (++settled > maxTilesForViz) return null;
+				if (settledForViz != null) settledForViz.accept(tile);
 				int x = WorldPointUtil.unpackWorldX(tile), y = WorldPointUtil.unpackWorldY(tile);
 				int arrived = via.get(tile), facing = arrived < 0 ? -1 : moves.heading(arrived);
 				// In wide water the boat never needs to slow
