@@ -208,6 +208,22 @@ public final class SeaFlags
 		return false;
 	}
 
+	/** The box round every region with sea, in tiles: left, bottom, right, top. */
+	int[] seaBox()
+	{
+		int[] box = {Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE};
+		for (int i = 0; i < regions.length; i++)
+		{
+			if (regions[i] == null) continue;
+			int rx = extent.minX + i % (extent.getWidth() + 1), ry = extent.minY + i / (extent.getWidth() + 1);
+			box[0] = Math.min(box[0], rx << REGION_SHIFT);
+			box[1] = Math.min(box[1], ry << REGION_SHIFT);
+			box[2] = Math.max(box[2], (rx << REGION_SHIFT) + REGION_MASK);
+			box[3] = Math.max(box[3], (ry << REGION_SHIFT) + REGION_MASK);
+		}
+		return box;
+	}
+
 	// The body of water tile is in, or 0
 	private int body(int tile)
 	{

@@ -49,9 +49,9 @@ final class SeaSearch
 		Arrays.sort(goal);
 		int least = leastTicks(flags, vessel, from, to);
 		if (least == Integer.MAX_VALUE) return null;
-		// A way the landmarks show goes well round is aimed by them too, or the search fills the sea before it gets there
-		boolean round = least > straightTicks(vessel, from, to) * ROUND;
-		return new Search(map, flags, vessel, box(to), round ? to : new int[0]).run(from, goal,
+		// A long way is aimed round land by the sea's cells, or the search fills every gulf facing the goal first
+		SeaCells cells = straightTicks(vessel, from, to) > CELLS_FROM ? SeaCells.of(flags, vessel) : null;
+		return new Search(map, flags, vessel, box(to), cells, cells == null ? null : cells.toward(to)).run(from, goal,
 			(int) Math.min((long) Math.min(least + least / 2 + (long) SLACK_TICKS, most) * PER_TICK, Integer.MAX_VALUE));
 	}
 
@@ -80,8 +80,8 @@ final class SeaSearch
 	// much longer than the quickest. Only the order: a way that couldn't beat the best route is still cut off unweighted
 	private static final double WEIGHT = 1.0;
 
-	// How much longer than a straight line the landmarks must show a way to be for the search to aim by them
-	private static final double ROUND = 1.1;
+	// How many ticks in a straight line a way must be for the search to aim by the sea's cells
+	private static final int CELLS_FROM = 40;
 
 	// The box around tiles: its left, bottom, right and top
 	private static int[] box(int[] tiles)
@@ -115,22 +115,18 @@ final class SeaSearch
 		private final int fullMoves;
 		private final BoatHull hull;
 		private final int[] box;
-		// The landmarks' patches of the goal, to aim by; empty if not aiming by them
-		private final char[][] goalPatches;
-		// The landmarks' least ticks to the goal in thousandths, by patch, once worked out
-		private final Map<Integer, Integer> byPatch = new HashMap<>();
-		private final SeaLandmarks landmarks;
+		// The sea's cells and their distances to the goal, to aim by; null to aim by a straight line alone
+		private final SeaCells cells;
+		private final int[] toGoal;
 		private final double perTile;
 		// Each tile's least cost so far, and the move that reached it at that cost (-1 for a start)
 		private final TileInts cost, via;
 
-		// aim: the goal's tiles, to aim by the landmarks too; none to aim by a straight line alone
-		Search(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] box, int[] aim)
+		Search(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] box, SeaCells cells, int[] toGoal)
 		{
-			this.landmarks = flags.landmarks();
-			this.goalPatches = aim.length > 0 && Arrays.stream(aim).allMatch(t -> landmarks.at(t) != null)
-				? landmarks.patchesOf(aim).values().toArray(new char[0][]) : new char[0][];
-			this.perTile = vessel.moves().ticksPerTile() * PER_TICK * SeaLandmarks.TRUSTED / SeaLandmarks.UNITS;
+			this.cells = cells;
+			this.toGoal = toGoal;
+			this.perTile = vessel.moves().ticksPerTile();
 			this.map = map;
 			this.flags = flags;
 			this.vessel = vessel;
@@ -145,16 +141,7 @@ final class SeaSearch
 		int estimate(int tile)
 		{
 			int open = openWater(moves, box, tile);
-			if (goalPatches.length == 0) return open;
-			return Math.max(open, byPatch.computeIfAbsent(SeaLandmarks.patchKey(tile), key ->
-			{
-				char[] here = landmarks.at(tile);
-				if (here == null) return 0;
-				int least = Integer.MAX_VALUE;
-				for (char[] goal : goalPatches) least = Math.min(least, SeaLandmarks.apart(here, goal));
-				// Out of reach by the landmarks is left to the search, which won't find a way either
-				return least == Integer.MAX_VALUE ? 0 : (int) (least * perTile);
-			}));
+			return cells == null ? open : Math.max(open, cells.ticks(toGoal, tile, perTile));
 		}
 
 		Path run(int[] from, int[] goal, int maxCost)
