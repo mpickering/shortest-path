@@ -62,7 +62,7 @@ public class AStarSailingRoutesTest
 	private static final int PORT_TYRAS_DOCK = point(2143, 3121);
 	// A sea-charting sealed crate off Isafdar, in crystal-flecked water
 	private static final int ISAFDAR_CRATE = point(2161, 3203);
-	// Off the Ruins of Unkah, and past the Elid Delta islands: a raft gets between the islands, a skiff doesn't
+	// Off the Ruins of Unkah, and past the Elid Delta islands, whose channels are a tile wide: no boat gets between them
 	private static final int OFF_UNKAH = point(3143, 2847);
 	private static final int PAST_THE_ELID_DELTA = point(3273, 2738);
 	// A sea-charting spot: document the water depth in the south of the Pearl Bank
@@ -394,8 +394,9 @@ public class AStarSailingRoutesTest
 	{
 		AStarPathfinder skiff = search(aboard(OFF_UNKAH, SailingVessel.Kind.SKIFF), 99, OFF_UNKAH, PAST_THE_ELID_DELTA);
 		assertFalse(skiff.getResult().isReached());
+		// The channels between the islands are a tile wide, which not even a raft fits through in game
 		AStarPathfinder raft = search(aboard(OFF_UNKAH, SailingVessel.Kind.RAFT), 99, OFF_UNKAH, PAST_THE_ELID_DELTA);
-		assertTrue(raft.getResult().getMessage(), raft.getResult().isReached());
+		assertFalse(raft.getResult().isReached());
 	}
 
 	// Each of the boats moored at every mooring
