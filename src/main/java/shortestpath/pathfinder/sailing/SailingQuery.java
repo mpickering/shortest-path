@@ -116,6 +116,8 @@ public final class SailingQuery
 	public HeuristicTargets heuristicTargets(int[] tiles, int[] layers)
 	{
 		Map<Integer, Integer> boardingBounds = transports.leastOnto(seaTargets::contains);
+		// The boat a route starts aboard is left by its own trips and never walked to
+		if (transports.startsAboard()) boardingBounds.remove(start);
 		int total = tiles.length + seaTargets.size() + boardingBounds.size();
 		int[] allTiles = Arrays.copyOf(tiles, total), allLayers = Arrays.copyOf(layers, total), seeds = new int[total];
 		int i = tiles.length;
