@@ -16,7 +16,7 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
 final class SeaSearch
 {
 	private static final int PER_TICK = 1000;
-	// A way may take twice the ticks of a straight line, plus this many, or it isn't sailed
+	// A way may take half as long again as the least it could, plus this many, or it isn't sailed
 	private static final int SLACK_TICKS = 60;
 	// The most tiles a search may settle before it gives up
 	private static final int MAX_TILES = 400_000;
@@ -50,7 +50,7 @@ final class SeaSearch
 		int least = leastTicks(flags, vessel, from, to);
 		if (least == Integer.MAX_VALUE) return null;
 		return new Search(map, flags, vessel, box(to), to).run(from, goal,
-			(int) Math.min((long) Math.min(2L * least + SLACK_TICKS, most) * PER_TICK, Integer.MAX_VALUE));
+			(int) Math.min((long) Math.min(least + least / 2 + (long) SLACK_TICKS, most) * PER_TICK, Integer.MAX_VALUE));
 	}
 
 	/**
