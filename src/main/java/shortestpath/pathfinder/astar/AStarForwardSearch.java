@@ -445,8 +445,6 @@ public final class AStarForwardSearch
 
 		private void relaxQueryTransports(int tile, BankVisitState banked, int from, int cost)
 		{
-			for (Transport transport : extra.at(tile, banked))
-				relaxQueryTransport(from, banked, cost, transport);
 			for (QueryTransports.Offer offer : extra.offersAt(tile, banked))
 			{
 				int node = space.node(offer.least.getDestination());

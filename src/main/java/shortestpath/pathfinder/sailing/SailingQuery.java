@@ -53,8 +53,6 @@ public final class SailingQuery
 	private final int[] atSea;
 	private final Set<Integer> seaTargets = new HashSet<>();
 	private final QueryTransports transports;
-	// The least cost of boarding at each land tile and sailing on to a target at sea, for the heuristic
-	private final Map<Integer, Integer> boardingBounds = new LinkedHashMap<>();
 	private long nanos;
 
 	private SailingQuery(CollisionMap map, PreparedSailingCapability sailing, int start, Set<Integer> targets)
@@ -112,11 +110,12 @@ public final class SailingQuery
 	}
 
 	/**
-	 * The heuristic's targets: the land goals {@code tiles} with their {@code layers}, each target at sea, and each
-	 * mooring a target at sea is boarded at, seeded with a bound on boarding and sailing from it.
+	 * The heuristic's targets: the land goals {@code tiles} with their {@code layers}, each target at sea, and where each
+	 * trip to one starts, seeded with the least the trip could take.
 	 */
 	public HeuristicTargets heuristicTargets(int[] tiles, int[] layers)
 	{
+		Map<Integer, Integer> boardingBounds = transports.leastOnto(seaTargets::contains);
 		int total = tiles.length + seaTargets.size() + boardingBounds.size();
 		int[] allTiles = Arrays.copyOf(tiles, total), allLayers = Arrays.copyOf(layers, total), seeds = new int[total];
 		int i = tiles.length;
@@ -212,7 +211,6 @@ public final class SailingQuery
 				int[] castOff = flags.castOff(mooring, vessel);
 				if (sailed.containsKey(mooring) || !mooring.fits(vessel) || castOff.length == 0) continue;
 				int least = SeaSearch.leastTicks(vessel, castOff, over), coins = boardings.get(mooring);
-				boardingBounds.merge(mooring.landTile(), SailingMooring.BOARD_TICKS + least, Math::min);
 				offer(SailingMooring.BOARD_TICKS, least, most -> SeaSearch.sail(map, flags, vessel, castOff, over, most),
 					path -> boarding(vessel, mooring, target, path, coins));
 			}
@@ -224,10 +222,8 @@ public final class SailingQuery
 		SeaSearch.Path path)
 	{
 		if (path == null) return;
-		Transport transport = boarding(vessel, mooring, target, path, boardings.get(mooring));
-		add(transport);
+		add(boarding(vessel, mooring, target, path, boardings.get(mooring)));
 		seaTargets.add(target);
-		boardingBounds.merge(mooring.landTile(), transport.getDuration(), Math::min);
 	}
 
 	// Boarding vessel at mooring, for coins, and sailing path to target at sea
@@ -293,11 +289,10 @@ public final class SailingQuery
 		}
 	}
 
-	// A transport in each bank layer that has its items, such as a shipwright's fee
+	// A transport known now, in each bank layer that has its items, such as a shipwright's fee
 	private void add(Transport transport)
 	{
-		for (BankVisitState banked : BankVisitState.values())
-			if (sailing.usable().test(transport, banked)) transports.add(banked, transport);
+		transports.add(layers(transport), transport);
 	}
 
 	// A trip offered as add adds, at least ticks at sea plus fixed ticks around it: worked out by sailing (sail, given
@@ -310,10 +305,16 @@ public final class SailingQuery
 			return path == null ? null : trip.apply(path);
 		};
 		Transport atLeast = trip.apply(new SeaSearch.Path(new int[0], least));
+		transports.offer(layers(atLeast), atLeast, workOut);
+	}
+
+	// The bank layers that have transport's items
+	private List<BankVisitState> layers(Transport transport)
+	{
 		List<BankVisitState> layers = new ArrayList<>();
 		for (BankVisitState banked : BankVisitState.values())
-			if (sailing.usable().test(atLeast, banked)) layers.add(banked);
-		transports.offer(layers, atLeast, workOut);
+			if (sailing.usable().test(transport, banked)) layers.add(banked);
+		return layers;
 	}
 
 	// The water near target the boat can be on with its hull over it

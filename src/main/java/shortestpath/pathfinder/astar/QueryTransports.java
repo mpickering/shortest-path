@@ -1,7 +1,7 @@
 package shortestpath.pathfinder.astar;
 
 import java.util.*;
-import java.util.function.IntFunction;
+import java.util.function.*;
 import shortestpath.PrimitiveIntHashMap;
 import shortestpath.pathfinder.BankVisitState;
 import shortestpath.transport.Transport;
@@ -9,22 +9,20 @@ import shortestpath.transport.Transport;
 /**
  * Transports for one route query only, by bank layer and origin tile, taken beside the account's own: sailing to a
  * target at sea, or leaving the boat the route starts aboard. A route that starts aboard ({@link #startsAboard}) leaves
- * its start only by these. Some are known now ({@link #add}); others are offered at the least they could cost, and
- * only worked out if the search gets that far ({@link #offer}).
+ * its start only by these. Each is offered at the least it could cost and worked out only if the search gets that far
+ * ({@link #offer}); one known already is offered at its own cost ({@link #add}).
  */
 public final class QueryTransports
 {
 	public static final QueryTransports NONE = new QueryTransports(false);
-	private static final Transport[] EMPTY = new Transport[0];
 	private static final Offer[] NO_OFFERS = new Offer[0];
 
 	private final boolean startsAboard;
 	@SuppressWarnings("unchecked")
-	private final PrimitiveIntHashMap<List<Transport>>[] byLayer = new PrimitiveIntHashMap[] {
-		new PrimitiveIntHashMap<>(8), new PrimitiveIntHashMap<>(8)};
-	@SuppressWarnings("unchecked")
 	private final PrimitiveIntHashMap<List<Offer>>[] offers = new PrimitiveIntHashMap[] {
 		new PrimitiveIntHashMap<>(8), new PrimitiveIntHashMap<>(8)};
+	// Every offer once, whatever its layers
+	private final List<Offer> all = new ArrayList<>();
 
 	/**
 	 * A transport whose cost is only known once it is worked out: {@link #least} has its origin and destination, and
@@ -61,13 +59,6 @@ public final class QueryTransports
 		this.startsAboard = startsAboard;
 	}
 
-	/** Adds {@code transport}, costing its duration, in bank layer {@code banked}. */
-	public QueryTransports add(BankVisitState banked, Transport transport)
-	{
-		at(byLayer, banked, transport.getOrigin()).add(transport);
-		return this;
-	}
-
 	/**
 	 * Offers a transport in bank layers {@code layers} at {@code least}'s cost, the least it could cost: the search works
 	 * it out ({@code workOut}) only once no route it has yet could beat that, so the transports it never needs are never
@@ -76,20 +67,33 @@ public final class QueryTransports
 	public QueryTransports offer(Collection<BankVisitState> layers, Transport least, IntFunction<Transport> workOut)
 	{
 		Offer offer = new Offer(least, workOut);
-		for (BankVisitState banked : layers) at(offers, banked, least.getOrigin()).add(offer);
+		all.add(offer);
+		for (BankVisitState banked : layers) at(banked, least.getOrigin()).add(offer);
 		return this;
+	}
+
+	/** Offers {@code transport}, known already, in bank layers {@code layers} at its own cost. */
+	public QueryTransports add(Collection<BankVisitState> layers, Transport transport)
+	{
+		return offer(layers, transport, most -> transport);
+	}
+
+	/**
+	 * For the search's estimate, the least the rest of a route costs from each origin of an offer onto a
+	 * {@code destination}: one the walking estimate can't see, such as a target at sea, is approached through them.
+	 */
+	public Map<Integer, Integer> leastOnto(IntPredicate destination)
+	{
+		Map<Integer, Integer> least = new LinkedHashMap<>();
+		for (Offer offer : all)
+			if (destination.test(offer.least.getDestination()))
+				least.merge(offer.least.getOrigin(), offer.least.getDuration(), Math::min);
+		return least;
 	}
 
 	public boolean startsAboard()
 	{
 		return startsAboard;
-	}
-
-	/** The transports from {@code origin}. */
-	Transport[] at(int origin, BankVisitState banked)
-	{
-		List<Transport> here = byLayer[layer(banked)].get(origin);
-		return here == null ? EMPTY : here.toArray(EMPTY);
 	}
 
 	/** The transports offered from {@code origin}. */
@@ -99,10 +103,10 @@ public final class QueryTransports
 		return here == null ? NO_OFFERS : here.toArray(NO_OFFERS);
 	}
 
-	private static <T> List<T> at(PrimitiveIntHashMap<List<T>>[] byLayer, BankVisitState banked, int origin)
+	private List<Offer> at(BankVisitState banked, int origin)
 	{
-		PrimitiveIntHashMap<List<T>> layer = byLayer[layer(banked)];
-		List<T> here = layer.get(origin);
+		PrimitiveIntHashMap<List<Offer>> layer = offers[layer(banked)];
+		List<Offer> here = layer.get(origin);
 		if (here == null)
 		{
 			here = new ArrayList<>();

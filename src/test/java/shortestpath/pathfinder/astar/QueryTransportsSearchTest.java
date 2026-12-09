@@ -26,11 +26,7 @@ public class QueryTransportsSearchTest
 	private static QueryTransports both(boolean aboard, Transport... transports)
 	{
 		QueryTransports extra = new QueryTransports(aboard);
-		for (Transport transport : transports)
-		{
-			extra.add(BankVisitState.CARRIED, transport);
-			extra.add(BankVisitState.BANKED, transport);
-		}
+		for (Transport transport : transports) extra.add(List.of(BankVisitState.values()), transport);
 		return extra;
 	}
 
@@ -103,7 +99,9 @@ public class QueryTransportsSearchTest
 	@Test
 	public void anOfferedTransportNeedOnlyBeatTheBestRouteSoFar() throws Exception
 	{
-		QueryTransports extra = both(false, hop(tile(11), AT_SEA, 40));
+		// From tile 11, offered at 2 but 40 when worked out, which it is first
+		QueryTransports extra = new QueryTransports(false).offer(List.of(BankVisitState.CARRIED), hop(tile(11), AT_SEA, 2),
+			most -> hop(tile(11), AT_SEA, 40));
 		int[] given = {-1};
 		extra.offer(List.of(BankVisitState.CARRIED), hop(tile(15), AT_SEA, 2), most ->
 		{
@@ -222,7 +220,7 @@ public class QueryTransportsSearchTest
 	@Test
 	public void aTransportOnlyInTheBankedLayerIsNotTakenWithoutABank() throws Exception
 	{
-		QueryTransports banked = new QueryTransports(false).add(BankVisitState.BANKED, hop(tile(15), AT_SEA, 1));
+		QueryTransports banked = new QueryTransports(false).add(List.of(BankVisitState.BANKED), hop(tile(15), AT_SEA, 1));
 
 		assertEquals("no bank on the corridor", 30, search(tile(10), banked).cost());
 	}
