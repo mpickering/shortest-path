@@ -19,7 +19,7 @@ final class SeaCells
 	private static final int[] STEP = {10, 14, 10, 14, 10, 14, 10, 14};
 	// The octile steps run up to this much longer than a straight line between the same cells, and a tile can be anywhere
 	// in its cell, so a cell's distance is shrunk by both to stay a lower bound
-	private static final double OCTILE = 1.0824, SLACK_TILES = 2 * CELL * Math.sqrt(2);
+	private static final double OCTILE = 1.0, SLACK_TILES = CELL;
 	private static final int FAR = Integer.MAX_VALUE;
 	// The cells built per kind and set of parts, once each
 	private static final Map<Integer, SeaCells> BUILT = new HashMap<>();

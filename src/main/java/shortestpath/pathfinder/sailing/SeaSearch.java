@@ -78,7 +78,7 @@ final class SeaSearch
 	// How much the search trusts its estimate over the cost so far, in the order it tries tiles: above 1 it presses on
 	// toward the goal rather than ruling out every tile that could be on a quicker way, and may find a way up to that
 	// much longer than the quickest. Only the order: a way that couldn't beat the best route is still cut off unweighted
-	private static final double WEIGHT = 1.0;
+	private static final double WEIGHT = 1.05;
 
 	// How many ticks in a straight line a way must be for the search to aim by the sea's cells
 	private static final int CELLS_FROM = 40;
