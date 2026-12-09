@@ -96,6 +96,8 @@ public class SailingFuzzTest
 		for (int i = 0; i < cases; i++)
 		{
 			long seed = seed0 * 1_000_003L + i;
+			String only = System.getenv("FUZZ_ONLY");
+			if (only != null && !Arrays.asList(only.split(",")).contains(Long.toString(seed))) continue;
 			futures.add(pool.submit(() -> runCase(seed, rows, problems)));
 		}
 		for (Future<?> f : futures) f.get();
@@ -118,6 +120,17 @@ public class SailingFuzzTest
 		Case c = generate(seed);
 		List<String> found = new ArrayList<>();
 		Outcome base = run(c, c.fleet, 100);
+		if (System.getenv("FUZZ_DUMP") != null && base.path != null)
+		{
+			StringBuilder dump = new StringBuilder("DUMP " + seed + " " + c.describe + "\n");
+			for (int i = 0; i < base.path.size(); i++)
+			{
+				PathStep step = base.path.get(i);
+				dump.append(i).append(' ').append(str(step.getPackedPosition())).append(step.isSailing() ? " sail" : "")
+					.append(step.getTransport() == null ? "" : " [" + step.getTransport().getType() + " " + step.getTransport().getDisplayInfo() + "]").append('\n');
+			}
+			System.out.println(dump);
+		}
 		rows.add(seed + "\t" + base.reached + "\t" + base.cost + "\t" + base.reason + "\t" + base.millis + "\t" + c.describe);
 		if (base.error != null)
 		{
@@ -265,8 +278,19 @@ public class SailingFuzzTest
 			PathStep last = path.get(path.size() - 1);
 			int tile = last.getPackedPosition();
 			if (!last.isSailing()) found.add("sea target reached on foot at " + str(tile));
-			else if (o.search.sailingArrivedTarget(tile) != c.target)
-				found.add("ends at " + str(tile) + ", " + Math.max(Math.abs(WorldPointUtil.unpackWorldX(tile) - WorldPointUtil.unpackWorldX(c.target)), Math.abs(WorldPointUtil.unpackWorldY(tile) - WorldPointUtil.unpackWorldY(c.target))) + " from the sea target");
+			else
+			{
+				// Arrived within the hull's reach of the boat sailed there: the one aboard, or the last boarded
+				Transport boarded = null;
+				for (PathStep step : path)
+					if (step.getTransport() != null && step.getTransport().getType() == TransportType.SAILING) boarded = step.getTransport();
+				List<SailingVessel> vessels = boarded == null ? (aboard == null ? List.of() : List.of(aboard.vessel()))
+					: vesselsOf(c.fleet, SailingVessel.Kind.ofGameType(boarded.getSailing().getBoatType()));
+				if (vessels.stream().noneMatch(v -> v.reaches(c.target, tile)))
+					found.add("ends at " + str(tile) + ", " + Math.max(Math.abs(WorldPointUtil.unpackWorldX(tile) - WorldPointUtil.unpackWorldX(c.target)), Math.abs(WorldPointUtil.unpackWorldY(tile) - WorldPointUtil.unpackWorldY(c.target))) + " from the sea target, beyond " + vessels);
+				if (aboard != null && boarded != null && boarded.getOrigin() == c.start && o.search.sailingArrivedTarget(tile) != c.target)
+					found.add("aboard, not counted as arrived at " + str(tile));
+			}
 		}
 	}
 
