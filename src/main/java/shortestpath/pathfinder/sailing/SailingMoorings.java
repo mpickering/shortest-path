@@ -61,6 +61,7 @@ public final class SailingMoorings
 		WorldPointParser points = new WorldPointParser();
 		SkillRequirementParser skills = new SkillRequirementParser();
 		QuestParser quests = new QuestParser();
+		VarRequirementParser varbits = VarRequirementParser.forVarbits();
 		List<SailingMooring> moorings = new ArrayList<>();
 		for (TransportRecord row : new TsvParser().parse(contents))
 		{
@@ -72,8 +73,8 @@ public final class SailingMoorings
 			String dock = row.get("Dock");
 			moorings.add(new SailingMooring(moorings.size(), row.get("Name"), points.parse(row.get("Land")),
 				points.parse(row.get("Berth")),
-				new DestinationRequirements(skills.parse(row.get("Skills")), quests.parse(row.get("Quests")), null, null),
-				quests.parse(row.get("Quests started")), kinds, dock.isEmpty() ? -1 : Integer.parseInt(dock),
+				new DestinationRequirements(skills.parse(row.get("Skills")), quests.parse(row.get("Quests")),
+					varbits.parse(row.get("Varbits")), null), kinds, dock.isEmpty() ? -1 : Integer.parseInt(dock),
 				"yes".equals(row.get("Shipwright"))));
 		}
 		return List.copyOf(moorings);

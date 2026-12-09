@@ -3,7 +3,6 @@ package shortestpath.pathfinder.sailing;
 import java.util.*;
 import lombok.Getter;
 import lombok.experimental.Accessors;
-import net.runelite.api.Quest;
 import shortestpath.WorldPointUtil;
 import shortestpath.requirement.model.DestinationRequirements;
 
@@ -39,10 +38,8 @@ public final class SailingMooring
 	private final String name;
 	private final int landTile;
 	private final int berthTile;
-	/** Skill levels and finished quests docking needs. */
+	/** Skill levels, finished quests and varbits (a quest started) docking needs. */
 	private final DestinationRequirements requirements;
-	/** Quests docking needs started, finished or not. */
-	private final Set<Quest> questsStarted;
 	/** The boats that fit; every boat when the source names none. */
 	private final Set<SailingVessel.Kind> vessels;
 	/** The game's id for the dock, which a boat's port varbit holds; -1 if unknown. */
@@ -51,15 +48,13 @@ public final class SailingMooring
 	private final boolean shipwright;
 
 	public SailingMooring(int id, String name, int landTile, int berthTile, DestinationRequirements requirements,
-		Set<Quest> questsStarted, Set<SailingVessel.Kind> vessels, int dock, boolean shipwright)
+		Set<SailingVessel.Kind> vessels, int dock, boolean shipwright)
 	{
 		this.id = id;
 		this.name = name;
 		this.landTile = landTile;
 		this.berthTile = berthTile;
 		this.requirements = requirements == null ? DestinationRequirements.EMPTY : requirements;
-		this.questsStarted = questsStarted == null || questsStarted.isEmpty() ? Collections.emptySet()
-			: Collections.unmodifiableSet(EnumSet.copyOf(questsStarted));
 		this.vessels = vessels == null || vessels.isEmpty()
 			? Collections.unmodifiableSet(EnumSet.allOf(SailingVessel.Kind.class))
 			: Collections.unmodifiableSet(EnumSet.copyOf(vessels));

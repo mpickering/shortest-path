@@ -11,6 +11,7 @@ import net.runelite.api.Skill;
 import org.junit.Test;
 import shortestpath.sailing.BoatSpeed;
 import shortestpath.Util;
+import shortestpath.requirement.model.VarRequirement;
 import shortestpath.WorldPointUtil;
 import shortestpath.transport.parser.*;
 import shortestpath.pathfinder.CollisionMap;
@@ -44,7 +45,10 @@ public class SailingMooringsTest
 		assertEquals(1, sarim.requirements().getSkillLevels().get(Skill.SAILING));
 		SailingMooring summerShore = byName(moorings, "The Summer Shore");
 		assertEquals(45, summerShore.requirements().getSkillLevels().get(Skill.SAILING));
-		assertTrue(summerShore.questsStarted().contains(Quest.TROUBLED_TORTUGANS));
+		// Troubled Tortugans started: its progress varbit above 0
+		VarRequirement started = summerShore.requirements().getVarbits().iterator().next();
+		assertEquals(net.runelite.api.gameval.VarbitID.TT, started.getId());
+		assertEquals(0, started.getValue());
 		assertTrue(byName(moorings, "Corsair Cove").requirements().getQuests().contains(Quest.THE_CORSAIR_CURSE));
 		assertTrue(moorings.stream().noneMatch(m -> m.name().equals("Wyrmscraig Cavern")));
 		for (int i = 0; i < moorings.size(); i++) assertEquals(i, moorings.get(i).id());
@@ -102,8 +106,6 @@ public class SailingMooringsTest
 		{
 			assertEquals(rows.get(i).get("Name"), names(rows.get(i).get("Quests")),
 				moorings.get(i).requirements().getQuests().size());
-			assertEquals(rows.get(i).get("Name"), names(rows.get(i).get("Quests started")),
-				moorings.get(i).questsStarted().size());
 		}
 	}
 

@@ -1,12 +1,12 @@
-# Name	Land	Berth	Skills	Quests	Quests started	Vessels	Dock	Shipwright
+# Name	Land	Berth	Skills	Quests	Varbits	Vessels	Dock	Shipwright
 # Sailing mooring points: where a player boards or leaves their own boat. See SailingMoorings.								
 # Name, Sailing level and quests: OSRS Wiki 'Mooring point' (Docking points table, rev 15355932);								
 # Land: the walkable tile the gangplank or mooring point is used from, and Berth: the boat's tile								
 # when moored, both from the GPS plugin's cache-derived sailing-moorings.tsv								
 # (runelite-gps-plugin@961c3ba81241), matched to the wiki row whose map pin is within 8 tiles of the								
 # berth. Last Light, missing from that table, has its requirements from the wiki's 'List of islands'								
-# (rev 15333567). Quests marked 'Partial completion' on the wiki are listed under								
-# Quests started. Vessels: the boats that fit, empty for every boat.								
+# (rev 15333567). Quests marked 'Partial completion' on the wiki need only be started: their progress								
+# varbit above 0, under Varbits (TT 18321, TRR 18335). Vessels: the boats that fit, empty for every boat.								
 # Not modelled: 'must have visited Kourend/Varlamore', Entrana's prohibited items. Missing: Wyrmscraig								
 # Cavern (level 62, Fallen From Grace started, raft or skiff only), which has no cache-derived land tile.								
 # Land is moved off the GPS plugin's blocked tile at Wintumber Island (where the player lands, checked in game),								
@@ -34,8 +34,8 @@ Cairn Isle	2751 2951 0	2750 2952 0	42 Sailing				15
 Chinchompa Island	1892 3428 0	1893 3429 0	42 Sailing				52	
 Sunset Coast	1513 2973 0	1512 2974 0	44 Sailing	Children of the Sun			16	
 Remote Island	2971 2603 0	2972 2602 0	45 Sailing				36	
-The Summer Shore	3173 2368 0	3174 2367 0	45 Sailing		Troubled Tortugans		17	
-The Little Pearl	3353 2215 0	3353 2216 0	45 Sailing		Troubled Tortugans		37	
+The Summer Shore	3173 2368 0	3174 2367 0	45 Sailing		18321>0		17	
+The Little Pearl	3353 2215 0	3353 2216 0	45 Sailing		18321>0		37	
 Aldarin	1451 2969 0	1452 2970 0	46 Sailing	Children of the Sun			18	yes
 Vatrachos Island	1873 2983 0	1872 2984 0	46 Sailing	Children of the Sun			41	
 The Onyx Crest	2996 2287 0	2996 2289 0	47 Sailing				38	
@@ -44,7 +44,7 @@ Shimmering Atoll	1555 2772 0	1557 2770 0	49 Sailing				50
 Void Knights' Outpost	2651 2677 0	2651 2678 0	50 Sailing				20	
 Port Roberts	1862 3307 0	1861 3307 0	50 Sailing				21	yes
 Anglers' Retreat	2467 2718 0	2466 2720 0	51 Sailing				42	
-Red Rock	2808 2509 0	2809 2509 0	52 Sailing		The Red Reef		22	yes
+Red Rock	2808 2509 0	2809 2509 0	52 Sailing		18335>0		22	yes
 Minotaurs' Rest	1958 3113 0	1958 3116 0	54 Sailing	Children of the Sun			43	
 Isle of Souls	2282 2821 0	2283 2822 0	55 Sailing				32	
 Isle of Bones	2532 2531 0	2533 2530 0	56 Sailing				44	
@@ -73,4 +73,4 @@ Drumstick Isle	2148 3531 0	2150 3529 0	79 Sailing				56
 Weiss	2860 3970 0	2860 3972 0	80 Sailing	Making Friends with My Arm			34	
 Brittle Isle	1953 4056 0	1954 4055 0	81 Sailing				57	
 Grimstone	2927 4055 0	2928 4055 0	87 Sailing				58	
-Last Light	2849 2325 0	2848 2326 0	52 Sailing		The Red Reef		39	
+Last Light	2849 2325 0	2848 2326 0	52 Sailing		18335>0		39	

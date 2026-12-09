@@ -409,11 +409,7 @@ public class PathfinderConfig
 		List<SailingMooring> usable = new ArrayList<>();
 		for (SailingMooring mooring : SailingMoorings.all())
 		{
-			if (requirements.satisfied(mooring.requirements()) && mooring.questsStarted().stream()
-				.allMatch(quest -> getQuestState(quest) != QuestState.NOT_STARTED))
-			{
-				usable.add(mooring);
-			}
+			if (requirements.satisfied(mooring.requirements())) usable.add(mooring);
 		}
 		return usable;
 	}

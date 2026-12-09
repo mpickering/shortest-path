@@ -176,11 +176,31 @@ public class AStarSailingRoutesTest
 	@Test
 	public void aMooringWhoseQuestIsNotStartedIsNotDocked()
 	{
-		// The Summer Shore needs Troubled Tortugans started
-		assertFalse(search(RAFT_EVERYWHERE, 99, QuestState.NOT_STARTED, PORT_SARIM_DOCK, SUMMER_SHORE)
-			.getResult().isReached());
-		assertTrue(search(RAFT_EVERYWHERE, 99, QuestState.IN_PROGRESS, PORT_SARIM_DOCK, SUMMER_SHORE)
-			.getResult().isReached());
+		// The Summer Shore needs Troubled Tortugans started: its progress varbit above 0
+		assertFalse(docksAtSummerShore(0));
+		assertTrue(docksAtSummerShore(1));
+	}
+
+	// Whether the Summer Shore is a mooring the account may dock at, with varbits checked and Troubled Tortugans' at value
+	private static boolean docksAtSummerShore(int value)
+	{
+		Client client = mock(Client.class);
+		when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
+		when(client.getClientThread()).thenReturn(Thread.currentThread());
+		when(client.getDBTableRows(DBTableID.Quest.ID)).thenReturn(List.of());
+		when(client.getBoostedSkillLevel(any(Skill.class))).thenReturn(99);
+		when(client.getRealSkillLevel(any(Skill.class))).thenReturn(99);
+		when(client.getVarbitValue(net.runelite.api.gameval.VarbitID.TT)).thenReturn(value);
+		PathfinderConfig config = new TestPathfinderConfig(client, new TestShortestPathConfig(), QuestState.FINISHED, false, true)
+		{
+			@Override
+			protected SailingFleet sailingFleet()
+			{
+				return RAFT_EVERYWHERE;
+			}
+		};
+		config.refresh();
+		return config.prepareSailingCapability().moorings().stream().anyMatch(m -> m.name().equals("The Summer Shore"));
 	}
 
 	@Test
