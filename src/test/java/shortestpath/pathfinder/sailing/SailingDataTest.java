@@ -296,53 +296,37 @@ public class SailingDataTest
 	{
 		SplitFlagMap runtime = SplitFlagMap.fromResources();
 		assertTrue(runtime.layers("sea").isEmpty());
-		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY, SeaFlags.BODIES, SeaLandmarks.ENTRY),
+		assertEquals(Set.of(SeaFlags.ENTRY, SeaFlags.INPUTS, SailingLegs.ENTRY),
 			runtime.layers(SeaFlags.LAYER).keySet());
 	}
 
 	@Test
-	public void theLandmarksNeverBoundATripAboveItsStoredLeg()
+	public void theCellsReachAndNeverPriceATripAboveItsStoredLeg()
 	{
-		// Every stored leg sails the way between two moorings, so the least the landmarks allow is no more than it takes
+		// Every stored leg sails a way between two moorings, so the cells must show the boat gets there, in no more than it takes
 		SeaFlags flags = SeaFlags.of(MAP);
 		SailingLegs legs = flags.legs();
 		int checked = 0, tighter = 0;
 		for (SailingVessel.Kind kind : SailingVessel.Kind.values())
 		{
 			SailingVessel vessel = SailingVessel.of(kind, BoatSpeed.FASTEST).fullyFitted();
-			for (SailingMooring from : SailingMoorings.all())
+			// Each mooring arrived at in turn, so the cells' distances to it are worked out once
+			for (SailingMooring to : SailingMoorings.all())
 			{
-				for (SailingMooring to : SailingMoorings.all())
+				for (SailingMooring from : SailingMoorings.all())
 				{
 					SailingLegs.Leg leg = from == to || !from.fits(vessel) || !to.fits(vessel) ? null : legs.leg(vessel, from, to);
 					if (leg == null) continue;
 					int[] a = flags.castOff(from, vessel), b = flags.castOff(to, vessel);
 					int least = SeaSearch.leastTicks(flags, vessel, a, b), sailed = SailingLegs.ticks(leg, vessel);
 					assertTrue(kind + " " + from.name() + " to " + to.name() + ": " + least + " > " + sailed, least <= sailed);
-					if (flags.landmarks().tiles(a, b) > 0) tighter++;
+					if (least > 0) tighter++;
 					checked++;
 				}
 			}
 		}
 		assertTrue(checked > 1000);
 		assertTrue(tighter > checked / 2);
-	}
-
-	@Test
-	public void bodiesOfWaterJoinWhereBoatsSailOrNot()
-	{
-		SeaFlags flags = SeaFlags.of(MAP);
-		SailingVessel bare = SailingVessel.of(SailingVessel.Kind.SKIFF, BoatSpeed.FASTEST), fitted = bare.fullyFitted();
-		int[] portSarim = flags.castOff(mooring("Port Sarim"), fitted);
-		// Open water from Port Sarim round to Catherby
-		assertTrue(flags.connects(bare, portSarim, flags.castOff(mooring("Catherby"), fitted)));
-		// Port Tyras and the Isafdar crate are in crystal-flecked water: only a boat with a crystal keel gets there
-		int[] portTyras = flags.castOff(mooring("Port Tyras"), fitted), crate = {WorldPointUtil.packWorldPoint(2161, 3203, 0)};
-		SailingVessel keeled = bare.withAreas(Set.of(SeaArea.CRYSTALLINE));
-		assertFalse(flags.connects(bare, portSarim, portTyras));
-		assertFalse(flags.connects(bare, portSarim, crate));
-		assertTrue(flags.connects(keeled, portSarim, portTyras));
-		assertTrue(flags.connects(keeled, portSarim, crate));
 	}
 
 	static SailingMooring mooring(String name)

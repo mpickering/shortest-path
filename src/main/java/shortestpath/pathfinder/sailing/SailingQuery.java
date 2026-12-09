@@ -14,8 +14,8 @@ import shortestpath.transport.*;
  * transports ({@link SailingTransports}). The rest is planned here, each trip one {@link SeaSearch}, whose way is both
  * what the trip costs and what {@link #fill} draws:
  * <ul>
- * <li>To a target at sea, from each mooring a boat can be boarded at and get there from ({@link SeaFlags#connects}):
- * offered to the search at the least the trip could take, which the sea's landmarks bound ({@link SeaLandmarks}), and sailed only once the route search reaches that
+ * <li>To a target at sea, from each mooring a boat can be boarded at and get there from: offered to the search at the
+ * least the trip could take, which the sea's cells bound ({@link SeaCells}), and sailed only once the route search reaches that
  * mooring, within what could still make a quicker route. The search's estimate is told the least each could take.</li>
  * <li>From the boat a route starts aboard: sailing straight to a target at sea, or docking at any mooring. Docking is
  * offered to the search at the least each trip could take, and sailed only if the search gets that far
@@ -187,9 +187,9 @@ public final class SailingQuery
 		return new Filled(out, indices);
 	}
 
-	// Each target at sea from each mooring this boat can be boarded at and get there from, as the sea's bodies of water
-	// show, offered at the least its trip could take, which the sea's landmarks bound: so a route never sails to a nearer
-	// mooring only to board again there. The search's estimate is hinted at each by that least
+	// Each target at sea from each mooring this boat can be boarded at and get there from, as the sea's cells show,
+	// offered at the least its trip could take: so a route never sails to a nearer mooring only to board again there. The
+	// search's estimate is hinted at each by that least
 	private void toTargets(SailingVessel vessel, Map<SailingMooring, Integer> boardings)
 	{
 		for (int target : atSea)
@@ -199,7 +199,7 @@ public final class SailingQuery
 			for (SailingMooring mooring : boardings.keySet())
 			{
 				int[] castOff = flags.castOff(mooring, vessel);
-				if (!mooring.fits(vessel) || castOff.length == 0 || !flags.connects(vessel, castOff, over)) continue;
+				if (!mooring.fits(vessel) || castOff.length == 0) continue;
 				int least = SeaSearch.leastTicks(flags, vessel, castOff, over), coins = boardings.get(mooring);
 				if (least == Integer.MAX_VALUE) continue;
 				offer(SailingMooring.BOARD_TICKS, least, most -> SeaSearch.sail(map, flags, vessel, castOff, over, most),
@@ -226,10 +226,12 @@ public final class SailingQuery
 			fromMoored(vessel, start);
 			return;
 		}
+		// The cells' distances from the boat, worked out once for every mooring's price
+		SeaCells.of(flags, vessel).toward(boat);
 		for (SailingMooring mooring : sailing.moorings())
 		{
 			int[] castOff = flags.castOff(mooring, vessel);
-			if (!mooring.fits(vessel) || castOff.length == 0 || !flags.connects(vessel, boat, castOff)) continue;
+			if (!mooring.fits(vessel) || castOff.length == 0) continue;
 			int least = SeaSearch.leastTicks(flags, vessel, boat, castOff);
 			if (least == Integer.MAX_VALUE) continue;
 			offer(SailingMooring.DISEMBARK_TICKS, least,
@@ -267,7 +269,7 @@ public final class SailingQuery
 		for (int target : atSea)
 		{
 			int[] over = over(vessel, target);
-			if (!flags.connects(vessel, from, over)) continue;
+			if (SeaSearch.leastTicks(flags, vessel, from, over) == Integer.MAX_VALUE) continue;
 			SeaSearch.Path path = SeaSearch.sail(map, flags, vessel, from, over);
 			if (path == null) continue;
 			add(SailingTransports.transport(boat, target, path.ticks, "Sail " + SailingTransports.name(vessel) + " to the target",

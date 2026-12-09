@@ -57,13 +57,20 @@ final class SeaSearch
 
 	/**
 	 * The fewest ticks {@code vessel} could take from any of {@code from} to any of {@code to}: in a line in open water,
-	 * or round what the sea's landmarks show is in the way; {@link Integer#MAX_VALUE} if no boat can get there.
+	 * or round land as the sea's cells show; {@link Integer#MAX_VALUE} if it can't get there at all. The cells' distances
+	 * are worked out from whichever end already has them, else from {@code to}.
 	 */
 	static int leastTicks(SeaFlags flags, SailingVessel vessel, int[] from, int[] to)
 	{
-		int round = flags.landmarks().tiles(from, to);
-		if (round == Integer.MAX_VALUE) return Integer.MAX_VALUE;
-		return Math.max(straightTicks(vessel, from, to), (int) (round * vessel.moves().ticksPerTile()));
+		SeaCells cells = SeaCells.of(flags, vessel);
+		int[] dist = cells.known(from);
+		int[] ends = from;
+		if (dist == null) dist = cells.toward(to);
+		else ends = to;
+		int least = Integer.MAX_VALUE;
+		for (int tile : ends) least = Math.min(least, cells.least(dist, tile, vessel.moves().ticksPerTile()));
+		if (least == Integer.MAX_VALUE) return Integer.MAX_VALUE;
+		return Math.max(straightTicks(vessel, from, to), least / PER_TICK);
 	}
 
 	// The fewest ticks in a line in open water from any of from to any of to
@@ -144,7 +151,7 @@ final class SeaSearch
 		int estimate(int tile)
 		{
 			int open = openWater(moves, box, tile);
-			return cells == null ? open : Math.max(open, cells.ticks(toGoal, tile, perTile));
+			return cells == null ? open : Math.max(open, cells.aim(toGoal, tile, perTile));
 		}
 
 		Path run(int[] from, int[] goal, int maxCost)

@@ -7,9 +7,9 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
 /**
  * The sea in cells {@value #CELL} tiles a side, for one boat: a cell is in where the boat can be on some tile of it, and
  * two cells touching are joined where it can step from water in one to water in the next. A Dijkstra over the cells from
- * a goal gives, for every tile, a lower bound on the way there that goes round land at the cells' scale
- * ({@link #toward}), which a search aimed by a straight line alone can't see until it has filled every gulf facing the
- * goal.
+ * a goal gives, for every tile, whether the boat can get there at all and the least the way there could take, round land
+ * at the cells' scale ({@link #least}): the price of a trip before it is sailed, and the search's aim ({@link #aim}),
+ * which a straight line alone gives too low, so the search fills every gulf facing the goal first.
  */
 final class SeaCells
 {
@@ -18,8 +18,10 @@ final class SeaCells
 	private static final int[] DX = {1, 1, 0, -1, -1, -1, 0, 1}, DY = {0, 1, 1, 1, 0, -1, -1, -1};
 	private static final int[] STEP = {10, 14, 10, 14, 10, 14, 10, 14};
 	// The octile steps run up to this much longer than a straight line between the same cells, and a tile can be anywhere
-	// in its cell, so a cell's distance is shrunk by both to stay a lower bound
-	private static final double OCTILE = 1.0, SLACK_TILES = CELL;
+	// in its cell: a trip's price is shrunk by both to stay a lower bound, and the search's aim by a cell's width alone
+	private static final double OCTILE = 1.0824, SLACK_TILES = 2 * CELL * Math.sqrt(2), AIM_SLACK_TILES = CELL;
+	// The goals whose distances are kept, most recent last, as the same target is asked for from many moorings
+	private static final int KEPT = 8;
 	private static final int FAR = Integer.MAX_VALUE;
 	// The cells built per kind and set of parts, once each
 	private static final Map<Integer, SeaCells> BUILT = new HashMap<>();
@@ -27,9 +29,15 @@ final class SeaCells
 	private final int x0, y0, width, height;
 	// Per cell, a bit per direction it is joined to the next cell that way
 	private final byte[] joins;
-	// The last goal's distances, kept as the same target is asked for from many moorings
-	private int[] lastGoal;
-	private int[] lastDistances;
+	// Distances to recent goals, by the goal's sorted tiles
+	private final LinkedHashMap<List<Integer>, int[]> kept = new LinkedHashMap<>(16, 0.75f, true)
+	{
+		@Override
+		protected boolean removeEldestEntry(Map.Entry<List<Integer>, int[]> eldest)
+		{
+			return size() > KEPT;
+		}
+	};
 
 	private SeaCells(int x0, int y0, int width, int height)
 	{
@@ -96,9 +104,9 @@ final class SeaCells
 	 */
 	synchronized int[] toward(int[] goal)
 	{
-		int[] sorted = goal.clone();
-		Arrays.sort(sorted);
-		if (Arrays.equals(sorted, lastGoal)) return lastDistances;
+		List<Integer> key = key(goal);
+		int[] known = kept.get(key);
+		if (known != null) return known;
 		int[] dist = new int[joins.length];
 		Arrays.fill(dist, FAR);
 		AStarMinHeap open = new AStarMinHeap(1024);
@@ -122,17 +130,43 @@ final class SeaCells
 				open.push(nd, nd, n);
 			}
 		}
-		lastGoal = sorted;
-		lastDistances = dist;
+		kept.put(key, dist);
 		return dist;
 	}
 
-	/** The bound in thousandths of a tick at tile, from distances by {@link #toward}, for a boat taking perTile ticks a tile. */
-	int ticks(int[] dist, int tile, double perTile)
+	/** The distances to {@code goal} if already worked out, else null. */
+	synchronized int[] known(int[] goal)
+	{
+		return kept.get(key(goal));
+	}
+
+	private static List<Integer> key(int[] tiles)
+	{
+		return Arrays.stream(tiles).sorted().boxed().collect(java.util.stream.Collectors.toList());
+	}
+
+	/**
+	 * The fewest ticks, in thousandths, from tile to the goal of dist for a boat taking perTile ticks a tile at its
+	 * quickest; {@link Integer#MAX_VALUE} if the boat can't get there at all, 0 if the cells can't tell.
+	 */
+	int least(int[] dist, int tile, double perTile)
+	{
+		int c = cell(WorldPointUtil.unpackWorldX(tile), WorldPointUtil.unpackWorldY(tile));
+		if (c < 0) return 0;
+		if (dist[c] == FAR) return Integer.MAX_VALUE;
+		double tiles = dist[c] / 10.0 * CELL / OCTILE - SLACK_TILES;
+		return tiles <= 0 ? 0 : (int) (tiles * perTile * 1000);
+	}
+
+	/**
+	 * The search's aim at tile, in thousandths of a tick, from distances by {@link #toward}: close to the cells' distance,
+	 * so the search heads round land, though now and then a little over the way it finds.
+	 */
+	int aim(int[] dist, int tile, double perTile)
 	{
 		int c = cell(WorldPointUtil.unpackWorldX(tile), WorldPointUtil.unpackWorldY(tile));
 		if (c < 0 || dist[c] == FAR) return 0;
-		double tiles = dist[c] / 10.0 * CELL / OCTILE - SLACK_TILES;
+		double tiles = dist[c] / 10.0 * CELL - AIM_SLACK_TILES;
 		return tiles <= 0 ? 0 : (int) (tiles * perTile * 1000);
 	}
 

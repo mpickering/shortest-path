@@ -61,8 +61,7 @@ public final class SailingDataFingerprint
 			.append(SailingMooring.DOCKING_RANGE);
 		crc.update(data.toString().getBytes(StandardCharsets.UTF_8));
 		return Long.toHexString(crc.getValue()) + " layer " + LAYER_VERSION + " speed " + shortestpath.sailing.BoatSpeed.FASTEST
-			+ " slow " + SailingMoves.SLOW_SPEED + " turning " + SteeredSearch.TURNING_PER_TICK + " weight " + SteeredSearch.WEIGHT
-			+ " landmarks per " + SeaFlags.PATCH;
+			+ " slow " + SailingMoves.SLOW_SPEED + " turning " + SteeredSearch.TURNING_PER_TICK + " weight " + SteeredSearch.WEIGHT;
 	}
 
 	static byte[] resource(String path)

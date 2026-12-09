@@ -30,14 +30,14 @@ public class DiagnoseReach
 			{
 				int[] castOff = flags.castOff(m, v);
 				if (!m.fits(v) || castOff.length == 0) continue;
-				boolean connects = flags.connects(v, castOff, over);
+				boolean connects = SeaSearch.leastTicks(flags, v, castOff, over) != Integer.MAX_VALUE;
 				int least = SeaSearch.leastTicks(flags, v, castOff, over);
 				int steps = Integer.MAX_VALUE;
 				for (int c : castOff) steps = Math.min(steps, flood.getOrDefault(c, Integer.MAX_VALUE));
 				if (!connects && steps == Integer.MAX_VALUE) continue;
 				SeaCells cells = SeaCells.of(flags, v);
 				int[] toGoal = cells.toward(over);
-				int coarse = cells.ticks(toGoal, castOff[0], v.moves().ticksPerTile()) / 1000;
+				int coarse = cells.aim(toGoal, castOff[0], v.moves().ticksPerTile()) / 1000;
 				long started = System.nanoTime();
 				SeaSearch.Path path = SeaSearch.sail(map, flags, v, castOff, over);
 				System.out.println(String.format(Locale.ROOT, "DIAG %s %-24s connects %-5s coarse %-6d flood %-7s least %-6d sailed %-6s in %d ms",
