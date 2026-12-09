@@ -62,12 +62,12 @@ the leg's ticks, plus docking.
 
 A boat can be boarded at the mooring where it is moored. It can also be boarded
 at a shipwright's mooring, if the recovery fee is within the
-"Boat Recovery Limit" and the currency threshold, and the player owns enough
-coins. The fee is an ordinary coins requirement on the transport. If the
-player carries the coins, the trip is available straight away. If the coins are
-only in the bank, the trip is available only after a bank visit, so only when
-bank visits are allowed. Its label says so: "Recover boat (N gp), then sail
-skiff to X".
+"Boat Recovery Limit". The fee is an ordinary coins requirement on the
+transport, checked like any other transport's items: within the currency
+threshold, from the coins carried, or after a bank visit from the bank when
+bank visits are on and the teleportation item mode counts the bank. Its label
+says so: "Recover boat (N gp), then sail skiff to X". Every sailing transport
+carries its boat and how to draw it (`Transport.getSailing`).
 
 These transports are built when the account refreshes. They join the transport
 graph like any teleport or boat ride. So the A* heuristic already sees across

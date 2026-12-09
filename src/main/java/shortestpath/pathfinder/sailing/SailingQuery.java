@@ -4,7 +4,6 @@ import java.util.*;
 import java.util.function.Function;
 import java.util.function.IntFunction;
 import java.util.function.ToIntFunction;
-import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import lombok.Value;
 import lombok.experimental.Accessors;
@@ -56,8 +55,6 @@ public final class SailingQuery
 	private final QueryTransports transports;
 	// The least cost of boarding at each land tile and sailing on to a target at sea, for the heuristic
 	private final Map<Integer, Integer> boardingBounds = new LinkedHashMap<>();
-	// How to draw each of this query's transports, on first ask
-	private final Map<Transport, Supplier<int[]>> drawings = new IdentityHashMap<>();
 	private long nanos;
 
 	private SailingQuery(CollisionMap map, PreparedSailingCapability sailing, int start, Set<Integer> targets)
@@ -81,9 +78,7 @@ public final class SailingQuery
 		SailingQuery query = new SailingQuery(map, sails ? capability : PreparedSailingCapability.NONE, start, targets);
 		if (sails)
 		{
-			for (Map.Entry<SailingVessel, Map<SailingMooring, Integer>> boat
-				: SailingTransports.boardings(capability.fleet(), capability.moorings(), query.stored).entrySet())
-				query.toTargets(boat.getKey(), boat.getValue());
+			capability.transports().boardings().forEach(query::toTargets);
 			SailingFleet.Aboard aboard = capability.fleet().aboard();
 			if (aboard != null) query.fromAboard(aboard);
 			query.landTargets.removeAll(query.seaTargets);
@@ -166,7 +161,8 @@ public final class SailingQuery
 		{
 			PathStep step = path.get(i);
 			Transport transport = step.getTransport();
-			int[] tiles = transport == null || transport.getType() != TransportType.SAILING ? null : draw(transport);
+			Transport.Sailing sailed = transport == null ? null : transport.getSailing();
+			int[] tiles = sailed == null || sailed.getTiles() == null ? null : sailed.getTiles().get();
 			if (tiles == null)
 			{
 				indices[i] = out.size();
@@ -197,14 +193,6 @@ public final class SailingQuery
 		return new Filled(out, indices);
 	}
 
-	private int[] draw(Transport transport)
-	{
-		SailingLegs.Leg leg = sailing.legs().leg(transport);
-		if (leg != null) return SailingLegs.tiles(leg);
-		Supplier<int[]> drawing = drawings.get(transport);
-		return drawing == null ? null : drawing.get();
-	}
-
 	// Each target at sea from the moorings this boat can be boarded at: sailed now from the nearest, which shows whether
 	// the boat can get there at all, and offered from each other at the least its trip could take, so a route never
 	// sails to a nearer one only to board again there. The search's estimate is hinted at each by that least
@@ -225,8 +213,8 @@ public final class SailingQuery
 				if (sailed.containsKey(mooring) || !mooring.fits(vessel) || castOff.length == 0) continue;
 				int least = SeaSearch.leastTicks(vessel, castOff, over), coins = boardings.get(mooring);
 				boardingBounds.merge(mooring.landTile(), SailingMooring.BOARD_TICKS + least, Math::min);
-				offer(coins, SailingMooring.BOARD_TICKS, least, most -> SeaSearch.sail(map, flags, vessel, castOff, over, most),
-					ticks -> boarding(vessel, mooring, target, ticks, coins));
+				offer(SailingMooring.BOARD_TICKS, least, most -> SeaSearch.sail(map, flags, vessel, castOff, over, most),
+					path -> boarding(vessel, mooring, target, path, coins));
 			}
 		}
 	}
@@ -236,18 +224,17 @@ public final class SailingQuery
 		SeaSearch.Path path)
 	{
 		if (path == null) return;
-		Transport transport = boarding(vessel, mooring, target, path.ticks, boardings.get(mooring));
-		add(transport, boardings.get(mooring), path);
+		Transport transport = boarding(vessel, mooring, target, path, boardings.get(mooring));
+		add(transport);
 		seaTargets.add(target);
 		boardingBounds.merge(mooring.landTile(), transport.getDuration(), Math::min);
 	}
 
-	// Boarding vessel at mooring, for coins, and sailing ticks to target at sea
-	private Transport boarding(SailingVessel vessel, SailingMooring mooring, int target, int ticks, int coins)
+	// Boarding vessel at mooring, for coins, and sailing path to target at sea
+	private Transport boarding(SailingVessel vessel, SailingMooring mooring, int target, SeaSearch.Path path, int coins)
 	{
-		return SailingTransports.withRecovery(new Transport.TransportBuilder().origin(mooring.landTile()).destination(target)
-			.type(TransportType.SAILING).duration(SailingMooring.BOARD_TICKS + ticks)
-			.displayInfo("Board " + SailingTransports.name(vessel) + " at " + mooring.name()).build(), coins);
+		return SailingTransports.transport(mooring.landTile(), target, SailingMooring.BOARD_TICKS + path.ticks,
+			"Board " + SailingTransports.name(vessel) + " at " + mooring.name(), vessel, () -> path.tiles, coins);
 	}
 
 	// Off the boat aboard: docked at any mooring, offered at the least the trip could take, or sailed straight to a target
@@ -264,17 +251,18 @@ public final class SailingQuery
 		{
 			int[] castOff = flags.castOff(mooring, vessel);
 			if (!mooring.fits(vessel) || castOff.length == 0) continue;
-			offer(0, SailingMooring.DISEMBARK_TICKS, SeaSearch.leastTicks(vessel, boat, castOff),
-				most -> SeaSearch.sail(map, flags, vessel, boat, castOff, most), ticks -> dock(mooring, ticks));
+			offer(SailingMooring.DISEMBARK_TICKS, SeaSearch.leastTicks(vessel, boat, castOff),
+				most -> SeaSearch.sail(map, flags, vessel, boat, castOff, most), path -> dock(vessel, mooring, path));
 		}
 		toTargetsFrom(vessel, start, boat);
 	}
 
-	// Docking at mooring from the boat at the start, after sailing ticks
-	private Transport dock(SailingMooring mooring, int ticks)
+	// Docking vessel at mooring from the start, after sailing path there, or straight away with none
+	private Transport dock(SailingVessel vessel, SailingMooring mooring, SeaSearch.Path path)
 	{
-		return new Transport.TransportBuilder().origin(start).destination(mooring.landTile()).type(TransportType.SAILING)
-			.duration(ticks + SailingMooring.DISEMBARK_TICKS).displayInfo("Dock at " + mooring.name()).build();
+		return SailingTransports.transport(start, mooring.landTile(),
+			(path == null ? 0 : path.ticks) + SailingMooring.DISEMBARK_TICKS, "Dock at " + mooring.name(), vessel,
+			path == null ? null : () -> path.tiles, 0);
 	}
 
 	// Aboard a boat still at its mooring, as if just boarded there: docking again, or a stored leg on
@@ -287,18 +275,8 @@ public final class SailingQuery
 			if (here == null || Tiles.distance(boat, mooring.berthTile()) < Tiles.distance(boat, here.berthTile())) here = mooring;
 		}
 		if (here == null) return;
-		add(dock(here, 0), 0);
-		for (SailingMooring to : sailing.moorings())
-		{
-			if (to == here || !to.fits(vessel)) continue;
-			SailingLegs.Leg leg = stored.leg(vessel, here, to);
-			if (leg == null) continue;
-			Transport transport = new Transport.TransportBuilder().origin(boat).destination(to.landTile())
-				.type(TransportType.SAILING).duration(SailingLegs.ticks(leg, vessel) + SailingMooring.DISEMBARK_TICKS)
-				.displayInfo("Sail " + SailingTransports.name(vessel) + " to " + to.name()).build();
-			add(transport, 0);
-			drawings.put(transport, () -> SailingLegs.tiles(leg));
-		}
+		add(dock(vessel, here, null));
+		SailingTransports.legs(vessel, here, sailing.moorings(), stored, boat, 0, 0).forEach(this::add);
 		toTargetsFrom(vessel, boat, flags.castOff(here, vessel));
 	}
 
@@ -309,42 +287,31 @@ public final class SailingQuery
 		{
 			SeaSearch.Path path = SeaSearch.sail(map, flags, vessel, from, over(vessel, target));
 			if (path == null) continue;
-			add(new Transport.TransportBuilder().origin(boat).destination(target).type(TransportType.SAILING)
-				.duration(path.ticks).displayInfo("Sail " + SailingTransports.name(vessel) + " to the target").build(), 0, path);
+			add(SailingTransports.transport(boat, target, path.ticks, "Sail " + SailingTransports.name(vessel) + " to the target",
+				vessel, () -> path.tiles, 0));
 			seaTargets.add(target);
 		}
 	}
 
-	// A transport needing coins only in the layer that has them: carried, or after a bank visit
-	private void add(Transport transport, int coins)
+	// A transport in each bank layer that has its items, such as a shipwright's fee
+	private void add(Transport transport)
 	{
-		if (coins <= sailing.fleet().carriedCoins()) transports.add(BankVisitState.CARRIED, transport);
-		transports.add(BankVisitState.BANKED, transport);
+		for (BankVisitState banked : BankVisitState.values())
+			if (sailing.usable().test(transport, banked)) transports.add(banked, transport);
 	}
 
-	// As add, drawn along path
-	private void add(Transport transport, int coins, SeaSearch.Path path)
-	{
-		add(transport, coins);
-		drawings.put(transport, () -> path.tiles);
-	}
-
-	// A trip needing coins, offered as add adds, at least ticks at sea plus fixed ticks around it: worked out by
-	// sailing (sail, given the most ticks at sea that can matter), made into a transport (transport, given the ticks
-	// sailed) and drawn along the way
-	private void offer(int coins, int fixed, int least, IntFunction<SeaSearch.Path> sail, IntFunction<Transport> transport)
+	// A trip offered as add adds, at least ticks at sea plus fixed ticks around it: worked out by sailing (sail, given
+	// the most ticks at sea that can matter) and made into a transport (trip)
+	private void offer(int fixed, int least, IntFunction<SeaSearch.Path> sail, Function<SeaSearch.Path, Transport> trip)
 	{
 		IntFunction<Transport> workOut = most ->
 		{
 			SeaSearch.Path path = sail.apply(most == Integer.MAX_VALUE ? most : most - fixed);
-			if (path == null) return null;
-			Transport sailed = transport.apply(path.ticks);
-			drawings.put(sailed, () -> path.tiles);
-			return sailed;
+			return path == null ? null : trip.apply(path);
 		};
-		Transport atLeast = transport.apply(least);
-		if (coins <= sailing.fleet().carriedCoins()) transports.offer(BankVisitState.CARRIED, atLeast, workOut);
-		transports.offer(BankVisitState.BANKED, atLeast, workOut);
+		Transport atLeast = trip.apply(new SeaSearch.Path(new int[0], least));
+		for (BankVisitState banked : BankVisitState.values())
+			if (sailing.usable().test(atLeast, banked)) transports.offer(banked, atLeast, workOut);
 	}
 
 	// The water near target the boat can be on with its hull over it

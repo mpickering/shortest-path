@@ -17,7 +17,7 @@ import shortestpath.sailing.*;
 public final class SailingFleet
 {
 	/** No boats: routes walk. */
-	public static final SailingFleet NONE = new SailingFleet(List.of(), null, Integer.MAX_VALUE);
+	public static final SailingFleet NONE = new SailingFleet(List.of(), null);
 
 	/** {@link Boat#boardingCost} for a mooring the boat can't be boarded at. */
 	public static final int UNAVAILABLE = -1;
@@ -89,37 +89,32 @@ public final class SailingFleet
 	private final List<Boat> boats;
 	/** The boat the player is aboard, or {@code null}. */
 	private final Aboard aboard;
-	/** The coins the player carries, which pay for a recovery without a bank visit. */
-	private final int carriedCoins;
-
-	public SailingFleet(List<Boat> boats, Aboard aboard, int carriedCoins)
+	public SailingFleet(List<Boat> boats, Aboard aboard)
 	{
 		this.boats = List.copyOf(boats);
 		this.aboard = aboard;
-		this.carriedCoins = carriedCoins;
 	}
 
 	/** Aboard {@code aboard}, with no other boats. */
 	public static SailingFleet aboard(Aboard aboard)
 	{
-		return new SailingFleet(List.of(), aboard, Integer.MAX_VALUE);
+		return new SailingFleet(List.of(), aboard);
 	}
 
 	/** This fleet with the player on foot: no boat aboard. */
 	public SailingFleet ashore()
 	{
-		return aboard == null ? this : new SailingFleet(boats, null, carriedCoins);
+		return aboard == null ? this : new SailingFleet(boats, null);
 	}
 
 	/**
 	 * The player's boats from {@code state}: each boat they own moored at its dock, with its own parts and its hull's
 	 * base speed, and the boat they are aboard, if any, which is then not at its dock.
 	 *
-	 * @param recoveryLimit the most coins a route may spend having a shipwright bring a boat
-	 * @param coinsOwned    the coins the player has, carried and banked: a recovery can cost no more
-	 * @param coinsCarried  the coins the player carries: a dearer recovery needs a bank visit first
+	 * @param recoveryLimit the most coins a route may spend having a shipwright bring a boat; whether the player has
+	 *                      them, carried or banked, is checked like any transport's items
 	 */
-	public static SailingFleet of(SailingState state, int recoveryLimit, long coinsOwned, int coinsCarried)
+	public static SailingFleet of(SailingState state, int recoveryLimit)
 	{
 		List<SailingFleet.Boat> boats = new ArrayList<>();
 		for (SailingBoat boat : state.getBoats())
@@ -128,10 +123,10 @@ public final class SailingFleet
 			if (kind == null || boat.getSlot() == state.getBoardedSlot()) continue;
 			SailingVessel vessel = SailingVessel.of(kind, BoatSpeed.orEstimate(boat.getBaseSpeed())).withAreas(boat.getSeaAreas());
 			int cost = boat.getRecoveryCost();
-			boolean recoverable = cost > 0 && cost <= recoveryLimit && cost <= coinsOwned;
+			boolean recoverable = cost > 0 && cost <= recoveryLimit;
 			boats.add(SailingFleet.Boat.at(vessel, boat.getDock(), recoverable ? cost : SailingFleet.UNAVAILABLE));
 		}
-		return new SailingFleet(boats, aboardIn(state), coinsCarried);
+		return new SailingFleet(boats, aboardIn(state));
 	}
 
 	/**

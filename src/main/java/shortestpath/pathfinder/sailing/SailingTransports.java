@@ -1,80 +1,34 @@
 package shortestpath.pathfinder.sailing;
 
 import java.util.*;
+import java.util.function.Supplier;
 import net.runelite.api.gameval.ItemID;
 import shortestpath.pathfinder.PathStep;
 import shortestpath.requirement.model.*;
 import shortestpath.transport.*;
 
 /**
- * Sailing between moorings as ordinary transports: one from a mooring's land tile to another's for each different boat
- * of the fleet that can be boarded there and has a stored leg ({@link SailingLegs}) between them, costing boarding, the
- * leg and docking. A boat a shipwright must bring needs the fee in coins, like any transport's items. Each transport
- * keeps its leg, for drawing.
+ * Sailing between moorings as ordinary transports: one from a mooring's land tile to another's for each boat of the
+ * fleet that can be boarded there and has a stored leg ({@link SailingLegs}) between them, costing boarding, the leg
+ * and docking. Every sailing transport is made by {@link #transport}: it carries its boat and how to draw it
+ * ({@link Transport#getSailing}), and a boat a shipwright must bring needs the fee in coins, like any transport's items.
  */
 public final class SailingTransports
 {
-	public static final SailingTransports NONE = new SailingTransports(Map.of(), Map.of());
+	public static final SailingTransports NONE = new SailingTransports(List.of(), Map.of());
 
-	private final Map<Transport, SailingLegs.Leg> legs;
-	// The shipwright's fee each needs, for those that need one
-	private final Map<Transport, Integer> fees;
-	// The legs by what their transport is: a route may carry an equal transport from an earlier refresh, as the search
-	// keeps its prepared graph while the account's transports are unchanged
-	private final Map<String, SailingLegs.Leg> byKey = new HashMap<>();
+	private final List<Transport> all;
+	private final Map<SailingVessel, Map<SailingMooring, Integer>> boardings;
 
-	private SailingTransports(Map<Transport, SailingLegs.Leg> legs, Map<Transport, Integer> fees)
+	private SailingTransports(List<Transport> all, Map<SailingVessel, Map<SailingMooring, Integer>> boardings)
 	{
-		this.legs = legs;
-		this.fees = fees;
-		legs.forEach((transport, leg) -> byKey.put(key(transport), leg));
-	}
-
-	private static String key(Transport transport)
-	{
-		return transport.getOrigin() + ":" + transport.getDestination() + ":" + transport.getDuration() + ":"
-			+ transport.getDisplayInfo();
+		this.all = all;
+		this.boardings = boardings;
 	}
 
 	public static SailingTransports of(SailingFleet fleet, Collection<SailingMooring> moorings, SailingLegs stored)
 	{
 		if (fleet.boats().isEmpty() || !stored.present()) return NONE;
-		Map<Transport, SailingLegs.Leg> legs = new IdentityHashMap<>();
-		Map<Transport, Integer> fees = new IdentityHashMap<>();
-		Set<String> keys = new HashSet<>();
-		for (Map.Entry<SailingVessel, Map<SailingMooring, Integer>> boat : boardings(fleet, moorings, stored).entrySet())
-		{
-			SailingVessel vessel = boat.getKey();
-			for (Map.Entry<SailingMooring, Integer> from : boat.getValue().entrySet())
-			{
-				for (SailingMooring to : moorings)
-				{
-					if (to == from.getKey() || !to.fits(vessel)) continue;
-					SailingLegs.Leg leg = stored.leg(vessel, from.getKey(), to);
-					if (leg == null) continue;
-					Transport transport = new Transport.TransportBuilder().origin(from.getKey().landTile())
-						.destination(to.landTile()).type(TransportType.SAILING)
-						.duration(SailingMooring.BOARD_TICKS + SailingLegs.ticks(leg, vessel) + SailingMooring.DISEMBARK_TICKS)
-						.displayInfo("Sail " + name(vessel) + " to " + to.name()).build();
-					Transport offered = withRecovery(transport, from.getValue());
-					// Two boats can give equal transports, which the search can't tell apart: keep one, so a transport
-					// from an earlier refresh finds its own leg
-					if (!keys.add(key(offered))) continue;
-					legs.put(offered, leg);
-					if (from.getValue() > 0) fees.put(offered, from.getValue());
-				}
-			}
-		}
-		return new SailingTransports(legs, fees);
-	}
-
-	/**
-	 * For each different boat, the moorings it can be boarded at with the fewest coins to do so: 0 where one is moored,
-	 * else a shipwright's fee.
-	 */
-	static Map<SailingVessel, Map<SailingMooring, Integer>> boardings(SailingFleet fleet, Collection<SailingMooring> moorings,
-		SailingLegs stored)
-	{
 		Map<SailingVessel, Map<SailingMooring, Integer>> boardings = new LinkedHashMap<>();
 		for (SailingFleet.Boat boat : fleet.boats())
 		{
@@ -85,25 +39,57 @@ public final class SailingTransports
 					.merge(mooring, boat.boardingCost(mooring), Math::min);
 			}
 		}
-		return boardings;
+		List<Transport> all = new ArrayList<>();
+		boardings.forEach((vessel, from) -> from.forEach((mooring, coins) ->
+			all.addAll(legs(vessel, mooring, moorings, stored, mooring.landTile(), SailingMooring.BOARD_TICKS, coins))));
+		return new SailingTransports(all, boardings);
+	}
+
+	/**
+	 * Sailing {@code vessel}'s stored legs from {@code from} to every other of {@code moorings} it fits, as transports from
+	 * {@code origin} that take {@code before} ticks first and need {@code coins}.
+	 */
+	static List<Transport> legs(SailingVessel vessel, SailingMooring from, Collection<SailingMooring> moorings,
+		SailingLegs stored, int origin, int before, int coins)
+	{
+		List<Transport> legs = new ArrayList<>();
+		for (SailingMooring to : moorings)
+		{
+			SailingLegs.Leg leg = to == from || !to.fits(vessel) ? null : stored.leg(vessel, from, to);
+			if (leg == null) continue;
+			legs.add(transport(origin, to.landTile(), before + SailingLegs.ticks(leg, vessel) + SailingMooring.DISEMBARK_TICKS,
+				"Sail " + name(vessel) + " to " + to.name(), vessel, () -> SailingLegs.tiles(leg), coins));
+		}
+		return legs;
+	}
+
+	/**
+	 * A sailing transport taking {@code ticks}, shown as {@code info}, sailing {@code vessel} along {@code tiles} (null if
+	 * nothing is drawn). A boat a shipwright must first bring ({@code coins} above 0) needs the coins, and says so.
+	 */
+	static Transport transport(int origin, int destination, int ticks, String info, SailingVessel vessel,
+		Supplier<int[]> tiles, int coins)
+	{
+		Transport.TransportBuilder builder = new Transport.TransportBuilder().origin(origin).destination(destination)
+			.type(TransportType.SAILING).duration(ticks).sailing(new Transport.Sailing(name(vessel), tiles))
+			.displayInfo(coins > 0 ? "Recover boat (" + coins + " gp), then " + info : info);
+		if (coins > 0)
+			builder.itemRequirements(new TransportItems(List.of(new ItemRequirement(new int[] {ItemID.COINS}, null, null, coins))));
+		return builder.build();
 	}
 
 	public Collection<Transport> all()
 	{
-		return legs.keySet();
+		return all;
 	}
 
-	/** The coins a shipwright asks before {@code transport} can be taken: 0 for a boat moored there. */
-	public int fee(Transport transport)
+	/**
+	 * For each different boat, the moorings it can be boarded at with the fewest coins to do so: 0 where one is moored,
+	 * else a shipwright's fee.
+	 */
+	Map<SailingVessel, Map<SailingMooring, Integer>> boardings()
 	{
-		return fees.getOrDefault(transport, 0);
-	}
-
-	/** The stored leg {@code transport} sails, or null if it is no transport of these. */
-	SailingLegs.Leg leg(Transport transport)
-	{
-		SailingLegs.Leg leg = legs.get(transport);
-		return leg != null || transport.getType() != TransportType.SAILING ? leg : byKey.get(key(transport));
+		return boardings;
 	}
 
 	public static String name(SailingVessel vessel)
@@ -123,22 +109,8 @@ public final class SailingTransports
 			int landing = i + 1;
 			while (landing < path.size() && path.get(landing).isSailing()) landing++;
 			transport = landing < path.size() ? path.get(landing).getTransport() : null;
-			if (transport == null || transport.getType() != TransportType.SAILING
-				|| transport.getOrigin() != path.get(i).getPackedPosition()) return false;
+			if (transport == null || transport.getOrigin() != path.get(i).getPackedPosition()) return false;
 		}
-		return transport.getDisplayInfo() != null && transport.getDisplayInfo().contains(" " + name(vessel) + " ");
-	}
-
-	/**
-	 * {@code transport} for a boat a shipwright must first bring to the mooring for {@code cost} coins: it then needs
-	 * the coins, and says so. Unchanged for a boat already moored there ({@code cost} 0).
-	 */
-	static Transport withRecovery(Transport transport, int cost)
-	{
-		if (cost <= 0) return transport;
-		return transport.withItemRequirements(TransportItems.merge(
-			transport.getItemRequirements(), new TransportItems(List.of(
-				new ItemRequirement(new int[]{ItemID.COINS}, null, null, cost)))))
-			.withDisplayInfo("Recover boat (" + cost + " gp), then " + transport.getDisplayInfo());
+		return transport.getSailing() != null && transport.getSailing().getBoat().equals(name(vessel));
 	}
 }

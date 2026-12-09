@@ -4,7 +4,6 @@ import java.util.*;
 
 import lombok.Getter;
 import net.runelite.api.*;
-import net.runelite.api.gameval.ItemID;
 import net.runelite.api.gameval.VarbitID;
 import shortestpath.requirement.model.*;
 import shortestpath.poh.*;
@@ -391,7 +390,8 @@ public class PathfinderConfig
 		{
 			return PreparedSailingCapability.NONE;
 		}
-		return new PreparedSailingCapability(fleet, usableMoorings(), sailingTransports);
+		TransportEligibility items = getEligibility();
+		return new PreparedSailingCapability(fleet, usableMoorings(), sailingTransports, items::usable);
 	}
 
 	// The requirements of the banks and the moorings, whose quests and vars no transport may declare
@@ -428,10 +428,7 @@ public class PathfinderConfig
 		{
 			return SailingFleet.NONE;
 		}
-		int carried = heldItems.carried().getOrDefault(ItemID.COINS, 0);
-		long owned = (long) carried + OwnedItems.collect(itemState.getBank()).getOrDefault(ItemID.COINS, 0);
-		return SailingFleet.of(sailing.getState(), Math.min(boatRecoveryThreshold, currencyThreshold), owned,
-			carried);
+		return SailingFleet.of(sailing.getState(), boatRecoveryThreshold);
 	}
 
 	public boolean hasDestination(String destinationType)
@@ -861,12 +858,11 @@ public class PathfinderConfig
 			: SailingTransports.of(fleet, usableMoorings(), SeaFlags.of(getMap()).legs());
 		TransportAvailability.Builder withoutBank = new TransportAvailability.Builder(allTransports.length);
 		TransportAvailability.Builder withBank = new TransportAvailability.Builder(allTransports.length);
-		// Sailing between moorings: a shipwright's fee is paid from the coins carried, or from the bank after a visit
-		// (the fleet only offers recoveries the coins owned cover)
+		// Sailing between moorings: a shipwright's fee is coins, had or not like any transport's items
 		for (Transport transport : sailingTransports.all())
 		{
-			if (sailingTransports.fee(transport) <= fleet.carriedCoins()) withoutBank.add(transport);
-			withBank.add(transport);
+			if (eligibility.usable(transport, BankVisitState.CARRIED)) withoutBank.add(transport);
+			if (eligibility.usable(transport, BankVisitState.BANKED)) withBank.add(transport);
 		}
 		for (Transport transport : allTransports)
 		{

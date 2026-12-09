@@ -70,12 +70,12 @@ public class OwnedBoatsTest
 		SailingVessel vessel = SailingVessel.of(SailingVessel.Kind.RAFT, 128);
 		SailingMooring mooring = mooring("Catherby");
 		SailingFleet fleet = new SailingFleet(List.of(SailingFleet.Boat.at(vessel, -1, 4125)),
-			new SailingFleet.Aboard(0, vessel), 1000);
-		PreparedSailingCapability onFoot = new PreparedSailingCapability(fleet, List.of(mooring), SailingTransports.NONE).onFoot();
+			new SailingFleet.Aboard(0, vessel));
+		PreparedSailingCapability onFoot = new PreparedSailingCapability(fleet, List.of(mooring), SailingTransports.NONE,
+			(transport, banked) -> true).onFoot();
 
 		assertTrue(onFoot.fleet().aboard() == null);
 		assertEquals(4125, onFoot.fleet().boats().get(0).boardingCost(mooring));
-		assertEquals(1000, onFoot.fleet().carriedCoins());
 	}
 
 	@Test
@@ -171,10 +171,12 @@ public class OwnedBoatsTest
 	@Test
 	public void recoveryRequiresEnoughCoinsAndAKnownFee()
 	{
+		// A fee the coins carried don't cover is like any transport's items: not offered
 		recoverableSkiff(4124);
 		config.set("boatRecoveryThreshold", 4125);
 		pathfinderConfig.refresh();
-		assertFalse(canBoardAt("Port Roberts"));
+		assertFalse(boardedAt(BankVisitState.CARRIED).contains("Port Roberts"));
+		assertFalse(boardedAt(BankVisitState.BANKED).contains("Port Roberts"));
 
 		when(client.getDBTableField(DBTableID.SailingBoat.Row.SAILING_BOAT_SKIFF,
 			DBTableID.SailingBoat.COL_RETRIEVAL_COST, 0)).thenReturn(null);
@@ -195,8 +197,14 @@ public class OwnedBoatsTest
 		items.onContainerChanged(InventoryID.BANK, bank);
 		pathfinderConfig.setItemStateService(items);
 		pathfinderConfig.refresh();
-		assertTrue(canBoardAt("Port Roberts"));
 		assertFalse("a recovery turns no bank visits on", pathfinderConfig.prepareAStarRoutingAccount(true).bankPathEnabled());
+		// Coins in the bank pay as any transport's items do: with bank visits on, in a mode that counts the bank
+		assertFalse(boardedAt(BankVisitState.CARRIED).contains("Port Roberts"));
+		assertFalse(boardedAt(BankVisitState.BANKED).contains("Port Roberts"));
+
+		config.set("includeBankPath", true);
+		config.set("useTeleportationItems", TeleportationItem.INVENTORY_AND_BANK);
+		pathfinderConfig.refresh();
 		assertFalse(boardedAt(BankVisitState.CARRIED).contains("Port Roberts"));
 		assertTrue(boardedAt(BankVisitState.BANKED).contains("Port Roberts"));
 
@@ -208,10 +216,6 @@ public class OwnedBoatsTest
 		coins(4125);
 		pathfinderConfig.refresh();
 		assertTrue(boardedAt(BankVisitState.CARRIED).contains("Port Roberts"));
-
-		coins(Integer.MAX_VALUE);
-		pathfinderConfig.refresh();
-		assertTrue(boardedAt(BankVisitState.BANKED).contains("Port Roberts"));
 	}
 
 	@Test
@@ -258,7 +262,7 @@ public class OwnedBoatsTest
 		SailingVessel skiff = SailingVessel.of(SailingVessel.Kind.SKIFF, 256);
 		SailingMooring catherby = mooring("Catherby");
 		SailingFleet fleet = new SailingFleet(List.of(SailingFleet.Boat.at(skiff, -1, 500),
-			SailingFleet.Boat.at(skiff, catherby.dock(), 500), SailingFleet.Boat.at(skiff, -1, 100)), null, 0);
+			SailingFleet.Boat.at(skiff, catherby.dock(), 500), SailingFleet.Boat.at(skiff, -1, 100)), null);
 		pathfinderConfig.refresh();
 		// The skiff moored at Catherby is boarded there for free, whatever the others cost to bring
 		boolean freeFromCatherby = false;

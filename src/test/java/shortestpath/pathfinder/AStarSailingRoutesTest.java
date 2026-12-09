@@ -17,9 +17,13 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import net.runelite.api.Client;
 import net.runelite.api.GameState;
+import net.runelite.api.Item;
+import net.runelite.api.ItemContainer;
 import net.runelite.api.QuestState;
 import net.runelite.api.Skill;
 import net.runelite.api.gameval.DBTableID;
+import net.runelite.api.gameval.InventoryID;
+import net.runelite.api.gameval.ItemID;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import shortestpath.TestShortestPathConfig;
@@ -80,9 +84,10 @@ public class AStarSailingRoutesTest
 	public void aRecoveryNotCoveredByCarriedCoinsVisitsABankFirst()
 	{
 		SailingVessel raft = SailingVessel.of(SailingVessel.Kind.RAFT, 256);
-		AStarPathfinder needsBank = search(recoveredFor(raft, 4125, 0), 99, QuestState.FINISHED, true, PORT_SARIM_DOCK,
+		AStarPathfinder needsBank = search(recoveredFor(raft, 4125), 0, 99, QuestState.FINISHED, true, PORT_SARIM_DOCK,
 			MUDSKIPPER_DIVE);
-		AStarPathfinder carried = search(recoveredFor(raft, 4125, 4125), 99, PORT_SARIM_DOCK, MUDSKIPPER_DIVE);
+		AStarPathfinder carried = search(recoveredFor(raft, 4125), 4125, 99, QuestState.FINISHED, false, PORT_SARIM_DOCK,
+			MUDSKIPPER_DIVE);
 		assertTrue(carried.getResult().isReached());
 		assertTrue(needsBank.getResult().isReached());
 		List<PathStep> withBank = needsBank.getPath();
@@ -90,7 +95,8 @@ public class AStarSailingRoutesTest
 		assertTrue(carried.getPath().stream().allMatch(step -> step.getBankVisitState() == shortestpath.pathfinder.BankVisitState.CARRIED));
 		assertTrue(needsBank.getResult().getPathCost() > carried.getResult().getPathCost());
 		// With bank visits off, the recovery is like any other transport whose items are in the bank: not taken
-		AStarPathfinder bankOff = search(recoveredFor(raft, 4125, 0), 99, PORT_SARIM_DOCK, MUDSKIPPER_DIVE);
+		AStarPathfinder bankOff = search(recoveredFor(raft, 4125), 0, 99, QuestState.FINISHED, false, PORT_SARIM_DOCK,
+			MUDSKIPPER_DIVE);
 		assertTrue(bankOff.getPath().stream().allMatch(step -> step.getBankVisitState() == shortestpath.pathfinder.BankVisitState.CARRIED));
 		assertTrue(bankOff.getPath().stream().noneMatch(step -> step.getTransport() != null
 			&& step.getTransport().getDisplayInfo() != null && step.getTransport().getDisplayInfo().startsWith("Recover")));
@@ -201,8 +207,8 @@ public class AStarSailingRoutesTest
 	public void recoveryHintForASeaTargetIsAttachedAtTheDock()
 	{
 		SailingVessel raft = SailingVessel.of(SailingVessel.Kind.RAFT, 256);
-		SailingFleet fleet = recoveredFor(raft, 4125, 4125);
-		AStarPathfinder sailing = search(fleet, 99, PORT_SARIM_DOCK, MUDSKIPPER_DIVE);
+		AStarPathfinder sailing = search(recoveredFor(raft, 4125), 4125, 99, QuestState.FINISHED, false, PORT_SARIM_DOCK,
+			MUDSKIPPER_DIVE);
 		assertTrue(sailing.getResult().isReached());
 		List<PathStep> path = sailing.getPath();
 		int boarding = transportIndex(path);
@@ -365,20 +371,19 @@ public class AStarSailingRoutesTest
 	{
 		List<SailingFleet.Boat> boats = new ArrayList<>();
 		for (SailingVessel vessel : vessels) boats.add(SailingFleet.Boat.everywhere(vessel));
-		return new SailingFleet(boats, null, Integer.MAX_VALUE);
+		return new SailingFleet(boats, null);
 	}
 
 	// The boat moored at no known mooring: it can't be boarded anywhere
 	private static SailingFleet nowhere(SailingVessel vessel)
 	{
-		return new SailingFleet(List.of(SailingFleet.Boat.at(vessel, -1, SailingFleet.UNAVAILABLE)), null,
-			Integer.MAX_VALUE);
+		return new SailingFleet(List.of(SailingFleet.Boat.at(vessel, -1, SailingFleet.UNAVAILABLE)), null);
 	}
 
-	// The boat moored at no known mooring, which a shipwright brings for cost coins; the player carries carried
-	private static SailingFleet recoveredFor(SailingVessel vessel, int cost, int carried)
+	// The boat moored at no known mooring, which a shipwright brings for cost coins
+	private static SailingFleet recoveredFor(SailingVessel vessel, int cost)
 	{
-		return new SailingFleet(List.of(SailingFleet.Boat.at(vessel, -1, cost)), null, carried);
+		return new SailingFleet(List.of(SailingFleet.Boat.at(vessel, -1, cost)), null);
 	}
 
 	// Aboard a boat with every part, as the plugin takes the boat the player is on to be: only its hull limits it
@@ -526,7 +531,14 @@ public class AStarSailingRoutesTest
 	private static AStarPathfinder search(SailingFleet fleet, int levels, QuestState quests, boolean bankPath, int start,
 		int target)
 	{
-		PathfinderConfig config = config(fleet, levels, quests, bankPath);
+		return search(fleet, 0, levels, quests, bankPath, start, target);
+	}
+
+	// With carried coins in the inventory, and a recovery's 4125 in the bank
+	private static AStarPathfinder search(SailingFleet fleet, int carried, int levels, QuestState quests, boolean bankPath,
+		int start, int target)
+	{
+		PathfinderConfig config = config(fleet, carried, levels, quests, bankPath);
 		AStarPathfinder search = new AStarPathfinder(config, () -> routingStatic, null, start,
 			Targets.at(Set.of(target)), null, 1, config.prepareSailingCapability());
 		search.run();
@@ -534,16 +546,21 @@ public class AStarSailingRoutesTest
 		return search;
 	}
 
-	private static PathfinderConfig config(SailingFleet fleet, int levels, QuestState quests, boolean bankPath)
+	private static PathfinderConfig config(SailingFleet fleet, int carried, int levels, QuestState quests, boolean bankPath)
 	{
 		Client client = mock(Client.class);
+		ItemContainer inventory = mock(ItemContainer.class), bank = mock(ItemContainer.class);
+		when(inventory.getItems()).thenReturn(new Item[] {new Item(ItemID.COINS, carried)});
+		when(bank.getItems()).thenReturn(new Item[] {new Item(ItemID.COINS, 4125)});
+		when(client.getItemContainer(InventoryID.INV)).thenReturn(inventory);
 		when(client.getGameState()).thenReturn(GameState.LOGGED_IN);
 		when(client.getClientThread()).thenReturn(Thread.currentThread());
 		when(client.getDBTableRows(DBTableID.Quest.ID)).thenReturn(List.of());
 		when(client.getBoostedSkillLevel(any(Skill.class))).thenReturn(levels);
 		when(client.getRealSkillLevel(any(Skill.class))).thenReturn(levels);
 		TestShortestPathConfig settings = new TestShortestPathConfig();
-		settings.setUseTeleportationItemsValue(TeleportationItem.NONE);
+		// Bank visits pay with what the bank has only in a mode that counts it, as for any transport's items
+		settings.setUseTeleportationItemsValue(bankPath ? TeleportationItem.INVENTORY_AND_BANK : TeleportationItem.NONE);
 		settings.setCalculationCutoffValue(100);
 		settings.setIncludeBankPathValue(bankPath);
 		PathfinderConfig config = new TestPathfinderConfig(client, settings, quests, true, true)
@@ -554,6 +571,9 @@ public class AStarSailingRoutesTest
 				return fleet;
 			}
 		};
+		shortestpath.items.ItemStateService itemState = shortestpath.items.ItemStateTestServices.forTesting();
+		config.setItemStateService(itemState);
+		itemState.onContainerChanged(InventoryID.BANK, bank);
 		config.refresh();
 		return config;
 	}

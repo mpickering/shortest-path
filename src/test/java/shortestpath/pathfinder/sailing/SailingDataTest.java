@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -204,7 +205,7 @@ public class SailingDataTest
 		{
 			for (SailingVessel vessel : List.of(SailingVessel.of(kind, 192), SailingVessel.of(kind, 384).fullyFitted()))
 			{
-				Map<Long, Integer> edges = durations(SailingTransports.of(new SailingFleet(List.of(SailingFleet.Boat.everywhere(vessel)), null, Integer.MAX_VALUE), moorings, legs));
+				Map<Long, Integer> edges = durations(SailingTransports.of(new SailingFleet(List.of(SailingFleet.Boat.everywhere(vessel)), null), moorings, legs));
 				for (int i = 0; i < moorings.size(); i += 7)
 				{
 					for (int j = 3; j < moorings.size(); j += 11)
@@ -226,15 +227,19 @@ public class SailingDataTest
 	}
 
 	@Test
-	public void aLegIsFoundForAnEqualTransportFromAnEarlierRefresh()
+	public void aSailingTransportCarriesItsBoatAndHowToDrawIt()
 	{
-		// The search keeps its prepared graph across refreshes, so a route may carry the transport an earlier refresh made
+		// The search keeps its prepared graph across refreshes, so a route may carry a transport an earlier refresh made:
+		// it draws by what it carries, not by looking it up
 		SailingFleet fleet = new SailingFleet(List.of(SailingFleet.Boat.at(SailingVessel.of(SailingVessel.Kind.RAFT, 256),
-			mooring("Port Sarim").dock(), SailingFleet.UNAVAILABLE)), null, 0);
-		SailingTransports earlier = SailingTransports.of(fleet, SailingMoorings.all(), SeaFlags.of(MAP).legs());
-		SailingTransports now = SailingTransports.of(fleet, SailingMoorings.all(), SeaFlags.of(MAP).legs());
-		assertFalse(earlier.all().isEmpty());
-		for (Transport transport : earlier.all()) assertNotNull(now.leg(transport));
+			mooring("Port Sarim").dock(), SailingFleet.UNAVAILABLE)), null);
+		Collection<Transport> transports = SailingTransports.of(fleet, SailingMoorings.all(), SeaFlags.of(MAP).legs()).all();
+		assertFalse(transports.isEmpty());
+		for (Transport transport : transports)
+		{
+			assertEquals("raft", transport.getSailing().getBoat());
+			assertTrue(transport.getSailing().getTiles().get().length > 0);
+		}
 	}
 
 	@Test
@@ -243,7 +248,7 @@ public class SailingDataTest
 		SailingMooring sarim = mooring("Port Sarim"), pandemonium = mooring("The Pandemonium");
 		SailingVessel vessel = SailingVessel.of(SailingVessel.Kind.SKIFF, 256);
 		// Moored at the Pandemonium, brought to Port Sarim for 500 coins
-		SailingFleet fleet = new SailingFleet(List.of(SailingFleet.Boat.at(vessel, pandemonium.dock(), 500)), null, 100);
+		SailingFleet fleet = new SailingFleet(List.of(SailingFleet.Boat.at(vessel, pandemonium.dock(), 500)), null);
 		boolean fromSarim = false, fromPandemonium = false;
 		for (Transport transport : SailingTransports.of(fleet, SailingMoorings.all(), SeaFlags.of(MAP).legs()).all())
 		{
