@@ -305,12 +305,15 @@ public class SailingDataTest
 		SeaFlags flags = SeaFlags.of(MAP);
 		SailingVessel bare = SailingVessel.of(SailingVessel.Kind.SKIFF, BoatSpeed.FASTEST), fitted = bare.fullyFitted();
 		int[] portSarim = flags.castOff(mooring("Port Sarim"), fitted);
-		// Open water from Port Sarim to Port Tyras, around the south of the world
-		assertTrue(flags.connects(bare, portSarim, flags.castOff(mooring("Port Tyras"), fitted)));
-		// The Isafdar crate is in crystal-flecked water: only a boat with a crystal keel gets there
-		int[] crate = {WorldPointUtil.packWorldPoint(2161, 3203, 0)};
+		// Open water from Port Sarim round to Catherby
+		assertTrue(flags.connects(bare, portSarim, flags.castOff(mooring("Catherby"), fitted)));
+		// Port Tyras and the Isafdar crate are in crystal-flecked water: only a boat with a crystal keel gets there
+		int[] portTyras = flags.castOff(mooring("Port Tyras"), fitted), crate = {WorldPointUtil.packWorldPoint(2161, 3203, 0)};
+		SailingVessel keeled = bare.withAreas(Set.of(SeaArea.CRYSTALLINE));
+		assertFalse(flags.connects(bare, portSarim, portTyras));
 		assertFalse(flags.connects(bare, portSarim, crate));
-		assertTrue(flags.connects(bare.withAreas(Set.of(SeaArea.CRYSTALLINE)), portSarim, crate));
+		assertTrue(flags.connects(keeled, portSarim, portTyras));
+		assertTrue(flags.connects(keeled, portSarim, crate));
 	}
 
 	static SailingMooring mooring(String name)
