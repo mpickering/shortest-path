@@ -609,12 +609,14 @@ public class PathAnnotatorTest
 		when(itemState.getBank()).thenReturn(bank);
 		assertTrue(wired.isBankOpen());
 
-		List<PathStep> path = List.of(new PathStep(LANDING, BankVisitState.CARRIED));
+		PathStep approachesBank = new PathStep(LANDING, BankVisitState.CARRIED);
+		List<PathStep> path = List.of(approachesBank, new PathStep(LANDING, BankVisitState.BANKED));
 		BankPickupAnalysis analysis = new BankPickupAnalysis(
 			List.of(List.of(Map.of(954, 1L))), Set.of(954));
 		when(config.getBankPickup(path, 0, null)).thenReturn(analysis);
 
-		BankPickupResult result = wired.getBankPickup(path, 0, null);
+		assertNull(wired.getBankPickup(List.of(approachesBank), 0, null));
+		BankPickupResult result = wired.getBankPickup(path, 1, null);
 		assertNotNull(result);
 		assertEquals(Set.of(954), result.bankItemIds);
 		assertEquals("the raw pickup map is formatted into a phrase",

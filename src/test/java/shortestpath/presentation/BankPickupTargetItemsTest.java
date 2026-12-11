@@ -134,12 +134,15 @@ public class BankPickupTargetItemsTest
 	{
 		List<PathStep> path = List.of(new PathStep(NEXT_TILE, BankVisitState.CARRIED), new PathStep(BANK_TILE, BankVisitState.CARRIED),
 			new PathStep(BANK_TILE, BankVisitState.BANKED), new PathStep(NEXT_TILE, BankVisitState.BANKED));
-		assertFalse(BankPickupAnalysis.visitsBankAt(path, 0));
-		assertTrue(BankPickupAnalysis.visitsBankAt(path, 1));
-		assertTrue(BankPickupAnalysis.visitsBankAt(path, 2));
-		assertFalse(BankPickupAnalysis.visitsBankAt(path, 3));
-		assertTrue("a path that starts banked visits at its start",
-			BankPickupAnalysis.visitsBankAt(List.of(new PathStep(BANK_TILE, BankVisitState.BANKED)), 0));
+		assertEquals(-1, BankPickupAnalysis.bankVisitIndex(path, 0));
+		assertEquals(1, BankPickupAnalysis.bankVisitIndex(path, 1));
+		assertEquals(1, BankPickupAnalysis.bankVisitIndex(path, 2));
+		assertEquals(-1, BankPickupAnalysis.bankVisitIndex(path, 3));
+		assertEquals(0, BankPickupAnalysis.bankVisitIndex(List.of(path.get(2)), 0));
+
+		List<PathStep> teleportsFromBank = List.of(path.get(1), path.get(3));
+		assertEquals(0, BankPickupAnalysis.bankVisitIndex(teleportsFromBank, 0));
+		assertEquals(-1, BankPickupAnalysis.bankVisitIndex(teleportsFromBank, 1));
 	}
 
 	@Test

@@ -415,15 +415,13 @@ public class PathAnnotator
 		return pathfinderConfig == null ? null : pathfinderConfig.getEligibility();
 	}
 
-	/**
-	 * The bank-pickup projection for the active path — owned and cached by
-	 * the engine config; this facade bridges the attached config in.
-	 */
+	/** The route's pickup at a scheduled bank visit. */
 	public BankPickupResult getBankPickup(List<PathStep> path, int pathIndex, ActiveSearch search)
 	{
-		return pathfinderConfig == null
+		int visitIndex = BankPickupAnalysis.bankVisitIndex(path, pathIndex);
+		return pathfinderConfig == null || visitIndex < 0
 			? null
-			: BankPickupResult.format(client, pathfinderConfig.getBankPickup(path, pathIndex, search));
+			: BankPickupResult.format(client, pathfinderConfig.getBankPickup(path, visitIndex, search));
 	}
 
 	/** The bank destination tiles at which routing can record a bank visit. */

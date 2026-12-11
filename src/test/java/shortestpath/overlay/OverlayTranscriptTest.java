@@ -410,6 +410,11 @@ public class OverlayTranscriptTest
 		BankPickupRequirements.BankPickupResult pickup = BankPickupRequirements.BankPickupResult.format(
 			client, new BankPickupAnalysis(List.of(List.of(Map.of(4151, 2L))), Set.of(4151)));
 		when(annotator.getBankPickup(any(), anyInt(), any())).thenReturn(pickup);
+		int bank = packed(BASE + 20, BASE + 20);
+		int target = packed(BASE + 22, BASE + 20);
+		when(search.getPath()).thenReturn(List.of(new PathStep(bank, BankVisitState.CARRIED),
+			new PathStep(bank, BankVisitState.BANKED), new PathStep(target, BankVisitState.BANKED)));
+		when(search.getTargets()).thenReturn(Targets.at(Set.of(target)));
 		checkTileOverlay("info-bank-pickup");
 	}
 
@@ -449,10 +454,12 @@ public class OverlayTranscriptTest
 			new PathStep(bank, BankVisitState.BANKED), new PathStep(target, BankVisitState.BANKED));
 		BankPickupRequirements.BankPickupResult pickup = BankPickupRequirements.BankPickupResult.format(
 			client, new BankPickupAnalysis(List.of(List.of(Map.of(4151, 2L))), Set.of(4151)));
-		when(annotator.getBankPickup(any(), anyInt(), any())).thenAnswer(inv ->
-			BankPickupAnalysis.visitsBankAt(inv.getArgument(0), inv.getArgument(1)) ? pickup : null);
+		when(annotator.getBankPickup(any(), anyInt(), any())).thenReturn(pickup);
 
-		for (List<PathStep> route : List.of(path, path.subList(0, 2)))
+		PathStep approach = path.get(0);
+		List<PathStep> teleportsFromBank = List.of(approach, path.get(2));
+		List<PathStep> passesBank = List.of(approach, new PathStep(target, BankVisitState.CARRIED));
+		for (List<PathStep> route : List.of(path, path.subList(0, 2), teleportsFromBank, passesBank))
 		{
 			when(search.getPath()).thenReturn(route);
 			when(search.getTargets()).thenReturn(Targets.at(Set.of(route.get(route.size() - 1).getPackedPosition())));
@@ -461,7 +468,7 @@ public class OverlayTranscriptTest
 				new BufferedImage(800, 600, BufferedImage.TYPE_INT_ARGB).createGraphics(), transcript);
 			tileOverlay.render(graphics);
 			graphics.dispose();
-			org.junit.Assert.assertEquals("One pickup label and its shadow", 2,
+			org.junit.Assert.assertEquals(route == passesBank ? 0 : 2,
 				transcript.stream().filter(line -> line.contains("Pick up:")).count());
 		}
 	}

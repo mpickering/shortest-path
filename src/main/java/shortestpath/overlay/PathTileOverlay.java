@@ -600,7 +600,7 @@ public class PathTileOverlay extends Overlay
 		}
 
 		// Check if this is a bank step and items need to be picked up
-		if (drawBankPickupLabel(graphics, location, path, pathIndex, search))
+		if (drawBankPickupLabel(graphics, path, pathIndex, search))
 		{
 			return;
 		}
@@ -681,24 +681,25 @@ public class PathTileOverlay extends Overlay
 	}
 
 	// Returns true when the pickup label suppressed the default transport hints.
-	private boolean drawBankPickupLabel(Graphics2D graphics, int location, List<PathStep> path,
-		int pathIndex, ActiveSearch search)
+	private boolean drawBankPickupLabel(Graphics2D graphics, List<PathStep> path, int pathIndex, ActiveSearch search)
 	{
+		int visitIndex = BankPickupAnalysis.bankVisitIndex(path, pathIndex);
+		if (visitIndex < 0)
+		{
+			return false;
+		}
+
 		BankPickupRequirements.BankPickupResult bankPickup = annotator.getBankPickup(path, pathIndex, search);
 		if (bankPickup == null || bankPickup.phrases.isEmpty())
 		{
 			return false;
 		}
 
-		// The step before banking draws the label, including when the route ends at the bank.
-		PathStep current = path.get(pathIndex);
-		boolean justBanked = pathIndex > 0 && current.getBankVisitState() == BankVisitState.BANKED
-			&& path.get(pathIndex - 1).getBankVisitState() == BankVisitState.CARRIED
-			&& path.get(pathIndex - 1).getPackedPosition() == current.getPackedPosition();
-		if (!justBanked)
+		if (pathIndex == visitIndex)
 		{
 			String pickupText = "Pick up: " + String.join(", ", bankPickup.phrases);
-			playerTileLabelOffset = drawLabelAtPackedLocation(graphics, location, pickupText, playerTileLabelOffset);
+			playerTileLabelOffset = drawLabelAtPackedLocation(graphics,
+				path.get(visitIndex).getPackedPosition(), pickupText, playerTileLabelOffset);
 		}
 
 		// By default, bank pickup info replaces the default transport hint text;

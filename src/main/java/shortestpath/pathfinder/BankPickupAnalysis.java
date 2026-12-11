@@ -177,7 +177,7 @@ public class BankPickupAnalysis
 			}
 		}
 
-		if (targetItems != null && visitsBankAt(path, pathIndex))
+		if (targetItems != null && bankVisitIndex(path, pathIndex) >= 0)
 		{
 			TransportEligibility.BankPickupPlan targetPlan = eligibility.targetPickupPlan(targetItems);
 			for (Map.Entry<Integer, Long> entry : targetPlan.items.entrySet())
@@ -194,17 +194,32 @@ public class BankPickupAnalysis
 		return new BankPickupAnalysis(resultAlternatives, resultIds);
 	}
 
-	/**
-	 * Whether the path switches into its banked layer at step {@code index}: on the step before
-	 * the switch or the first banked step, which share the bank tile.
-	 */
-	public static boolean visitsBankAt(List<PathStep> path, int index)
+	/** The pickup step for a bank visit, including its second step if it stays on the bank tile. */
+	public static int bankVisitIndex(List<PathStep> path, int index)
 	{
-		boolean banked = path.get(index).getBankVisitState() == BankVisitState.BANKED;
-		if (!banked)
+		if (path == null || index < 0 || index >= path.size())
 		{
-			return index + 1 < path.size() && path.get(index + 1).getBankVisitState() == BankVisitState.BANKED;
+			return -1;
 		}
-		return index == 0 || !(path.get(index - 1).getBankVisitState() == BankVisitState.BANKED);
+		PathStep step = path.get(index);
+		if (step.getBankVisitState() == BankVisitState.CARRIED)
+		{
+			return index + 1 < path.size() && path.get(index + 1).getBankVisitState() == BankVisitState.BANKED
+				? index : -1;
+		}
+		if (step.getBankVisitState() == BankVisitState.BANKED)
+		{
+			if (index == 0)
+			{
+				return index;
+			}
+			PathStep previous = path.get(index - 1);
+			if (previous.getBankVisitState() == BankVisitState.CARRIED
+				&& previous.getPackedPosition() == step.getPackedPosition())
+			{
+				return index - 1;
+			}
+		}
+		return -1;
 	}
 }
