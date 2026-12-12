@@ -119,12 +119,21 @@ public class SailingDataTest
 						int ticks = 0, facing = leg.heading;
 						for (int k = 1; k < tiles.length; k++)
 						{
+							int landing = SeaLinks.all().landing(tiles[k - 1], tiles[k]);
+							if (landing >= 0)
+							{
+								// Out of a sea link, facing any way
+								assertTrue(name + " link " + k, SeaLinks.all().allows(vessel, landing ^ 1));
+								ticks += SeaLinks.all().ticks(landing);
+								facing = -1;
+								continue;
+							}
 							int x = WorldPointUtil.unpackWorldX(tiles[k - 1]), y = WorldPointUtil.unpackWorldY(tiles[k - 1]);
 							int dx = WorldPointUtil.unpackWorldX(tiles[k]) - x, dy = WorldPointUtil.unpackWorldY(tiles[k]) - y;
 							int move = moves.indexOf(dx, dy);
 							assertTrue(name + " move " + k, move >= 0);
 							int heading = moves.heading(move), turn = Math.abs(heading - facing);
-							assertTrue(name + " move " + k, Math.min(turn, 16 - turn) <= moves.ticks(move));
+							assertTrue(name + " move " + k, facing < 0 || Math.min(turn, 16 - turn) <= moves.ticks(move));
 							ticks += moves.ticks(move);
 							facing = heading;
 							assertTrue(name + " move " + k, hull.canMove(MAP, x, y, 0, heading, dx, dy));

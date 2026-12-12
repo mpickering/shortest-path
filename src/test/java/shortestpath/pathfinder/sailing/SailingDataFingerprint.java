@@ -14,14 +14,15 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Names what the generated sailing data was made from: the collision map but for its sailing layer, the moorings, and
+ * Names what the generated sailing data was made from: the collision map but for its sailing layer, the moorings, the
+ * sea links, and
  * the version and settings of the legs' search. The generator writes it into the data, and a test fails when the
  * data's no longer matches; the plugin never reads it.
  */
 public final class SailingDataFingerprint
 {
 	// Bump when the sailing layer's rules change, so the data is made again
-	private static final int LAYER_VERSION = 4;
+	private static final int LAYER_VERSION = 5;
 
 	private SailingDataFingerprint()
 	{
@@ -57,6 +58,14 @@ public final class SailingDataFingerprint
 				.append(mooring.vessels()).append(mooring.requirements().getSkillLevels())
 				.append(mooring.requirements().getQuests()).append('\n');
 		}
+		SeaLinks links = SeaLinks.all();
+		for (int end = 0; end < links.ends(); end++)
+		{
+			data.append(links.name(end)).append(links.tile(end)).append(links.ticks(end)).append(links.needs(end));
+			for (SailingVessel.Kind kind : SailingVessel.Kind.values()) data.append(links.fits(kind, end) ? 'y' : 'n');
+			data.append('\n');
+		}
+		data.append(SeaLinks.REACH).append('\n');
 		// The ticks to board and dock are added to the stored legs when routing, so the data doesn't depend on them
 		data.append(SailingMooring.DOCKING_RANGE);
 		crc.update(data.toString().getBytes(StandardCharsets.UTF_8));

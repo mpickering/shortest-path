@@ -12,6 +12,10 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
  * Each tile is settled once and the boat turns freely between moves, a turn costing a
  * thousandth of a tick so that of equally quick ways the one with the fewest turns wins. It aims at the goal by the
  * ticks a straight line takes in open water, which is exact there, so the search stays close to the way it finds.
+ * <p>
+ * A boat near an end of a sea link it may take ({@link SeaLinks}) can take it to the other end. The aim allows for
+ * that: it is the least of the straight line and, for each link, the straight line to it, the link and the straight
+ * line on from its other end.
  */
 final class SeaSearch
 {
@@ -62,19 +66,99 @@ final class SeaSearch
 		SeaCells cells = SeaCells.of(flags, vessel);
 		int[] dist = cells.toward(to);
 		int least = Integer.MAX_VALUE;
-		// Less two cells' diagonals, as the tiles can be anywhere in their cells
+		// Less two cells' diagonals, as the tiles can be anywhere in their cells, and more for the ends of sea links
+		double slack = 2 * SeaCells.CELL * 1.415 + cells.linkSlack();
 		for (int tile : from)
-			least = Math.min(least, cells.ticks(dist, tile, vessel.moves().ticksPerTile(), SeaCells.OCTILE, 2 * SeaCells.CELL * 1.415));
+			least = Math.min(least, cells.ticks(dist, tile, vessel.moves().ticksPerTile(), SeaCells.OCTILE, slack));
 		return least == Integer.MAX_VALUE ? least : Math.max(straightTicks(vessel, from, to), least / PER_TICK);
 	}
 
-	// The fewest ticks in a line in open water from any of from to any of to
+	// The fewest ticks in a line in open water, or by lines to and from a sea link, from any of from to any of to
 	private static int straightTicks(SailingVessel vessel, int[] from, int[] to)
 	{
 		int[] box = box(to);
+		Shortcuts shortcuts = new Shortcuts(vessel, box);
 		int least = Integer.MAX_VALUE;
-		for (int tile : from) least = Math.min(least, openWater(vessel.moves(), box, tile));
+		for (int tile : from) least = Math.min(least, shortcuts.straight(tile));
 		return least / PER_TICK;
+	}
+
+	/**
+	 * The sea links that could make a way to a box quicker than a straight line in open water, for an aim that allows for
+	 * them: for each, the least ticks from taking it to the box, by straight lines and maybe more links (a way can take
+	 * several, as the cave out of Wyrmscraig Cavern and then two portals).
+	 */
+	private static final class Shortcuts
+	{
+		private final SailingMoves moves;
+		private final int[] box;
+		// The ends to take a link from, and the ticks on from there, the link's included
+		private final int[] ends, onward;
+		private final int count;
+
+		Shortcuts(SailingVessel vessel, int[] box)
+		{
+			this.moves = vessel.moves();
+			this.box = box;
+			SeaLinks links = SeaLinks.all();
+			int all = links.ends();
+			// Each end's least ticks on from taking its link, by Bellman-Ford over the few ends
+			int[] on = new int[all];
+			for (int end = 0; end < all; end++)
+			{
+				on[end] = links.allows(vessel, end) ? links.ticks(end) * PER_TICK + openWater(moves, box, links.tile(end ^ 1))
+					: Integer.MAX_VALUE;
+			}
+			for (boolean changed = true; changed; )
+			{
+				changed = false;
+				for (int end = 0; end < all; end++)
+				{
+					if (on[end] == Integer.MAX_VALUE) continue;
+					int landing = links.tile(end ^ 1);
+					for (int next = 0; next < all; next++)
+					{
+						if (next == (end ^ 1) || on[next] == Integer.MAX_VALUE) continue;
+						int via = links.ticks(end) * PER_TICK + openWater(moves, reach(links.tile(next)), landing) + on[next];
+						if (via >= on[end]) continue;
+						on[end] = via;
+						changed = true;
+					}
+				}
+			}
+			ends = new int[all];
+			onward = new int[all];
+			int n = 0;
+			for (int end = 0; end < all; end++)
+			{
+				// A link whose way on is no quicker than going straight from its end never helps
+				if (on[end] == Integer.MAX_VALUE || on[end] >= openWater(moves, box, links.tile(end))) continue;
+				ends[n] = end;
+				onward[n++] = on[end];
+			}
+			count = n;
+		}
+
+		// The least ticks, in thousandths, from tile to the box in a line, or by a line to a link and on from it
+		int straight(int tile)
+		{
+			int least = openWater(moves, box, tile);
+			if (count == 0) return least;
+			SeaLinks links = SeaLinks.all();
+			for (int k = 0; k < count; k++)
+			{
+				int[] near = reach(links.tile(ends[k]));
+				least = Math.min(least, openWater(moves, near, tile) + onward[k]);
+			}
+			return least;
+		}
+
+		// The box of tiles near enough an end to take its link
+		private static int[] reach(int end)
+		{
+			int x = WorldPointUtil.unpackWorldX(end), y = WorldPointUtil.unpackWorldY(end);
+			return new int[] {x - SeaLinks.REACH, y - SeaLinks.REACH, x + SeaLinks.REACH, y + SeaLinks.REACH};
+		}
 	}
 
 	// How much the search trusts its estimate over the cost so far, in the order it tries tiles: above 1 it presses on
@@ -121,8 +205,12 @@ final class SeaSearch
 		private final SeaCells cells;
 		private final int[] toGoal;
 		private final double perTile;
-		// Each tile's least cost so far, and the move that reached it at that cost (-1 for a start)
-		private final TileInts cost, via;
+		// Each tile's least cost so far, and the move that reached it at that cost (-1 for a start; past the moves, a sea
+		// link: the moves' count plus the end it came out at), and where a link was taken from to reach it
+		private final TileInts cost, via, linkedFrom;
+		private final Shortcuts shortcuts;
+		private final SeaLinks links = SeaLinks.all();
+		private final int[] landings = new int[links.ends()];
 
 		Search(CollisionMap map, SeaFlags flags, SailingVessel vessel, int[] box, SeaCells cells, int[] toGoal)
 		{
@@ -138,11 +226,13 @@ final class SeaSearch
 			this.box = box;
 			cost = new TileInts(map.regionExtent(), Integer.MAX_VALUE, 0);
 			via = new TileInts(map.regionExtent(), -1, -1);
+			linkedFrom = new TileInts(map.regionExtent(), -1, -1);
+			shortcuts = new Shortcuts(vessel, box);
 		}
 
 		int estimate(int tile)
 		{
-			int open = openWater(moves, box, tile);
+			int open = shortcuts.straight(tile);
 			if (cells == null) return open;
 			// Aimed close to the cells' distance, a cell's width under, so it heads round land; out of their reach, never
 			int aim = cells.ticks(toGoal, tile, perTile, 1, SeaCells.CELL);
@@ -166,7 +256,7 @@ final class SeaSearch
 				if (Arrays.binarySearch(goal, tile) >= 0) return path(tile);
 				if (++settled > MAX_TILES) return null;
 				int x = WorldPointUtil.unpackWorldX(tile), y = WorldPointUtil.unpackWorldY(tile);
-				int arrived = via.get(tile), facing = arrived < 0 ? -1 : moves.heading(arrived);
+				int arrived = via.get(tile), facing = arrived < 0 || arrived >= moves.size() ? -1 : moves.heading(arrived);
 				// In wide water the boat never needs to slow
 				int tried = flags.wide(vessel.kind(), x, y) ? fullMoves : moves.size();
 				for (int m = 0; m < tried; m++)
@@ -181,6 +271,18 @@ final class SeaSearch
 					if (!flags.wideAlong(vessel.kind(), x, y, dx, dy) && !hull.canMove(map, x, y, 0, heading, dx, dy)) continue;
 					cost.set(next, nextCost);
 					via.set(next, m);
+					open.push(nextCost + (int) (toGo * WEIGHT), nextCost, next);
+				}
+				for (int k = links.from(flags, vessel, x, y, landings) - 1; k >= 0; k--)
+				{
+					int end = landings[k], next = links.tile(end);
+					int nextCost = costSoFar + links.ticks(end) * PER_TICK;
+					if (nextCost >= cost.get(next)) continue;
+					int toGo = estimate(next);
+					if (nextCost + toGo > maxCost) continue;
+					cost.set(next, nextCost);
+					via.set(next, moves.size() + end);
+					linkedFrom.set(next, tile);
 					open.push(nextCost + (int) (toGo * WEIGHT), nextCost, next);
 				}
 			}
@@ -198,6 +300,15 @@ final class SeaSearch
 				int m = via.get(at);
 				if (m < 0 || m != after || Tiles.distance(at, back.get(back.size() - 1)) >= MAX_RUN) back.add(at);
 				if (m < 0) break;
+				if (m >= moves.size())
+				{
+					// Out of a sea link: both its ends are kept, so the way is drawn up to the link and on from it
+					ticks += links.ticks(m - moves.size());
+					after = m;
+					// The tile it was taken from is kept next, as its move differs from the link
+					at = linkedFrom.get(at);
+					continue;
+				}
 				ticks += moves.ticks(m);
 				after = m;
 				at = WorldPointUtil.packWorldPoint(WorldPointUtil.unpackWorldX(at) - moves.dx(m), WorldPointUtil.unpackWorldY(at) - moves.dy(m), 0);

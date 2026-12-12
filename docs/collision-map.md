@@ -141,12 +141,14 @@ per kind:
     byte  cast-off x, byte cast-off y              (relative to the berth, + DOCKING_RANGE)
     byte  first heading                            (0 south, 4 west, 8 north, 12 east)
     varint run count
-    varint run, repeated                           (ticks << 5 | slowed << 4 | heading)
+    varint run, repeated                           (ticks << 5 | slowed << 4 | heading;
+                                                    or 0, then the sea link end it comes out at)
 ```
 
 A pair of moorings can have several legs, one for each set of parts that
 changes the path. A run holds one heading, at full speed or slowed, for that
-many ticks. Replaying the runs from the cast-off tile gives the boat's tile
+many ticks. A run of 0 takes a sea link (`sailing/links.tsv`, `SeaLinks`): the
+varint after it, counted among the runs, is the end the boat comes out at. Replaying the runs from the cast-off tile gives the boat's tile
 after every move.
 
 Mooring ids are positions in `moorings.tsv`. So reordering, adding or removing

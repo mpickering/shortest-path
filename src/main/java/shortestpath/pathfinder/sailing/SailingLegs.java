@@ -19,7 +19,9 @@ import shortestpath.sailing.SeaArea;
  * Format: the number of kinds; per kind its ordinal and its number of legs; per leg the moorings' ids (a byte each),
  * its ticks (a short), the restricted areas it crosses (a byte, a bit per {@link SeaArea}), where it casts off relative
  * to the berth (a byte each for x and y, offset by {@link SailingMooring#DOCKING_RANGE}), its first heading (a byte),
- * then its number of runs and each run as {@code ticks << 5 | slowed << 4 | heading}, as varints.
+ * then its number of runs and each run as {@code ticks << 5 | slowed << 4 | heading}, as varints. A run of
+ * {@value #LINK} takes a sea link ({@link SeaLinks}): the varint after it, counted among the runs, is the end the boat
+ * comes out at.
  */
 public final class SailingLegs
 {
@@ -27,6 +29,8 @@ public final class SailingLegs
 	public static final String ENTRY = "legs";
 	private static final int HEADINGS = SailingMoves.HEADINGS, HEADING_MASK = HEADINGS - 1, SLOW_BIT = 1 << 4, TICKS_SHIFT = 5;
 	private static final Leg[] NONE = new Leg[0];
+	/** The run that takes a sea link; no move takes 0 ticks. */
+	public static final int LINK = 0;
 	// A tick weighs this many units of turning, as the search that sailed the legs weighed them
 	private static final int TURNING_PER_TICK = 4;
 	private static final SailingMoves FULL = SailingMoves.forSpeed(BoatSpeed.tilesPerTick(BoatSpeed.FASTEST));
@@ -48,8 +52,16 @@ public final class SailingLegs
 			this.heading = heading;
 			this.runs = runs;
 			int turning = 0, facing = heading;
-			for (int run : runs)
+			for (int r = 0; r < runs.length; r++)
 			{
+				int run = runs[r];
+				if (run == LINK)
+				{
+					// The boat comes out of a link facing any way, so the next run's heading costs no turning
+					r++;
+					facing = r + 1 < runs.length ? runs[r + 1] & HEADING_MASK : facing;
+					continue;
+				}
 				int turn = Math.abs((run & HEADING_MASK) - facing);
 				turn = Math.min(turn, HEADINGS - turn);
 				turning += turn * turn;
@@ -131,8 +143,14 @@ public final class SailingLegs
 	{
 		SailingMoves own = vessel.moves();
 		double ticks = 0;
-		for (int run : leg.runs)
+		for (int r = 0; r < leg.runs.length; r++)
 		{
+			int run = leg.runs[r];
+			if (run == LINK)
+			{
+				ticks += SeaLinks.all().ticks(leg.runs[++r]);
+				continue;
+			}
 			int held = run >>> TICKS_SHIFT;
 			if ((run & SLOW_BIT) != 0)
 			{
@@ -145,17 +163,34 @@ public final class SailingLegs
 		return (int) Math.ceil(ticks - 1e-9);
 	}
 
-	/** The boat's tile where it casts off and after every move along {@code leg}. */
+	/** The boat's tile where it casts off and after every move along {@code leg}, and where it comes out of a link. */
 	static int[] tiles(Leg leg)
 	{
 		int count = 1;
-		for (int run : leg.runs) count += moves(run);
+		for (int r = 0; r < leg.runs.length; r++)
+		{
+			if (leg.runs[r] == LINK)
+			{
+				r++;
+				count++;
+			}
+			else count += moves(leg.runs[r]);
+		}
 		int[] tiles = new int[count];
 		int x = WorldPointUtil.unpackWorldX(leg.start), y = WorldPointUtil.unpackWorldY(leg.start);
 		tiles[0] = leg.start;
 		int at = 1;
-		for (int run : leg.runs)
+		for (int r = 0; r < leg.runs.length; r++)
 		{
+			int run = leg.runs[r];
+			if (run == LINK)
+			{
+				int out = SeaLinks.all().tile(leg.runs[++r]);
+				x = WorldPointUtil.unpackWorldX(out);
+				y = WorldPointUtil.unpackWorldY(out);
+				tiles[at++] = out;
+				continue;
+			}
 			int move = move(run);
 			for (int k = moves(run); k > 0; k--)
 			{

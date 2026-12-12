@@ -1,0 +1,20 @@
+# Name	From	To	Vessels	Needs	Ticks
+# Sea links: places where the game moves a boat at sea to another place at sea. See SeaLinks.
+# Each row works both ways: a boat within SeaLinks.REACH tiles of either end comes out at the other, facing any
+# way, after Ticks ticks. Vessels: the boats that fit, empty for every boat. Needs: a restricted sea area the boat's
+# parts must let it enter (the portals stand in crystal-flecked water), as their ends may be just outside it. A link's
+# ends must also be water the boat can be on.
+# GUESSED, not traced in game: every tile and every Ticks value below.
+# Wyrmscraig Cavern: the cave mouth at the end of the channel west of the island (OSRS Wiki 'Wyrmscraig Cavern' boat
+# entrance pin 2562,2203), and the cavern's pool. The cave is too small for a sloop.
+Wyrmscraig Cavern	2557 2202 0	2572 8596 0	RAFT,SKIFF		2
+# The Gwenith Glide's clan portals, in crystal-flecked water round Prifddinas: the two map pins of each portal's
+# OSRS Wiki infobox, moved to the nearest tile a skiff and a sloop fit on.
+Portal of Meilyr	2147 3579 0	2120 3357 0		CRYSTALLINE	2
+Portal of Iorwerth	2198 3575 0	2099 3425 0		CRYSTALLINE	2
+Portal of Ithell	2256 3492 0	2156 3291 0		CRYSTALLINE	2
+Portal of Cadarn	2122 3172 0	2191 3514 0		CRYSTALLINE	2
+Portal of Amlodd	2246 3565 0	2153 3245 0		CRYSTALLINE	2
+Portal of Hefin	2104 3572 0	2156 3502 0		CRYSTALLINE	2
+Portal of Crwys	2116 3437 0	2148 3455 0		CRYSTALLINE	2
+Portal of Trahaearn	2166 3521 0	2105 3541 0		CRYSTALLINE	2

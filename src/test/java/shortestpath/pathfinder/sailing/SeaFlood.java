@@ -13,6 +13,10 @@ import shortestpath.pathfinder.CollisionMap;
  * <p>
  * The tooling uses it to find the sea a berth reaches and to guide the search that sails each stored leg. Steps cost
  * the same both ways, so a flood from a place gives every tile's ticks to it as well as from it.
+ * <p>
+ * Sea links ({@link SeaLinks}) are not the same both ways: a boat near one end comes out exactly on the other. The flood
+ * takes them backwards, from an end's tile to the tiles near its other end, so it gives each tile's ticks <em>to</em>
+ * the sources, as the stored legs' search needs. An aimed flood ({@link #toward}) leaves them out.
  */
 final class SeaFlood
 {
@@ -112,8 +116,11 @@ final class SeaFlood
 			stopAt = new TileInts(map.regionExtent(), 0, 0);
 			for (Map.Entry<Integer, Integer> stop : stops.entrySet()) stopAt.set(stop.getKey(), stop.getValue() + 2);
 		}
+		SeaLinks links = toward < 0 ? SeaLinks.all() : null;
+		int mostLink = 0;
+		if (links != null) for (int end = 0; end < links.ends(); end++) mostLink = Math.max(mostLink, links.ticks(end) * PER_TICK);
 		// Aimed, a tile's sum grows by at most twice a step's cost past the tile it was reached from
-		Buckets open = new Buckets(2 * most + 1);
+		Buckets open = new Buckets(Math.max(2 * most, mostLink) + 1);
 		for (int tile : sources)
 		{
 			if (!flags.water(vessel, tile) || d.get(tile) == 0) continue;
@@ -149,9 +156,31 @@ final class SeaFlood
 				d.set(nx, ny, next);
 				open.add(toward < 0 ? next : next + aim(moves, nx, ny, tx, ty), WorldPointUtil.packWorldPoint(nx, ny, 0));
 			}
+			if (links != null) intoLinks(flags, vessel, links, d, open, tile, at);
 		}
 		hull.release();
 		return flood;
+	}
+
+	// The tiles a boat takes a link from to come out on tile, at the ticks to tile and over the link
+	private static void intoLinks(SeaFlags flags, SailingVessel vessel, SeaLinks links, TileInts d, Buckets open, int tile, int at)
+	{
+		for (int out = 0; out < links.ends(); out++)
+		{
+			if (links.tile(out) != tile || !links.allows(vessel, out)) continue;
+			int from = out ^ 1, next = at + links.ticks(out) * PER_TICK;
+			int fx = WorldPointUtil.unpackWorldX(links.tile(from)), fy = WorldPointUtil.unpackWorldY(links.tile(from));
+			for (int dy = -SeaLinks.REACH; dy <= SeaLinks.REACH; dy++)
+			{
+				for (int dx = -SeaLinks.REACH; dx <= SeaLinks.REACH; dx++)
+				{
+					int nx = fx + dx, ny = fy + dy;
+					if (next >= d.get(nx, ny) || !flags.water(vessel, nx, ny)) continue;
+					d.set(nx, ny, next);
+					open.add(next, WorldPointUtil.packWorldPoint(nx, ny, 0));
+				}
+			}
+		}
 	}
 
 	/**

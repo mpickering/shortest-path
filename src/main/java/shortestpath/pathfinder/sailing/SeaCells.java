@@ -9,7 +9,8 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
  * where the boat can step from water in one to water in the next, its hull clear facing the step or the reverse, as the
  * sea flags were made. A Dijkstra over the cells from a goal ({@link #toward})
  * shows, for every tile, whether the boat can get there at all and about how long the way round land takes
- * ({@link #ticks}): a trip's price before it is sailed, and the sea search's aim.
+ * ({@link #ticks}): a trip's price before it is sailed, and the sea search's aim. The cells round each end of a sea link
+ * the boat may take are joined, at no cost, to the cell of its other end ({@link SeaLinks}).
  */
 final class SeaCells
 {
@@ -23,6 +24,7 @@ final class SeaCells
 	/** Cells' steps run up to this much longer than a straight line, so a price is cut by it to stay a lower bound. */
 	static final double OCTILE = 1.0824;
 	private static final int FAR = Integer.MAX_VALUE;
+	private static final int[] NO_LINKS = new int[0];
 	// Built once per kind and set of parts
 	private static final Map<List<Object>, SeaCells> BUILT = new HashMap<>();
 
@@ -30,6 +32,8 @@ final class SeaCells
 	private final int x0, y0, width, height;
 	// Per cell, a bit per direction it is joined to the next cell that way
 	private final byte[] joins;
+	// Cells joined by sea links, each way: from each cell, the cells it is joined to
+	private final Map<Integer, int[]> linked = new HashMap<>();
 	// Recent goals' distances, as a target is priced from every mooring and sailed to between docking trips
 	private final Map<List<Integer>, int[]> recent = new LinkedHashMap<>(16, 0.75f, true)
 	{
@@ -50,9 +54,11 @@ final class SeaCells
 		height = box[3] / CELL - y0 + 1;
 		joins = new byte[width * height];
 		BoatHull hull = BoatHull.of(vessel);
-		for (int x = box[0]; x <= box[2]; x++)
+		// Only the regions with sea, as the box round them spans the sea above ground and the cavern's pool below
+		for (int[] base : flags.seaRegions())
+		for (int x = base[0]; x < base[0] + 64; x++)
 		{
-			for (int y = box[1]; y <= box[3]; y++)
+			for (int y = base[1]; y < base[1] + 64; y++)
 			{
 				if (!flags.water(vessel, x, y)) continue;
 				for (int d = 0; d < 4; d++)
@@ -68,6 +74,44 @@ final class SeaCells
 				}
 			}
 		}
+		hull.release();
+		SeaLinks links = SeaLinks.all();
+		for (int end = 0; end < links.ends(); end++)
+		{
+			int landing = links.tile(end ^ 1);
+			if (!links.allows(vessel, end) || !flags.water(vessel, landing)) continue;
+			int to = cell(WorldPointUtil.unpackWorldX(landing), WorldPointUtil.unpackWorldY(landing));
+			int ex = WorldPointUtil.unpackWorldX(links.tile(end)), ey = WorldPointUtil.unpackWorldY(links.tile(end));
+			for (int dy = -SeaLinks.REACH; dy <= SeaLinks.REACH; dy++)
+			{
+				for (int dx = -SeaLinks.REACH; dx <= SeaLinks.REACH; dx++)
+				{
+					int from = cell(ex + dx, ey + dy);
+					if (from < 0 || to < 0 || from == to || !flags.water(vessel, ex + dx, ey + dy)) continue;
+					link(from, to);
+					link(to, from);
+				}
+			}
+		}
+	}
+
+	/**
+	 * How many tiles a price must allow for sea links: a link's ends can be anywhere in their cells, as a trip's own ends
+	 * can, so a trip through a link can be up to two cells' diagonals shorter than the cells show. This allows for three
+	 * links, as out of Wyrmscraig Cavern and through two portals. 0 when the boat can take no link.
+	 */
+	double linkSlack()
+	{
+		return linked.isEmpty() ? 0 : 3 * 2 * CELL * 1.415;
+	}
+
+	private void link(int from, int to)
+	{
+		int[] known = linked.getOrDefault(from, new int[0]);
+		for (int cell : known) if (cell == to) return;
+		int[] grown = Arrays.copyOf(known, known.length + 1);
+		grown[known.length] = to;
+		linked.put(from, grown);
 	}
 
 	/** The cells for {@code vessel}'s kind and parts, built on first ask. */
@@ -105,6 +149,12 @@ final class SeaCells
 				if ((joins[c] & 1 << dir) == 0 || nd >= dist[n]) continue;
 				dist[n] = nd;
 				open.push(nd, nd, n);
+			}
+			for (int n : linked.getOrDefault(c, NO_LINKS))
+			{
+				if (d >= dist[n]) continue;
+				dist[n] = d;
+				open.push(d, d, n);
 			}
 		}
 		recent.put(key, dist);

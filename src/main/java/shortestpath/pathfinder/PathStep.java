@@ -2,6 +2,7 @@ package shortestpath.pathfinder;
 
 import java.util.List;
 import lombok.Getter;
+import shortestpath.pathfinder.sailing.SeaLinks;
 import shortestpath.transport.Transport;
 
 @Getter
@@ -42,10 +43,14 @@ public final class PathStep
 		this(packedPosition, bankVisitState, null);
 	}
 
-	/** Whether the boat sails from step {@code index - 1} of {@code path} to step {@code index}: both are points of a sailing leg. */
+	/**
+	 * Whether the boat sails from step {@code index - 1} of {@code path} to step {@code index}: both are points of a sailing
+	 * leg, and the boat doesn't come out of a sea link at step {@code index} ({@link SeaLinks}), which is not drawn as sailed.
+	 */
 	public static boolean sailedInto(List<PathStep> path, int index)
 	{
-		return index > 0 && index < path.size() && path.get(index - 1).isSailing() && path.get(index).isSailing();
+		return index > 0 && index < path.size() && path.get(index - 1).isSailing() && path.get(index).isSailing()
+			&& SeaLinks.all().landing(path.get(index - 1).getPackedPosition(), path.get(index).getPackedPosition()) < 0;
 	}
 
 	/** A step of a sailing leg: see {@link #isSailing}. */

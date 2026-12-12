@@ -37,6 +37,15 @@ data it reads is described in [collision-map.md](collision-map.md).
 - **Sea areas** (`SeaArea`). Most of the sea is open water. Tempor Tantrum's
   storm, the northern icy seas, crystal-flecked water, fetid water and kelp need
   a particular part fitted.
+- **Sea links** (`sailing/links.tsv`, `SeaLinks`). Places where the game moves
+  a boat at sea to somewhere else at sea: the cave mouth into Wyrmscraig
+  Cavern's pool, and the Gwenith Glide's eight clan portals round Prifddinas.
+  Each works both ways. A boat within 2 tiles of either end may take it, and
+  comes out on the other end, facing any way, after the link's ticks. A link
+  can be limited to some boat kinds (the cave to rafts and skiffs), and can need
+  a part (the portals need crystal-flecked water). The stored legs, `SeaSearch`
+  and the sea grid all take links, and the map and minimap draw no line across one
+  (`PathStep.sailedInto`).
 - **Moves** (`SailingMoves`). A boat sails one of 16 headings. Each tick it moves
   that heading's velocity at its speed, rounded to quarter tiles as the game
   does. A move holds a heading for 1, 2 or 4 ticks, so it always ends a whole
@@ -284,5 +293,12 @@ trade-off, not a bug, and each says what a better version would do.
   before it can teleport. *Improvement:* if the game allows it, offer the
   start's teleports from the boat too.
 - **Moorings are hand-maintained.** `moorings.tsv` is built from the wiki and
-  another plugin's data, and Wyrmscraig Cavern is missing. *Improvement:* read
-  the moorings, and their requirements, from the game cache in the tooling.
+  another plugin's data. Wyrmscraig Cavern's tiles are guessed from the
+  collision map, and its dock id is unknown. *Improvement:* read the moorings,
+  and their requirements, from the game cache in the tooling.
+- **Sea links are guessed and optional.** Every tile and tick count in
+  `links.tsv` is a guess, from wiki map pins and the collision map. A link is
+  a move a boat *may* make; in game, going near a portal warps the boat
+  whether it wants to or not, so a way drawn past a portal may not sail as
+  drawn. *Improvement:* trace each link's trigger area and landing in game,
+  and keep other ways out of a portal's trigger area.

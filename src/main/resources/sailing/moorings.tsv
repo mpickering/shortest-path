@@ -8,8 +8,10 @@
 # (rev 15333567). Quests marked 'Partial completion' on the wiki need only be started: their progress								
 # varbit above 0, under Varbits (TT 18321, TRR 18335). 'Must have visited Kourend' and 'Varlamore' are varbits too								
 # (ZEAH_PLAYERHASVISITED 4897, VARLAMORE_VISITED 9650). Vessels: the boats that fit, empty for every boat.								
-# Not modelled: Entrana's prohibited items. Missing: Wyrmscraig								
-# Cavern (level 62, Fallen From Grace started, raft or skiff only), which has no cache-derived land tile.								
+# Not modelled: Entrana's prohibited items. Wyrmscraig Cavern (level 62, Fallen From Grace started, so its								
+# progress varbit 15759 above 0; raft or skiff only) has no cache-derived tiles: its Land and Berth are GUESSED from								
+# the collision map (the cavern floor east of the pool, by the wiki's pin at 2582,8606), and its Dock id is unknown.								
+# Boats reach its pool by a sea link (links.tsv).								
 # Land is moved off the GPS plugin's blocked tile at Wintumber Island (where the player lands, checked in game),								
 # to where the player steps off at Remote Island (2971 2603, traced in game; the GPS plugin had 2965 2608)								
 # and Tear of the Soul (the walkable tile east of it).								
@@ -54,6 +56,7 @@ Charred Island	2660 2392 0	2660 2395 0	60 Sailing				40
 Tear of the Soul	2321 2774 0	2318 2773 0	61 Sailing				45	
 Rellekka	2629 3704 0	2630 3705 0	62 Sailing	The Fremennik Trials			23	yes
 Wyrmscraig	2569 2295 0	2568 2295 0	62 Sailing				59	
+Wyrmscraig Cavern	2583 8606 0	2579 8606 0	62 Sailing		15759>0	RAFT,SKIFF		
 Wintumber Island	2060 2606 0	2056 2605 0	63 Sailing				46	
 The Crown Jewel	1758 2655 0	1766 2658 0	64 Sailing				47	
 Etceteria	2612 3841 0	2613 3840 0	65 Sailing	Royal Trouble			24	

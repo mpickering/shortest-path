@@ -15,6 +15,9 @@ import shortestpath.pathfinder.astar.AStarMinHeap;
  * A path's cost has two parts: its ticks, and its turning, where a move that turns n headings adds n². The search
  * minimises ticks plus turning at {@link #TURNING_PER_TICK} units a tick, so it prefers a gentle curve to a sharp
  * corner, and reports the ticks alone. Its estimate of the ticks left is weighted by {@link #WEIGHT}.
+ * <p>
+ * A boat near an end of a sea link ({@link SeaLinks}) may also take it, coming out at the other end facing any way
+ * after the link's ticks. A path that does has the two ends' tiles one after the other.
  */
 final class SteeredSearch
 {
@@ -61,6 +64,9 @@ final class SteeredSearch
 	private final int fullMoves;
 	private final BoatHull hull;
 	private final SeaGate gate;
+	private final SeaLinks links = SeaLinks.all();
+	// The ends a link from the tile being expanded comes out at
+	private final int[] landings;
 	// The estimate's thousandths of a tick to cost units, times 256
 	private final long estimateScale;
 	// Tiles are numbered as the search reaches them; states are tile number * HEADINGS + heading
@@ -84,6 +90,7 @@ final class SteeredSearch
 		this.fullMoves = vessel.moves().size();
 		this.hull = BoatHull.of(vessel);
 		this.gate = gate;
+		this.landings = new int[links.ends()];
 		this.estimateScale = Math.round(TURNING_PER_TICK * weight * 256);
 	}
 
@@ -158,6 +165,22 @@ final class SteeredSearch
 				if (gate != SeaGate.NONE && !passes(gate, tile, to)) continue;
 				reach(next, nextCost, nextTicks, state);
 				open.push(priority(nextCost, estimate[j]), nextCost, next);
+			}
+			for (int k = links.from(flags, vessel, x, y, landings) - 1; k >= 0; k--)
+			{
+				int end = landings[k], to = links.tile(end), j = number(to, toGo);
+				if (j < 0) continue;
+				int linkTicks = links.ticks(end);
+				int nextTicks = ticks[state] + linkTicks, nextCost = cost[state] + linkTicks * TURNING_PER_TICK;
+				if ((long) nextTicks + estimate[j] / PER_TICK > maxTicks) continue;
+				if (gate != SeaGate.NONE && !gate.allowed(tile, to)) continue;
+				for (int h = 0; h < HEADINGS; h++)
+				{
+					int next = j * HEADINGS + h;
+					if (nextCost >= cost[next]) continue;
+					reach(next, nextCost, nextTicks, state);
+					open.push(priority(nextCost, estimate[j]), nextCost, next);
+				}
 			}
 		}
 		return null;
