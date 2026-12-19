@@ -6943,6 +6943,11 @@
 2998 3032 1	3001 3032 0	Cross Gangplank 17397						3	
 3001 3032 0	2998 3032 1	Cross Gangplank 17396						3	
 									
+# Red chinchompa hunting ground: the Hunting expert lets players in after the hard Western Provinces diary									
+2525 2892 0	2532 9293 0	Enter Cave 19039				4473=1			
+2524 2893 0	2532 9293 0	Enter Cave 19039				4473=1			
+2532 9293 0	2525 2892 0	Exit Cave 19037							
+									
 # Corsair Cove									
 2591 2851 1	2589 2851 0	Cross Gangplank 31756						3	
 2589 2851 0	2591 2851 1	Cross Gangplank 31756						3	
