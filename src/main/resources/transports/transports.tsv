@@ -8050,3 +8050,14 @@
 3065 10159 3	3017 3740 0	Use Crevice 26767							
 3066 10143 3	3062 10130 0	Use Crevice 26767							
 3062 10130 0	3066 10143 3	Use Crevice 26769							
+									
+# Isle of Souls Dungeon: the cave in the east of the island, and the opening back out									
+2311 2918 0	2167 9307 0	Enter Cave 40736							
+2311 2919 0	2167 9307 0	Enter Cave 40736							
+2167 9307 0	2311 2919 0	Exit Opening 40737							
+2167 9308 0	2311 2919 0	Exit Opening 40737							
+2169 9306 0	2311 2919 0	Exit Opening 40737							
+2170 9306 0	2311 2919 0	Exit Opening 40737							
+2171 9307 0	2311 2919 0	Exit Opening 40737							
+2171 9308 0	2311 2919 0	Exit Opening 40737							
+2170 9309 0	2311 2919 0	Exit Opening 40737							
