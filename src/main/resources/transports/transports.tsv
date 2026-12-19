@@ -7922,3 +7922,123 @@
 3802 2874 1	3802 2872 0	Climb Ladder 22275						2	
 3802 2872 1	3802 2872 0	Climb Ladder 22275						2	
 3803 2873 1	3802 2872 0	Climb Ladder 22275						2	
+									
+# Dark Warriors' Fortress: first floor									
+3022 3626 0	3021 3625 1	Climb-up Ladder 14745						2	
+3022 3624 0	3021 3625 1	Climb-up Ladder 14745						2	
+3023 3625 0	3021 3625 1	Climb-up Ladder 14745						2	
+3021 3625 0	3021 3625 1	Climb-up Ladder 14745						2	
+3036 3626 0	3035 3625 1	Climb-up Ladder 14745						2	
+3036 3624 0	3035 3625 1	Climb-up Ladder 14745						2	
+3037 3625 0	3035 3625 1	Climb-up Ladder 14745						2	
+3035 3625 0	3035 3625 1	Climb-up Ladder 14745						2	
+3036 3639 0	3035 3638 1	Climb-up Ladder 14745						2	
+3036 3637 0	3035 3638 1	Climb-up Ladder 14745						2	
+3037 3638 0	3035 3638 1	Climb-up Ladder 14745						2	
+3035 3638 0	3035 3638 1	Climb-up Ladder 14745						2	
+									
+# Fishing Platform: first floor									
+2784 3287 0	2783 3286 1	Climb-up Ladder 18324						2	
+2784 3285 0	2783 3286 1	Climb-up Ladder 18324						2	
+2785 3286 0	2783 3286 1	Climb-up Ladder 18324						2	
+2783 3286 0	2783 3286 1	Climb-up Ladder 18324						2	
+2784 3287 1	2783 3286 0	Climb-down Ladder 18325						2	
+2784 3285 1	2783 3286 0	Climb-down Ladder 18325						2	
+2785 3286 1	2783 3286 0	Climb-down Ladder 18325						2	
+2783 3286 1	2783 3286 0	Climb-down Ladder 18325						2	
+									
+# Canifis: house first floor near 3500 3476									
+3501 3474 0	3500 3476 1	Climb-up Staircase 24358						1	
+3500 3475 0	3500 3476 1	Climb-up Staircase 24358						1	
+3501 3477 0	3500 3476 1	Climb-up Staircase 24358						1	
+3500 3476 0	3500 3476 1	Climb-up Staircase 24358						1	
+3502 3474 0	3500 3476 1	Climb-up Staircase 24358						1	
+3503 3475 0	3500 3476 1	Climb-up Staircase 24358						1	
+3502 3477 0	3500 3476 1	Climb-up Staircase 24358						1	
+3503 3476 0	3500 3476 1	Climb-up Staircase 24358						1	
+3501 3477 1	3500 3476 0	Climb-down Staircase 24359						1	
+3500 3476 1	3500 3476 0	Climb-down Staircase 24359						1	
+									
+# Keep Le Faye: first floor									
+2769 3403 0	2768 3405 1	Climb-up Staircase 15645						1	
+2768 3404 0	2768 3405 1	Climb-up Staircase 15645						1	
+2768 3405 0	2768 3405 1	Climb-up Staircase 15645						1	
+2769 3407 0	2768 3405 1	Climb-up Staircase 15645						1	
+2768 3406 0	2768 3405 1	Climb-up Staircase 15645						1	
+2770 3403 0	2768 3405 1	Climb-up Staircase 15645						1	
+2771 3404 0	2768 3405 1	Climb-up Staircase 15645						1	
+2771 3405 0	2768 3405 1	Climb-up Staircase 15645						1	
+2770 3407 0	2768 3405 1	Climb-up Staircase 15645						1	
+2771 3406 0	2768 3405 1	Climb-up Staircase 15645						1	
+2768 3405 1	2768 3405 0	Climb-down Staircase 15648						1	
+2769 3407 1	2768 3405 0	Climb-down Staircase 15648						1	
+2768 3406 1	2768 3405 0	Climb-down Staircase 15648						1	
+2771 3405 1	2768 3405 0	Climb-down Staircase 15648						1	
+2770 3407 1	2768 3405 0	Climb-down Staircase 15648						1	
+2771 3406 1	2768 3405 0	Climb-down Staircase 15648						1	
+									
+# East Ardougne castle: second floor									
+2571 3287 1	2571 3287 2	Climb-up Ladder 17026						2	
+2572 3288 1	2571 3287 2	Climb-up Ladder 17026						2	
+2571 3292 1	2571 3292 2	Climb-up Ladder 17026						2	
+2572 3291 1	2571 3292 2	Climb-up Ladder 17026						2	
+2572 3302 1	2571 3301 2	Climb-up Ladder 17026						2	
+2571 3306 1	2571 3306 2	Climb-up Ladder 17026						2	
+2572 3305 1	2571 3306 2	Climb-up Ladder 17026						2	
+2571 3287 2	2571 3287 1	Climb-down Ladder 16685						2	
+2572 3288 2	2571 3287 1	Climb-down Ladder 16685						2	
+2571 3292 2	2571 3292 1	Climb-down Ladder 16685						2	
+2572 3291 2	2571 3292 1	Climb-down Ladder 16685						2	
+2571 3301 2	2572 3302 1	Climb-down Ladder 16685						2	
+2572 3302 2	2572 3302 1	Climb-down Ladder 16685						2	
+2571 3306 2	2571 3306 1	Climb-down Ladder 16685						2	
+2572 3305 2	2571 3306 1	Climb-down Ladder 16685						2	
+									
+# Necromancer's tower: first floor									
+2669 3242 0	2668 3244 1	Climb-up Staircase 15645						1	
+2668 3243 0	2668 3244 1	Climb-up Staircase 15645						1	
+2668 3244 0	2668 3244 1	Climb-up Staircase 15645						1	
+2669 3246 0	2668 3244 1	Climb-up Staircase 15645						1	
+2668 3245 0	2668 3244 1	Climb-up Staircase 15645						1	
+2670 3242 0	2668 3244 1	Climb-up Staircase 15645						1	
+2671 3243 0	2668 3244 1	Climb-up Staircase 15645						1	
+2671 3244 0	2668 3244 1	Climb-up Staircase 15645						1	
+2671 3245 0	2668 3244 1	Climb-up Staircase 15645						1	
+2668 3244 1	2668 3244 0	Climb-down Staircase 15648						1	
+2669 3246 1	2668 3244 0	Climb-down Staircase 15648						1	
+2668 3245 1	2668 3244 0	Climb-down Staircase 15648						1	
+2671 3244 1	2668 3244 0	Climb-down Staircase 15648						1	
+2670 3246 1	2668 3244 0	Climb-down Staircase 15648						1	
+2671 3245 1	2668 3244 0	Climb-down Staircase 15648						1	
+									
+# Pirates' Cove: ship's upper deck									
+2092 3688 0	2092 3688 1	Climb-up Ladder 11794						2	
+2093 3689 0	2092 3688 1	Climb-up Ladder 11794						2	
+2101 3688 0	2100 3689 1	Climb-up Ladder 11794						2	
+2100 3689 0	2100 3689 1	Climb-up Ladder 11794						2	
+2092 3688 1	2092 3688 0	Climb-down Ladder 11802						2	
+2093 3689 1	2092 3688 0	Climb-down Ladder 11802						2	
+2101 3688 1	2100 3689 0	Climb-down Ladder 11802						2	
+2100 3689 1	2100 3689 0	Climb-down Ladder 11802						2	
+									
+# Champions' Guild: first floor									
+3188 3354 0	3188 3354 1	Climb-up Staircase 11797						1	
+3187 3355 0	3188 3354 1	Climb-up Staircase 11797						1	
+3187 3356 0	3188 3354 1	Climb-up Staircase 11797						1	
+3188 3358 0	3188 3354 1	Climb-up Staircase 11797						1	
+3187 3357 0	3188 3354 1	Climb-up Staircase 11797						1	
+3189 3354 0	3188 3354 1	Climb-up Staircase 11797						1	
+3190 3356 0	3188 3354 1	Climb-up Staircase 11797						1	
+3189 3358 0	3188 3354 1	Climb-up Staircase 11797						1	
+3190 3357 0	3188 3354 1	Climb-up Staircase 11797						1	
+3188 3354 1	3187 3355 0	Climb-down Staircase 11799						1	
+3189 3354 1	3187 3355 0	Climb-down Staircase 11799						1	
+									
+# Canifis: house first floor near 3477 3500									
+3478 3501 0	3477 3500 1	Climb-up Ladder 24351						2	
+3478 3499 0	3477 3500 1	Climb-up Ladder 24351						2	
+3479 3500 0	3477 3500 1	Climb-up Ladder 24351						2	
+3477 3500 0	3477 3500 1	Climb-up Ladder 24351						2	
+3478 3499 1	3477 3500 0	Climb-down Ladder 24352						2	
+3479 3500 1	3477 3500 0	Climb-down Ladder 24352						2	
+3477 3500 1	3477 3500 0	Climb-down Ladder 24352						2	
