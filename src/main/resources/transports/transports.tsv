@@ -4876,7 +4876,6 @@
 2542 10143 0	2544 10143 0	Attack Door-support 2250	40 Ranged	805=1					
 2545 10140 0	2545 10142 0	Attack Door-support 2250	40 Ranged	805=1					
 # The paths and door props to the ladder room need a pet rock and a rune thrownaxe or a second player, so only the 85 Agility mountain top cave leads in									
-2544 3740 0	2545 10143 0	Enter Cave entrance 8930							
 2544 3741 0	2545 10143 0	Enter Cave entrance 8930							
 2545 10143 0	2544 3741 0	Climb-up Iron ladder 10177						2	
 2545 10143 0	1799 4406 3	Climb-down Iron ladder 10177						2	
