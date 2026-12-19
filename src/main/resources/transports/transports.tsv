@@ -7842,3 +7842,69 @@
 1723 3720 1	1721 3720 0	Climb Stairs 27852						1	
 1722 3722 1	1721 3720 0	Climb Stairs 27852						1	
 1723 3721 1	1721 3720 0	Climb Stairs 27852						1	
+									
+# Ape Atoll: Marim first floor near 2749 2794									
+2750 2795 0	2749 2794 1	Climb-up Bamboo Ladder 4772						2	
+2750 2793 0	2749 2794 1	Climb-up Bamboo Ladder 4772						2	
+2751 2794 0	2749 2794 1	Climb-up Bamboo Ladder 4772						2	
+2749 2794 0	2749 2794 1	Climb-up Bamboo Ladder 4772						2	
+2769 2789 0	2768 2788 1	Climb-up Bamboo Ladder 4772						2	
+2769 2787 0	2768 2788 1	Climb-up Bamboo Ladder 4772						2	
+2770 2788 0	2768 2788 1	Climb-up Bamboo Ladder 4772						2	
+2768 2788 0	2768 2788 1	Climb-up Bamboo Ladder 4772						2	
+2779 2769 0	2779 2767 1	Climb-up Bamboo Ladder 4772						2	
+2779 2767 0	2779 2767 1	Climb-up Bamboo Ladder 4772						2	
+2780 2768 0	2779 2767 1	Climb-up Bamboo Ladder 4772						2	
+2778 2768 0	2779 2767 1	Climb-up Bamboo Ladder 4772						2	
+2780 2785 0	2779 2784 1	Climb-up Bamboo Ladder 4772						2	
+2780 2783 0	2779 2784 1	Climb-up Bamboo Ladder 4772						2	
+2781 2784 0	2779 2784 1	Climb-up Bamboo Ladder 4772						2	
+2779 2784 0	2779 2784 1	Climb-up Bamboo Ladder 4772						2	
+2750 2795 1	2749 2794 0	Climb-down Bamboo Ladder 4778						2	
+2751 2794 1	2749 2794 0	Climb-down Bamboo Ladder 4778						2	
+2749 2794 1	2749 2794 0	Climb-down Bamboo Ladder 4778						2	
+2769 2789 1	2768 2788 0	Climb-down Bamboo Ladder 4778						2	
+2769 2787 1	2768 2788 0	Climb-down Bamboo Ladder 4778						2	
+2770 2788 1	2768 2788 0	Climb-down Bamboo Ladder 4778						2	
+2768 2788 1	2768 2788 0	Climb-down Bamboo Ladder 4778						2	
+2779 2769 1	2778 2768 0	Climb-down Bamboo Ladder 4778						2	
+2779 2767 1	2778 2768 0	Climb-down Bamboo Ladder 4778						2	
+2780 2768 1	2778 2768 0	Climb-down Bamboo Ladder 4778						2	
+2780 2785 1	2779 2784 0	Climb-down Bamboo Ladder 4778						2	
+2780 2783 1	2779 2784 0	Climb-down Bamboo Ladder 4778						2	
+2781 2784 1	2779 2784 0	Climb-down Bamboo Ladder 4778						2	
+2779 2784 1	2779 2784 0	Climb-down Bamboo Ladder 4778						2	
+									
+# Ape Atoll: Marim first floor near 2793 2773									
+2794 2774 0	2793 2773 1	Climb-up Bamboo Ladder 4772						2	
+2794 2772 0	2793 2773 1	Climb-up Bamboo Ladder 4772						2	
+2795 2773 0	2793 2773 1	Climb-up Bamboo Ladder 4772						2	
+2793 2773 0	2793 2773 1	Climb-up Bamboo Ladder 4772						2	
+2805 2786 0	2804 2785 1	Climb-up Bamboo Ladder 4772						2	
+2805 2784 0	2804 2785 1	Climb-up Bamboo Ladder 4772						2	
+2806 2785 0	2804 2785 1	Climb-up Bamboo Ladder 4772						2	
+2804 2785 0	2804 2785 1	Climb-up Bamboo Ladder 4772						2	
+2794 2774 1	2793 2773 0	Climb-down Bamboo Ladder 4778						2	
+2795 2773 1	2793 2773 0	Climb-down Bamboo Ladder 4778						2	
+2793 2773 1	2793 2773 0	Climb-down Bamboo Ladder 4778						2	
+2805 2786 1	2804 2785 0	Climb-down Bamboo Ladder 4778						2	
+2805 2784 1	2804 2785 0	Climb-down Bamboo Ladder 4778						2	
+2806 2785 1	2804 2785 0	Climb-down Bamboo Ladder 4778						2	
+2804 2785 1	2804 2785 0	Climb-down Bamboo Ladder 4778						2	
+									
+# Ape Atoll: Marim first floor near 2760 2764									
+2760 2764 0	2760 2764 1	Climb-up Bamboo Ladder 4772						2	
+2759 2765 0	2760 2764 1	Climb-up Bamboo Ladder 4772						2	
+2760 2766 1	2759 2765 0	Climb-down Bamboo Ladder 4778						2	
+2760 2764 1	2759 2765 0	Climb-down Bamboo Ladder 4778						2	
+2761 2765 1	2759 2765 0	Climb-down Bamboo Ladder 4778						2	
+									
+# Ape Atoll: Marim first floor near 2733 2791									
+2734 2792 0	2733 2791 1	Climb-up Bamboo Ladder 4772						2	
+2734 2790 0	2733 2791 1	Climb-up Bamboo Ladder 4772						2	
+2735 2791 0	2733 2791 1	Climb-up Bamboo Ladder 4772						2	
+2733 2791 0	2733 2791 1	Climb-up Bamboo Ladder 4772						2	
+2734 2792 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
+2734 2790 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
+2735 2791 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
+2733 2791 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
