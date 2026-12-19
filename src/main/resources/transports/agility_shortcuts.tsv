@@ -952,3 +952,9 @@
 ## Wilderness God Wars Dungeon: jutting wall between the cavern and the crevice down, 60 Agility								
 3066 10149 3	3066 10147 3	Pass Jutting wall 26768	60 Agility					
 3066 10147 3	3066 10149 3	Pass Jutting wall 26768	60 Agility					
+								
+## Aldarin: loose rocks up the hill south of Villa Lucens to the backstage entrance (Death on the Isle)								
+1468 2918 0	1471 2918 0	Navigate Loose rocks 54720						Death on the Isle
+1471 2918 0	1468 2918 0	Navigate Loose rocks 54721						Death on the Isle
+1474 2922 0	1474 2924 0	Navigate Loose rocks 54722						Death on the Isle
+1474 2924 0	1474 2922 0	Navigate Loose rocks 54722						Death on the Isle
