@@ -4859,10 +4859,8 @@
 									
 # Waterbirth Island Dungeon									
 # Island cave to sublevel 1, and the steps back up									
-2523 3739 0	2443 10146 0	Enter Cave entrance 8929							
-2523 3740 0	2443 10146 0	Enter Cave entrance 8929							
-2441 10145 0	2523 3740 0	Climb Steps 8966							
-2441 10148 0	2523 3740 0	Climb Steps 8966							
+2523 3740 0	2442 10146 0	Enter Cave entrance 8929							Go in - I don't mind dying
+2442 10146 0	2523 3740 0	Climb Steps 8966							
 # The paths and door props to the ladder room need a pet rock and a rune thrownaxe or a second player, so only the 85 Agility mountain top cave leads in									
 2544 3740 0	2545 10143 0	Enter Cave entrance 8930							
 2544 3741 0	2545 10143 0	Enter Cave entrance 8930							
