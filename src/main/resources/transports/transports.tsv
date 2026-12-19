@@ -7908,3 +7908,17 @@
 2734 2790 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
 2735 2791 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
 2733 2791 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
+									
+# Harmony Island: dungeon upper level									
+3785 9254 0	3787 9254 1	Climb Stairs 22367						1	
+3786 9255 1	3785 9254 0	Climb Stairs 22367						1	
+3786 9253 1	3785 9254 0	Climb Stairs 22367						1	
+3787 9254 1	3785 9254 0	Climb Stairs 22367						1	
+									
+# Harmony Island: first floor near 3802 2872									
+3802 2874 0	3802 2872 1	Climb Ladder 22274						2	
+3802 2872 0	3802 2872 1	Climb Ladder 22274						2	
+3803 2873 0	3802 2872 1	Climb Ladder 22274						2	
+3802 2874 1	3802 2872 0	Climb Ladder 22275						2	
+3802 2872 1	3802 2872 0	Climb Ladder 22275						2	
+3803 2873 1	3802 2872 0	Climb Ladder 22275						2	
