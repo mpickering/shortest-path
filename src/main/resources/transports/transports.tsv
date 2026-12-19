@@ -2254,6 +2254,8 @@
 # Shayzien									
 1483 3549 0	1483 9951 3	Enter Crypt Entrance 32403							
 1483 9951 3	1483 3549 0	Climb-up Ladder 32401						2	
+1524 9966 3	1523 9967 2	Climb-down Ladder 32397						2	
+1523 9967 2	1524 9966 3	Climb-up Ladder 32398						2	
 1509 3595 0	1509 3593 1	Climb-up Ladder 42207						2	
 1509 3593 1	1509 3590 0	Climb-down Ladder 42208						2	
 1511 3592 1	1507 3592 2	Climb Stairs 27199							
