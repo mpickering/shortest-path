@@ -4871,6 +4871,10 @@
 2490 10130 0	2492 10131 0	Open Door 8960		3695=1					
 2490 10132 0	2492 10131 0	Open Door 8960		3695=1					
 2492 10131 0	2490 10131 0	Open Door 8960							
+# The door supports into the ladder room: a rune thrownaxe special on a neighbouring support knocks all three down									
+2545 10146 0	2545 10144 0	Attack Door-support 2250	40 Ranged	805=1					
+2542 10143 0	2544 10143 0	Attack Door-support 2250	40 Ranged	805=1					
+2545 10140 0	2545 10142 0	Attack Door-support 2250	40 Ranged	805=1					
 # The paths and door props to the ladder room need a pet rock and a rune thrownaxe or a second player, so only the 85 Agility mountain top cave leads in									
 2544 3740 0	2545 10143 0	Enter Cave entrance 8930							
 2544 3741 0	2545 10143 0	Enter Cave entrance 8930							
