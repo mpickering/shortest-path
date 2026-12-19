@@ -4940,6 +4940,9 @@
 1910 4367 0	2899 4450 0	Standard Kings' ladder 3831						2	
 2899 4450 0	1912 4367 0	Climb-up Kings' ladder 10229						2	
 2900 4449 0	1912 4367 0	Climb-up Kings' ladder 10229						2	
+# The root beside the Kings' ladder to the small area with the crack for peeking into the lair									
+1918 4367 0	1918 4365 0	Step-over Root 30170							
+1918 4365 0	1918 4367 0	Step-over Root 30170							
 									
 # Keldagrim									
 2730 3714 0	2773 10162 0	Enter Tunnel 5008							
