@@ -7958,3 +7958,13 @@
 2856 5227 0	2884 5280 2	Open Frozen Door 42932							
 2861 5219 0	2863 5219 0	Open Door 42933							
 2863 5219 0	2861 5219 0	Open Door 42933							
+									
+# Temple of Ikov dungeon: the ladder down from the temple, and the stairs down to the Boots of Lightness room									
+2677 3404 0	2677 9804 0	Climb-down Ladder 17384						2	
+2676 3405 0	2677 9804 0	Climb-down Ladder 17384						2	
+2677 9804 0	2677 3404 0	Climb-up Ladder 17385						2	
+2676 9805 0	2677 3404 0	Climb-up Ladder 17385						2	
+2649 9804 0	2641 9763 0	Climb-down Stairs 98						1	
+2649 9805 0	2641 9763 0	Climb-down Stairs 98						1	
+2641 9763 0	2649 9804 0	Climb-up Stairs 96						1	
+2641 9764 0	2649 9804 0	Climb-up Stairs 96						1	
