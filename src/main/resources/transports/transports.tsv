@@ -7721,3 +7721,124 @@
 1615 9574 0	1615 3175 0	Climb-up Ladder 52624						2	
 1616 9575 0	1615 3175 0	Climb-up Ladder 52624						2	
 1614 9575 0	1615 3175 0	Climb-up Ladder 52624						2	
+									
+# Arceuus: house first floor near 1687 3713									
+1688 3714 0	1690 3714 1	Climb Stairs 27853						1	
+1688 3715 0	1690 3714 1	Climb Stairs 27853						1	
+1692 3714 0	1690 3714 1	Climb Stairs 27853						1	
+1692 3715 0	1690 3714 1	Climb Stairs 27853						1	
+1688 3716 0	1690 3716 1	Climb Stairs 27854						1	
+1688 3717 0	1690 3716 1	Climb Stairs 27854						1	
+1691 3718 0	1690 3716 1	Climb Stairs 27854						1	
+1686 3713 1	1688 3714 0	Climb Stairs 27855						1	
+1685 3714 1	1688 3714 0	Climb Stairs 27855						1	
+1685 3715 1	1688 3714 0	Climb Stairs 27855						1	
+1687 3713 1	1688 3714 0	Climb Stairs 27855						1	
+1688 3713 1	1688 3714 0	Climb Stairs 27855						1	
+1689 3713 1	1688 3714 0	Climb Stairs 27855						1	
+1690 3714 1	1688 3714 0	Climb Stairs 27855						1	
+1690 3715 1	1688 3714 0	Climb Stairs 27855						1	
+1685 3716 1	1688 3716 0	Climb Stairs 27856						1	
+1686 3718 1	1688 3716 0	Climb Stairs 27856						1	
+1685 3717 1	1688 3716 0	Climb Stairs 27856						1	
+1687 3718 1	1688 3716 0	Climb Stairs 27856						1	
+1688 3718 1	1688 3716 0	Climb Stairs 27856						1	
+1690 3716 1	1688 3716 0	Climb Stairs 27856						1	
+1689 3718 1	1688 3716 0	Climb Stairs 27856						1	
+1690 3717 1	1688 3716 0	Climb Stairs 27856						1	
+									
+# Arceuus: house first floor near 1632 3740									
+1630 3745 0	1630 3743 1	Climb Stairs 27853						1	
+1632 3742 0	1630 3743 1	Climb Stairs 27853						1	
+1631 3745 0	1630 3743 1	Climb Stairs 27853						1	
+1627 3742 0	1628 3743 1	Climb Stairs 27854						1	
+1628 3745 0	1628 3743 1	Climb Stairs 27854						1	
+1629 3745 0	1628 3743 1	Climb Stairs 27854						1	
+1630 3738 1	1632 3742 0	Climb Stairs 27855						1	
+1630 3743 1	1632 3742 0	Climb Stairs 27855						1	
+1631 3738 1	1632 3742 0	Climb Stairs 27855						1	
+1632 3739 1	1632 3742 0	Climb Stairs 27855						1	
+1632 3740 1	1632 3742 0	Climb Stairs 27855						1	
+1632 3741 1	1632 3742 0	Climb Stairs 27855						1	
+1631 3743 1	1632 3742 0	Climb Stairs 27855						1	
+1632 3742 1	1632 3742 0	Climb Stairs 27855						1	
+1628 3738 1	1627 3742 0	Climb Stairs 27856						1	
+1627 3739 1	1627 3742 0	Climb Stairs 27856						1	
+1627 3740 1	1627 3742 0	Climb Stairs 27856						1	
+1627 3741 1	1627 3742 0	Climb Stairs 27856						1	
+1628 3743 1	1627 3742 0	Climb Stairs 27856						1	
+1627 3742 1	1627 3742 0	Climb Stairs 27856						1	
+1629 3738 1	1627 3742 0	Climb Stairs 27856						1	
+1629 3743 1	1627 3742 0	Climb Stairs 27856						1	
+									
+# Lovakengj: house first floor near 1501 3769									
+1501 3771 0	1501 3769 1	Climb Metal ladder 28539						2	
+1501 3769 0	1501 3769 1	Climb Metal ladder 28539						2	
+1502 3770 0	1501 3769 1	Climb Metal ladder 28539						2	
+1500 3770 0	1501 3769 1	Climb Metal ladder 28539						2	
+1512 3771 0	1511 3770 1	Climb Metal ladder 28539						2	
+1512 3769 0	1511 3770 1	Climb Metal ladder 28539						2	
+1513 3770 0	1511 3770 1	Climb Metal ladder 28539						2	
+1511 3770 0	1511 3770 1	Climb Metal ladder 28539						2	
+1501 3771 1	1500 3770 0	Climb Metal ladder 28540						2	
+1501 3769 1	1500 3770 0	Climb Metal ladder 28540						2	
+1502 3770 1	1500 3770 0	Climb Metal ladder 28540						2	
+1512 3771 1	1511 3770 0	Climb Metal ladder 28540						2	
+1512 3769 1	1511 3770 0	Climb Metal ladder 28540						2	
+1511 3770 1	1511 3770 0	Climb Metal ladder 28540						2	
+									
+# Arceuus: house first floor near 1685 3770									
+1682 3770 0	1683 3771 1	Climb Stairs 27851						1	
+1681 3771 0	1683 3771 1	Climb Stairs 27851						1	
+1682 3773 0	1683 3771 1	Climb Stairs 27851						1	
+1681 3772 0	1683 3771 1	Climb Stairs 27851						1	
+1683 3770 0	1683 3771 1	Climb Stairs 27851						1	
+1683 3773 0	1683 3771 1	Climb Stairs 27851						1	
+1684 3770 0	1683 3771 1	Climb Stairs 27851						1	
+1685 3771 0	1683 3771 1	Climb Stairs 27851						1	
+1684 3773 0	1683 3771 1	Climb Stairs 27851						1	
+1685 3772 0	1683 3771 1	Climb Stairs 27851						1	
+1684 3770 1	1685 3771 0	Climb Stairs 27852						1	
+1683 3771 1	1685 3771 0	Climb Stairs 27852						1	
+1684 3773 1	1685 3771 0	Climb Stairs 27852						1	
+1683 3772 1	1685 3771 0	Climb Stairs 27852						1	
+1685 3770 1	1685 3771 0	Climb Stairs 27852						1	
+1685 3773 1	1685 3771 0	Climb Stairs 27852						1	
+1686 3770 1	1685 3771 0	Climb Stairs 27852						1	
+1686 3773 1	1685 3771 0	Climb Stairs 27852						1	
+1687 3770 1	1685 3771 0	Climb Stairs 27852						1	
+1688 3771 1	1685 3771 0	Climb Stairs 27852						1	
+1687 3773 1	1685 3771 0	Climb Stairs 27852						1	
+1688 3772 1	1685 3771 0	Climb Stairs 27852						1	
+									
+# Lovakengj: house first floor near 1545 3780									
+1546 3781 0	1545 3780 1	Climb Metal ladder 28539						2	
+1547 3780 0	1545 3780 1	Climb Metal ladder 28539						2	
+1545 3780 0	1545 3780 1	Climb Metal ladder 28539						2	
+1556 3794 0	1556 3794 1	Climb Metal ladder 28539						2	
+1559 3786 0	1557 3786 1	Climb Metal ladder 28539						2	
+1546 3781 1	1545 3780 0	Climb Metal ladder 28540						2	
+1545 3780 1	1545 3780 0	Climb Metal ladder 28540						2	
+1557 3795 1	1556 3794 0	Climb Metal ladder 28540						2	
+1556 3794 1	1556 3794 0	Climb Metal ladder 28540						2	
+1558 3787 1	1559 3786 0	Climb Metal ladder 28540						2	
+1558 3785 1	1559 3786 0	Climb Metal ladder 28540						2	
+1557 3786 1	1559 3786 0	Climb Metal ladder 28540						2	
+									
+# Arceuus: house first floor near 1720 3719									
+1721 3720 0	1721 3722 1	Climb Stairs 27851						1	
+1721 3724 0	1721 3722 1	Climb Stairs 27851						1	
+1720 3723 0	1721 3722 1	Climb Stairs 27851						1	
+1722 3720 0	1721 3722 1	Climb Stairs 27851						1	
+1721 3717 1	1721 3720 0	Climb Stairs 27852						1	
+1720 3718 1	1721 3720 0	Climb Stairs 27852						1	
+1720 3719 1	1721 3720 0	Climb Stairs 27852						1	
+1720 3720 1	1721 3720 0	Climb Stairs 27852						1	
+1721 3722 1	1721 3720 0	Climb Stairs 27852						1	
+1720 3721 1	1721 3720 0	Climb Stairs 27852						1	
+1722 3717 1	1721 3720 0	Climb Stairs 27852						1	
+1723 3718 1	1721 3720 0	Climb Stairs 27852						1	
+1723 3719 1	1721 3720 0	Climb Stairs 27852						1	
+1723 3720 1	1721 3720 0	Climb Stairs 27852						1	
+1722 3722 1	1721 3720 0	Climb Stairs 27852						1	
+1723 3721 1	1721 3720 0	Climb Stairs 27852						1	
