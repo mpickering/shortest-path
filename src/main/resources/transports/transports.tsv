@@ -6674,6 +6674,11 @@
 1406 9632 0	1441 9637 1	Quick-escape Stairs 53003							
 1406 9633 0	1441 9637 1	Quick-escape Stairs 53003							
 									
+# Eclipse Moon antechamber: the passage from the cavern east of it (the only two passage ends no other row pairs)									
+1496 9580 0	1461 9632 0	Pass-through Entrance 51377							
+1496 9581 0	1461 9632 0	Pass-through Entrance 51377							
+1461 9632 0	1496 9580 0	Pass-through Entrance 51377							
+									
 # Eclipse Moon statue - fights unlock at stage 28; require Eclipse Moon not yet subdued									
 1466 9631 0	1486 9628 0	Use Statue 51374				9819>27;9860=0			
 1466 9632 0	1486 9628 0	Use Statue 51374				9819>27;9860=0			
