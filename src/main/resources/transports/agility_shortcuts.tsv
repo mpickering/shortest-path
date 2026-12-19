@@ -743,10 +743,7 @@
 2338 3253 0	2332 3252 0	Climb Rocks 16515	85 Agility				6	
 2332 3252 0	2338 3253 0	Climb Rocks 16514	85 Agility				6	
 2547 3749 0	2547 3744 0	Climb Rocks 53252	85 Agility				5	
-3066 10149 3	3066 10147 3	Pass Jutting wall 26768	60 Agility					
-3066 10147 3	3066 10149 3	Pass Jutting wall 26768	60 Agility					
 2547 3744 0	2547 3749 0	Climb Rocks 53254	85 Agility				5	
-1852 4406 3	1862 4406 1	Squeeze-Through Crevice 53258	81 Agility					
 3565 3379 0	3562 3379 0	Jump-over Rocks 57666	86 Agility		7255=138			
 3562 3379 0	3565 3379 0	Jump-over Inconspicuous rocks (master) 29044	86 Agility		7255=138			
 3500 9510 2	3506 9505 2	Squeeze-through Crevice 16465	86 Agility					
@@ -948,3 +945,10 @@
 # Grimstone Dungeon: uneven stone ledges to the frost dragons								
 2902 10454 0	2902 10456 0	Climb Uneven stone ledges 60120	83 Agility					
 2902 10456 0	2902 10454 0	Climb Uneven stone ledges 60120	83 Agility					
+								
+## Waterbirth Island Dungeon: one-way crevice to the chamber before the Kings' ladder, 81 Agility								
+1852 4406 3	1862 4406 1	Squeeze-Through Crevice 53258	81 Agility					
+								
+## Wilderness God Wars Dungeon: jutting wall between the cavern and the crevice down, 60 Agility								
+3066 10149 3	3066 10147 3	Pass Jutting wall 26768	60 Agility					
+3066 10147 3	3066 10149 3	Pass Jutting wall 26768	60 Agility					
