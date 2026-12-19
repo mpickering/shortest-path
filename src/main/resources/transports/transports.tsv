@@ -7855,10 +7855,8 @@
 3052 10165 3	3055 10165 3	Move Boulder 6621	60 Strength						
 									
 # Isle of Souls Dungeon: the cave in the east of the island, and the opening back out									
-2311 2918 0	2167 9307 0	Enter Cave 40736							
-2311 2919 0	2167 9307 0	Enter Cave 40736							
-2167 9307 0	2311 2919 0	Exit Opening 40737							
-2167 9308 0	2311 2919 0	Exit Opening 40737							
+2310 2919 0	2167 9308 0	Enter Cave 40736						3	
+2167 9308 0	2310 2919 0	Exit Opening 40737						3	
 									
 # Escape Caves (Wilderness): the cave south of Callisto's Den costs 50,000 coins, which can come from the bank									
 3284 3806 0	3361 10274 0	Enter Cave 47175		COINS=50000					
