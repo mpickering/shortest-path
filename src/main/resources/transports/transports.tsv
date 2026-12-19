@@ -4933,6 +4933,9 @@
 1825 4404 3	1822 4404 2	Climb-down Ladder 10197						2	
 1834 4390 3	1834 4387 2	Climb-down Ladder 10199						2	
 1838 4377 3	1838 4374 2	Climb-down Ladder 10221						2	
+# The rock lobster rooms past the Kings' ladder end at a ladder up to the Lighthouse dungeon, after Horror from the Deep									
+1975 4407 3	2510 10019 0	Climb-up Ladder 10194			Horror from the Deep			2	
+1974 4408 3	2510 10019 0	Climb-up Ladder 10194			Horror from the Deep			2	
 # Kings' ladder to the Dagannoth Kings (standard lair), and back up									
 1911 4366 0	2899 4450 0	Standard Kings' ladder 3831						2	
 1910 4367 0	2899 4450 0	Standard Kings' ladder 3831						2	
