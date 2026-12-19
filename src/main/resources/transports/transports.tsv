@@ -292,6 +292,10 @@
 3038 3382 0	3014 9951 0	Climb-down Staircase 24248						1	
 3014 9951 0	3038 3382 0	Leave Old passageway 31892						1	
 3037 3382 0	3014 9951 0	Climb-down Staircase 24248						1	
+3041 9951 0	2977 9951 0	Climb-down Staircase 47314						1	
+3041 9952 0	2977 9951 0	Climb-down Staircase 47314						1	
+2977 9951 0	3041 9951 0	Climb-up Staircase 47315						1	
+2977 9952 0	3041 9951 0	Climb-up Staircase 47315						1	
 3038 3382 0	3039 3383 1	Climb-up Staircase 24248						1	
 3039 3383 1	3037 3382 0	Climb-down Staircase 24252						1	
 3037 3382 0	3039 3383 1	Climb-up Staircase 24248						1	
