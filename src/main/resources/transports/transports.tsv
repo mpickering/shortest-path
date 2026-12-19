@@ -4862,65 +4862,44 @@
 2523 3739 0	2443 10146 0	Enter Cave entrance 8929							
 2523 3740 0	2443 10146 0	Enter Cave entrance 8929							
 2441 10145 0	2523 3740 0	Climb Steps 8966							
-2442 10146 0	2523 3740 0	Climb Steps 8966							
 2441 10148 0	2523 3740 0	Climb Steps 8966							
-2442 10147 0	2523 3740 0	Climb Steps 8966							
 # The paths and door props to the ladder room need a pet rock and a rune thrownaxe or a second player, so only the 85 Agility mountain top cave leads in									
 2544 3740 0	2545 10143 0	Enter Cave entrance 8930							
 2544 3741 0	2545 10143 0	Enter Cave entrance 8930							
-2544 3742 0	2545 10143 0	Enter Cave entrance 8930							
-2544 3743 0	2545 10143 0	Enter Cave entrance 8930							
 2545 10143 0	2544 3741 0	Climb-up Iron ladder 10177						2	
 2545 10143 0	1799 4406 3	Climb-down Iron ladder 10177						2	
 1798 4407 3	2545 10143 0	Climb-up Ladder 10193						2	
 1798 4405 3	2545 10143 0	Climb-up Ladder 10193						2	
-1799 4406 3	2545 10143 0	Climb-up Ladder 10193						2	
 # Sublevels 2 to 5: each ladder lands on the tile past its partner									
 1890 4409 0	1890 4406 1	Climb-up Ladder 10216						2	
-1890 4407 0	1890 4406 1	Climb-up Ladder 10216						2	
-1891 4408 0	1890 4406 1	Climb-up Ladder 10216						2	
 1889 4408 0	1890 4406 1	Climb-up Ladder 10216						2	
 1957 4370 0	1957 4373 1	Climb-up Ladder 10217						2	
-1958 4371 0	1957 4373 1	Climb-up Ladder 10217						2	
 1956 4371 0	1957 4373 1	Climb-up Ladder 10217						2	
-1798 4383 1	1796 4382 2	Climb-up Ladder 10206						2	
 1798 4381 1	1796 4382 2	Climb-up Ladder 10206						2	
 1799 4382 1	1796 4382 2	Climb-up Ladder 10206						2	
-1797 4382 1	1796 4382 2	Climb-up Ladder 10206						2	
 1799 4389 1	1799 4386 2	Climb-up Ladder 10203						2	
-1802 4370 1	1800 4369 2	Climb-up Ladder 10207						2	
 1802 4368 1	1800 4369 2	Climb-up Ladder 10207						2	
 1803 4369 1	1800 4369 2	Climb-up Ladder 10207						2	
-1801 4369 1	1800 4369 2	Climb-up Ladder 10207						2	
-1810 4395 1	1812 4394 2	Climb-up Ladder 10202						2	
 1810 4393 1	1812 4394 2	Climb-up Ladder 10202						2	
-1811 4394 1	1812 4394 2	Climb-up Ladder 10202						2	
 1809 4394 1	1812 4394 2	Climb-up Ladder 10202						2	
 1828 4362 1	1825 4362 2	Climb-up Ladder 10210						2	
-1850 4386 1	1850 4387 2	Climb-up Ladder 10224						2	
 1850 4384 1	1850 4387 2	Climb-up Ladder 10224						2	
-1851 4385 1	1850 4387 2	Climb-up Ladder 10224						2	
 1849 4385 1	1850 4387 2	Climb-up Ladder 10224						2	
 1863 4370 1	1863 4373 2	Climb-up Ladder 10211						2	
 1864 4371 1	1863 4373 2	Climb-up Ladder 10211						2	
 1864 4390 1	1864 4387 2	Climb-up Ladder 10214						2	
 1863 4389 1	1864 4387 2	Climb-up Ladder 10214						2	
 1890 4406 1	1890 4409 0	Climb-down Ladder 10215						2	
-1891 4407 1	1890 4409 0	Climb-down Ladder 10215						2	
 1889 4407 1	1890 4409 0	Climb-down Ladder 10215						2	
 1932 4377 1	1932 4380 2	Climb-up Ladder 10226						2	
-1933 4378 1	1932 4380 2	Climb-up Ladder 10226						2	
 1931 4378 1	1932 4380 2	Climb-up Ladder 10226						2	
 1957 4373 1	1957 4370 0	Climb-down Ladder 10218						2	
-1797 4383 2	1799 4382 1	Climb-down Ladder 10205						2	
 1797 4381 2	1799 4382 1	Climb-down Ladder 10205						2	
 1796 4382 2	1799 4382 1	Climb-down Ladder 10205						2	
 1799 4386 2	1799 4389 1	Climb-down Ladder 10204						2	
-1801 4370 2	1803 4369 1	Climb-down Ladder 10208						2	
 1801 4368 2	1803 4369 1	Climb-down Ladder 10208						2	
 1800 4369 2	1803 4369 1	Climb-down Ladder 10208						2	
 1810 4405 2	1807 4405 3	Climb-up Ladder 10196						2	
-1811 4395 2	1809 4394 1	Climb-down Ladder 10201						2	
 1811 4393 2	1809 4394 1	Climb-down Ladder 10201						2	
 1812 4394 2	1809 4394 1	Climb-down Ladder 10201						2	
 1822 4404 2	1825 4404 3	Climb-up Ladder 10198						2	
@@ -4930,12 +4909,10 @@
 1833 4388 2	1834 4390 3	Climb-up Ladder 10200						2	
 1838 4374 2	1838 4377 3	Climb-up Ladder 10222						2	
 1850 4387 2	1850 4384 1	Climb-down Ladder 10223						2	
-1851 4386 2	1850 4384 1	Climb-down Ladder 10223						2	
 1849 4386 2	1850 4384 1	Climb-down Ladder 10223						2	
 1863 4373 2	1863 4370 1	Climb-down Ladder 10212						2	
 1864 4387 2	1864 4390 1	Climb-down Ladder 10213						2	
 1932 4380 2	1932 4377 1	Climb-down Ladder 10225						2	
-1933 4379 2	1932 4377 1	Climb-down Ladder 10225						2	
 1931 4379 2	1932 4377 1	Climb-down Ladder 10225						2	
 1961 4392 2	1961 4393 3	Climb-up Ladder 10228						2	
 1960 4391 2	1961 4393 3	Climb-up Ladder 10228						2	
@@ -4945,12 +4922,9 @@
 1834 4390 3	1834 4387 2	Climb-down Ladder 10199						2	
 1838 4377 3	1838 4374 2	Climb-down Ladder 10221						2	
 # Kings' ladder to the Dagannoth Kings (standard lair), and back up									
-1911 4368 0	2899 4450 0	Standard Kings' ladder 3831						2	
 1911 4366 0	2899 4450 0	Standard Kings' ladder 3831						2	
-1912 4367 0	2899 4450 0	Standard Kings' ladder 3831						2	
 1910 4367 0	2899 4450 0	Standard Kings' ladder 3831						2	
 2899 4450 0	1912 4367 0	Climb-up Kings' ladder 10229						2	
-2899 4448 0	1912 4367 0	Climb-up Kings' ladder 10229						2	
 2900 4449 0	1912 4367 0	Climb-up Kings' ladder 10229						2	
 									
 # Keldagrim									
@@ -7635,354 +7609,178 @@
 2581 7841 0	2581 7842 0	Open Door 61847				15591=1		1	
 									
 # Buccaneers' Laboratory									
-2075 3687 0	2074 10088 0	Climb-down Ladder 60093						2	
-2074 3688 0	2074 10088 0	Climb-down Ladder 60093						2	
+2075 3687 0	2073 10089 0	Climb-down Ladder 60093						2	
+2074 3688 0	2073 10089 0	Climb-down Ladder 60093						2	
 2074 10090 0	2074 3688 0	Climb-up Ladder 60094						2	
-2074 10088 0	2074 3688 0	Climb-up Ladder 60094						2	
-2075 10089 0	2074 3688 0	Climb-up Ladder 60094						2	
 2073 10089 0	2074 3688 0	Climb-up Ladder 60094						2	
 									
 # Civitas illa Fortis: underground below the staircase at 1640 3164									
 1640 3164 0	1640 9567 0	Climb-down Staircase 52641						1	
-1639 3165 0	1640 9567 0	Climb-down Staircase 52641						1	
-1639 3166 0	1640 9567 0	Climb-down Staircase 52641						1	
-1640 3168 0	1640 9567 0	Climb-down Staircase 52641						1	
-1639 3167 0	1640 9567 0	Climb-down Staircase 52641						1	
 1641 3164 0	1640 9567 0	Climb-down Staircase 52641						1	
-1642 3165 0	1640 9567 0	Climb-down Staircase 52641						1	
-1642 3166 0	1640 9567 0	Climb-down Staircase 52641						1	
-1641 3168 0	1640 9567 0	Climb-down Staircase 52641						1	
-1642 3167 0	1640 9567 0	Climb-down Staircase 52641						1	
-1640 9563 0	1640 3164 0	Climb-up Staircase 52642						1	
-1641 9563 0	1640 3164 0	Climb-up Staircase 52642						1	
-1639 9564 0	1640 3164 0	Climb-up Staircase 52642						1	
-1639 9565 0	1640 3164 0	Climb-up Staircase 52642						1	
 1640 9567 0	1640 3164 0	Climb-up Staircase 52642						1	
-1639 9566 0	1640 3164 0	Climb-up Staircase 52642						1	
-1642 9564 0	1640 3164 0	Climb-up Staircase 52642						1	
-1642 9565 0	1640 3164 0	Climb-up Staircase 52642						1	
 1641 9567 0	1640 3164 0	Climb-up Staircase 52642						1	
-1642 9566 0	1640 3164 0	Climb-up Staircase 52642						1	
 									
 # Civitas illa Fortis: Knights of Varlamore building, first floor									
-1673 3163 0	1672 3163 1	Climb-up Staircase 52626						1	
-1674 3164 0	1672 3163 1	Climb-up Staircase 52626						1	
-1674 3165 0	1672 3163 1	Climb-up Staircase 52626						1	
-1688 3163 0	1689 3163 1	Climb-up Staircase 52626						1	
-1687 3164 0	1689 3163 1	Climb-up Staircase 52626						1	
-1687 3165 0	1689 3163 1	Climb-up Staircase 52626						1	
-1671 3163 1	1673 3163 0	Climb-down Staircase 52627						1	
-1670 3164 1	1673 3163 0	Climb-down Staircase 52627						1	
-1671 3166 1	1673 3163 0	Climb-down Staircase 52627						1	
-1670 3165 1	1673 3163 0	Climb-down Staircase 52627						1	
-1672 3163 1	1673 3163 0	Climb-down Staircase 52627						1	
-1672 3166 1	1673 3163 0	Climb-down Staircase 52627						1	
-1673 3163 1	1673 3163 0	Climb-down Staircase 52627						1	
-1674 3164 1	1673 3163 0	Climb-down Staircase 52627						1	
-1673 3166 1	1673 3163 0	Climb-down Staircase 52627						1	
-1674 3165 1	1673 3163 0	Climb-down Staircase 52627						1	
-1688 3163 1	1688 3163 0	Climb-down Staircase 52627						1	
-1687 3164 1	1688 3163 0	Climb-down Staircase 52627						1	
-1688 3166 1	1688 3163 0	Climb-down Staircase 52627						1	
-1687 3165 1	1688 3163 0	Climb-down Staircase 52627						1	
-1689 3163 1	1688 3163 0	Climb-down Staircase 52627						1	
-1689 3166 1	1688 3163 0	Climb-down Staircase 52627						1	
-1690 3163 1	1688 3163 0	Climb-down Staircase 52627						1	
-1691 3164 1	1688 3163 0	Climb-down Staircase 52627						1	
-1690 3166 1	1688 3163 0	Climb-down Staircase 52627						1	
-1691 3165 1	1688 3163 0	Climb-down Staircase 52627						1	
+1674 3164 0	1670 3164 1	Climb-up Staircase 52626						1	
+1674 3165 0	1670 3164 1	Climb-up Staircase 52626						1	
+1687 3164 0	1691 3164 1	Climb-up Staircase 52626						1	
+1687 3165 0	1691 3164 1	Climb-up Staircase 52626						1	
+1670 3164 1	1674 3164 0	Climb-down Staircase 52627						1	
+1670 3165 1	1674 3164 0	Climb-down Staircase 52627						1	
+1691 3164 1	1687 3164 0	Climb-down Staircase 52627						1	
+1691 3165 1	1687 3164 0	Climb-down Staircase 52627						1	
 									
 # Aldarin: cellar									
-1478 2926 0	1469 9326 0	Enter Backstage entrance 54715							
-1478 2929 0	1469 9326 0	Enter Backstage entrance 54715							
-1479 2926 0	1469 9326 0	Enter Backstage entrance 54715							
-1480 2927 0	1469 9326 0	Enter Backstage entrance 54715							
-1479 2929 0	1469 9326 0	Enter Backstage entrance 54715							
-1480 2928 0	1469 9326 0	Enter Backstage entrance 54715							
-1469 9326 0	1478 2926 0	Climb-up Stairs 54717						1	
-1468 9327 0	1478 2926 0	Climb-up Stairs 54717						1	
-1469 9329 0	1478 2926 0	Climb-up Stairs 54717						1	
-1468 9328 0	1478 2926 0	Climb-up Stairs 54717						1	
+1480 2927 0	1468 9327 0	Enter Backstage entrance 54715							
+1480 2928 0	1468 9327 0	Enter Backstage entrance 54715							
+1468 9327 0	1480 2927 0	Climb-up Stairs 54717						1	
+1468 9328 0	1480 2927 0	Climb-up Stairs 54717						1	
 									
 # Civitas illa Fortis: thieves' underground									
-1622 3166 0	1622 9565 0	Climb-down Ladder 52623						2	
-1622 3164 0	1622 9565 0	Climb-down Ladder 52623						2	
-1623 3165 0	1622 9565 0	Climb-down Ladder 52623						2	
-1621 3165 0	1622 9565 0	Climb-down Ladder 52623						2	
-1614 3176 0	1614 9575 0	Climb-down Ladder 52625						2	
-1614 3174 0	1614 9575 0	Climb-down Ladder 52625						2	
+1623 3165 0	1623 9564 0	Climb-down Ladder 52623						2	
+1621 3165 0	1623 9564 0	Climb-down Ladder 52623						2	
 1615 3175 0	1614 9575 0	Climb-down Ladder 52625						2	
 1613 3175 0	1614 9575 0	Climb-down Ladder 52625						2	
-1622 9565 0	1622 3164 0	Climb-up Ladder 52622						2	
-1622 9563 0	1622 3164 0	Climb-up Ladder 52622						2	
-1623 9564 0	1622 3164 0	Climb-up Ladder 52622						2	
-1621 9564 0	1622 3164 0	Climb-up Ladder 52622						2	
-1615 9576 0	1615 3175 0	Climb-up Ladder 52624						2	
-1615 9574 0	1615 3175 0	Climb-up Ladder 52624						2	
+1623 9564 0	1623 3165 0	Climb-up Ladder 52622						2	
+1621 9564 0	1623 3165 0	Climb-up Ladder 52622						2	
 1616 9575 0	1615 3175 0	Climb-up Ladder 52624						2	
 1614 9575 0	1615 3175 0	Climb-up Ladder 52624						2	
 									
 # Arceuus: house first floor near 1687 3713									
-1688 3714 0	1690 3714 1	Climb Stairs 27853						1	
 1688 3715 0	1690 3714 1	Climb Stairs 27853						1	
-1692 3714 0	1690 3714 1	Climb Stairs 27853						1	
 1692 3715 0	1690 3714 1	Climb Stairs 27853						1	
-1688 3716 0	1690 3716 1	Climb Stairs 27854						1	
 1688 3717 0	1690 3716 1	Climb Stairs 27854						1	
 1691 3718 0	1690 3716 1	Climb Stairs 27854						1	
-1686 3713 1	1688 3714 0	Climb Stairs 27855						1	
 1685 3714 1	1688 3714 0	Climb Stairs 27855						1	
 1685 3715 1	1688 3714 0	Climb Stairs 27855						1	
-1687 3713 1	1688 3714 0	Climb Stairs 27855						1	
-1688 3713 1	1688 3714 0	Climb Stairs 27855						1	
-1689 3713 1	1688 3714 0	Climb Stairs 27855						1	
-1690 3714 1	1688 3714 0	Climb Stairs 27855						1	
-1690 3715 1	1688 3714 0	Climb Stairs 27855						1	
 1685 3716 1	1688 3716 0	Climb Stairs 27856						1	
-1686 3718 1	1688 3716 0	Climb Stairs 27856						1	
 1685 3717 1	1688 3716 0	Climb Stairs 27856						1	
-1687 3718 1	1688 3716 0	Climb Stairs 27856						1	
-1688 3718 1	1688 3716 0	Climb Stairs 27856						1	
-1690 3716 1	1688 3716 0	Climb Stairs 27856						1	
-1689 3718 1	1688 3716 0	Climb Stairs 27856						1	
-1690 3717 1	1688 3716 0	Climb Stairs 27856						1	
 									
 # Arceuus: house first floor near 1632 3740									
-1630 3745 0	1630 3743 1	Climb Stairs 27853						1	
 1632 3742 0	1630 3743 1	Climb Stairs 27853						1	
 1631 3745 0	1630 3743 1	Climb Stairs 27853						1	
-1627 3742 0	1628 3743 1	Climb Stairs 27854						1	
 1628 3745 0	1628 3743 1	Climb Stairs 27854						1	
 1629 3745 0	1628 3743 1	Climb Stairs 27854						1	
 1630 3738 1	1632 3742 0	Climb Stairs 27855						1	
-1630 3743 1	1632 3742 0	Climb Stairs 27855						1	
 1631 3738 1	1632 3742 0	Climb Stairs 27855						1	
-1632 3739 1	1632 3742 0	Climb Stairs 27855						1	
-1632 3740 1	1632 3742 0	Climb Stairs 27855						1	
-1632 3741 1	1632 3742 0	Climb Stairs 27855						1	
-1631 3743 1	1632 3742 0	Climb Stairs 27855						1	
-1632 3742 1	1632 3742 0	Climb Stairs 27855						1	
 1628 3738 1	1627 3742 0	Climb Stairs 27856						1	
-1627 3739 1	1627 3742 0	Climb Stairs 27856						1	
-1627 3740 1	1627 3742 0	Climb Stairs 27856						1	
-1627 3741 1	1627 3742 0	Climb Stairs 27856						1	
-1628 3743 1	1627 3742 0	Climb Stairs 27856						1	
-1627 3742 1	1627 3742 0	Climb Stairs 27856						1	
 1629 3738 1	1627 3742 0	Climb Stairs 27856						1	
-1629 3743 1	1627 3742 0	Climb Stairs 27856						1	
 									
 # Lovakengj: house first floor near 1501 3769									
 1501 3771 0	1501 3769 1	Climb Metal ladder 28539						2	
-1501 3769 0	1501 3769 1	Climb Metal ladder 28539						2	
-1502 3770 0	1501 3769 1	Climb Metal ladder 28539						2	
 1500 3770 0	1501 3769 1	Climb Metal ladder 28539						2	
-1512 3771 0	1511 3770 1	Climb Metal ladder 28539						2	
-1512 3769 0	1511 3770 1	Climb Metal ladder 28539						2	
-1513 3770 0	1511 3770 1	Climb Metal ladder 28539						2	
-1511 3770 0	1511 3770 1	Climb Metal ladder 28539						2	
-1501 3771 1	1500 3770 0	Climb Metal ladder 28540						2	
+1512 3769 0	1512 3771 1	Climb Metal ladder 28539						2	
+1513 3770 0	1512 3771 1	Climb Metal ladder 28539						2	
 1501 3769 1	1500 3770 0	Climb Metal ladder 28540						2	
 1502 3770 1	1500 3770 0	Climb Metal ladder 28540						2	
-1512 3771 1	1511 3770 0	Climb Metal ladder 28540						2	
-1512 3769 1	1511 3770 0	Climb Metal ladder 28540						2	
-1511 3770 1	1511 3770 0	Climb Metal ladder 28540						2	
+1512 3771 1	1512 3769 0	Climb Metal ladder 28540						2	
+1512 3769 1	1512 3769 0	Climb Metal ladder 28540						2	
 									
 # Arceuus: house first floor near 1685 3770									
-1682 3770 0	1683 3771 1	Climb Stairs 27851						1	
-1681 3771 0	1683 3771 1	Climb Stairs 27851						1	
-1682 3773 0	1683 3771 1	Climb Stairs 27851						1	
-1681 3772 0	1683 3771 1	Climb Stairs 27851						1	
-1683 3770 0	1683 3771 1	Climb Stairs 27851						1	
-1683 3773 0	1683 3771 1	Climb Stairs 27851						1	
-1684 3770 0	1683 3771 1	Climb Stairs 27851						1	
-1685 3771 0	1683 3771 1	Climb Stairs 27851						1	
 1684 3773 0	1683 3771 1	Climb Stairs 27851						1	
 1685 3772 0	1683 3771 1	Climb Stairs 27851						1	
-1684 3770 1	1685 3771 0	Climb Stairs 27852						1	
-1683 3771 1	1685 3771 0	Climb Stairs 27852						1	
-1684 3773 1	1685 3771 0	Climb Stairs 27852						1	
-1683 3772 1	1685 3771 0	Climb Stairs 27852						1	
-1685 3770 1	1685 3771 0	Climb Stairs 27852						1	
-1685 3773 1	1685 3771 0	Climb Stairs 27852						1	
-1686 3770 1	1685 3771 0	Climb Stairs 27852						1	
-1686 3773 1	1685 3771 0	Climb Stairs 27852						1	
-1687 3770 1	1685 3771 0	Climb Stairs 27852						1	
 1688 3771 1	1685 3771 0	Climb Stairs 27852						1	
-1687 3773 1	1685 3771 0	Climb Stairs 27852						1	
 1688 3772 1	1685 3771 0	Climb Stairs 27852						1	
 									
 # Lovakengj: house first floor near 1545 3780									
 1546 3781 0	1545 3780 1	Climb Metal ladder 28539						2	
 1547 3780 0	1545 3780 1	Climb Metal ladder 28539						2	
-1545 3780 0	1545 3780 1	Climb Metal ladder 28539						2	
 1556 3794 0	1556 3794 1	Climb Metal ladder 28539						2	
 1559 3786 0	1557 3786 1	Climb Metal ladder 28539						2	
-1546 3781 1	1545 3780 0	Climb Metal ladder 28540						2	
-1545 3780 1	1545 3780 0	Climb Metal ladder 28540						2	
+1546 3781 1	1546 3781 0	Climb Metal ladder 28540						2	
+1545 3780 1	1546 3781 0	Climb Metal ladder 28540						2	
 1557 3795 1	1556 3794 0	Climb Metal ladder 28540						2	
 1556 3794 1	1556 3794 0	Climb Metal ladder 28540						2	
-1558 3787 1	1559 3786 0	Climb Metal ladder 28540						2	
 1558 3785 1	1559 3786 0	Climb Metal ladder 28540						2	
 1557 3786 1	1559 3786 0	Climb Metal ladder 28540						2	
 									
 # Arceuus: house first floor near 1720 3719									
-1721 3720 0	1721 3722 1	Climb Stairs 27851						1	
 1721 3724 0	1721 3722 1	Climb Stairs 27851						1	
-1720 3723 0	1721 3722 1	Climb Stairs 27851						1	
 1722 3720 0	1721 3722 1	Climb Stairs 27851						1	
 1721 3717 1	1721 3720 0	Climb Stairs 27852						1	
-1720 3718 1	1721 3720 0	Climb Stairs 27852						1	
-1720 3719 1	1721 3720 0	Climb Stairs 27852						1	
-1720 3720 1	1721 3720 0	Climb Stairs 27852						1	
-1721 3722 1	1721 3720 0	Climb Stairs 27852						1	
-1720 3721 1	1721 3720 0	Climb Stairs 27852						1	
 1722 3717 1	1721 3720 0	Climb Stairs 27852						1	
-1723 3718 1	1721 3720 0	Climb Stairs 27852						1	
-1723 3719 1	1721 3720 0	Climb Stairs 27852						1	
-1723 3720 1	1721 3720 0	Climb Stairs 27852						1	
-1722 3722 1	1721 3720 0	Climb Stairs 27852						1	
-1723 3721 1	1721 3720 0	Climb Stairs 27852						1	
 									
 # Ape Atoll: Marim first floor near 2749 2794									
-2750 2795 0	2749 2794 1	Climb-up Bamboo Ladder 4772						2	
-2750 2793 0	2749 2794 1	Climb-up Bamboo Ladder 4772						2	
-2751 2794 0	2749 2794 1	Climb-up Bamboo Ladder 4772						2	
-2749 2794 0	2749 2794 1	Climb-up Bamboo Ladder 4772						2	
-2769 2789 0	2768 2788 1	Climb-up Bamboo Ladder 4772						2	
-2769 2787 0	2768 2788 1	Climb-up Bamboo Ladder 4772						2	
-2770 2788 0	2768 2788 1	Climb-up Bamboo Ladder 4772						2	
-2768 2788 0	2768 2788 1	Climb-up Bamboo Ladder 4772						2	
+2750 2795 0	2750 2795 1	Climb-up Bamboo Ladder 4772						2	
+2751 2794 0	2750 2795 1	Climb-up Bamboo Ladder 4772						2	
+2769 2787 0	2769 2787 1	Climb-up Bamboo Ladder 4772						2	
+2770 2788 0	2769 2787 1	Climb-up Bamboo Ladder 4772						2	
 2779 2769 0	2779 2767 1	Climb-up Bamboo Ladder 4772						2	
-2779 2767 0	2779 2767 1	Climb-up Bamboo Ladder 4772						2	
-2780 2768 0	2779 2767 1	Climb-up Bamboo Ladder 4772						2	
 2778 2768 0	2779 2767 1	Climb-up Bamboo Ladder 4772						2	
-2780 2785 0	2779 2784 1	Climb-up Bamboo Ladder 4772						2	
-2780 2783 0	2779 2784 1	Climb-up Bamboo Ladder 4772						2	
-2781 2784 0	2779 2784 1	Climb-up Bamboo Ladder 4772						2	
-2779 2784 0	2779 2784 1	Climb-up Bamboo Ladder 4772						2	
-2750 2795 1	2749 2794 0	Climb-down Bamboo Ladder 4778						2	
-2751 2794 1	2749 2794 0	Climb-down Bamboo Ladder 4778						2	
-2749 2794 1	2749 2794 0	Climb-down Bamboo Ladder 4778						2	
-2769 2789 1	2768 2788 0	Climb-down Bamboo Ladder 4778						2	
-2769 2787 1	2768 2788 0	Climb-down Bamboo Ladder 4778						2	
-2770 2788 1	2768 2788 0	Climb-down Bamboo Ladder 4778						2	
-2768 2788 1	2768 2788 0	Climb-down Bamboo Ladder 4778						2	
-2779 2769 1	2778 2768 0	Climb-down Bamboo Ladder 4778						2	
+2780 2783 0	2780 2783 1	Climb-up Bamboo Ladder 4772						2	
+2781 2784 0	2780 2783 1	Climb-up Bamboo Ladder 4772						2	
+2750 2795 1	2750 2795 0	Climb-down Bamboo Ladder 4778						2	
+2751 2794 1	2750 2795 0	Climb-down Bamboo Ladder 4778						2	
+2769 2787 1	2769 2787 0	Climb-down Bamboo Ladder 4778						2	
+2770 2788 1	2769 2787 0	Climb-down Bamboo Ladder 4778						2	
 2779 2767 1	2778 2768 0	Climb-down Bamboo Ladder 4778						2	
 2780 2768 1	2778 2768 0	Climb-down Bamboo Ladder 4778						2	
-2780 2785 1	2779 2784 0	Climb-down Bamboo Ladder 4778						2	
-2780 2783 1	2779 2784 0	Climb-down Bamboo Ladder 4778						2	
-2781 2784 1	2779 2784 0	Climb-down Bamboo Ladder 4778						2	
-2779 2784 1	2779 2784 0	Climb-down Bamboo Ladder 4778						2	
+2780 2783 1	2780 2783 0	Climb-down Bamboo Ladder 4778						2	
+2781 2784 1	2780 2783 0	Climb-down Bamboo Ladder 4778						2	
 									
 # Ape Atoll: Marim first floor near 2793 2773									
-2794 2774 0	2793 2773 1	Climb-up Bamboo Ladder 4772						2	
-2794 2772 0	2793 2773 1	Climb-up Bamboo Ladder 4772						2	
-2795 2773 0	2793 2773 1	Climb-up Bamboo Ladder 4772						2	
-2793 2773 0	2793 2773 1	Climb-up Bamboo Ladder 4772						2	
-2805 2786 0	2804 2785 1	Climb-up Bamboo Ladder 4772						2	
-2805 2784 0	2804 2785 1	Climb-up Bamboo Ladder 4772						2	
-2806 2785 0	2804 2785 1	Climb-up Bamboo Ladder 4772						2	
-2804 2785 0	2804 2785 1	Climb-up Bamboo Ladder 4772						2	
-2794 2774 1	2793 2773 0	Climb-down Bamboo Ladder 4778						2	
-2795 2773 1	2793 2773 0	Climb-down Bamboo Ladder 4778						2	
-2793 2773 1	2793 2773 0	Climb-down Bamboo Ladder 4778						2	
-2805 2786 1	2804 2785 0	Climb-down Bamboo Ladder 4778						2	
-2805 2784 1	2804 2785 0	Climb-down Bamboo Ladder 4778						2	
-2806 2785 1	2804 2785 0	Climb-down Bamboo Ladder 4778						2	
-2804 2785 1	2804 2785 0	Climb-down Bamboo Ladder 4778						2	
+2794 2772 0	2794 2774 1	Climb-up Bamboo Ladder 4772						2	
+2795 2773 0	2794 2774 1	Climb-up Bamboo Ladder 4772						2	
+2805 2784 0	2805 2784 1	Climb-up Bamboo Ladder 4772						2	
+2806 2785 0	2805 2784 1	Climb-up Bamboo Ladder 4772						2	
+2794 2774 1	2794 2772 0	Climb-down Bamboo Ladder 4778						2	
+2795 2773 1	2794 2772 0	Climb-down Bamboo Ladder 4778						2	
+2805 2784 1	2805 2784 0	Climb-down Bamboo Ladder 4778						2	
+2806 2785 1	2805 2784 0	Climb-down Bamboo Ladder 4778						2	
 									
 # Ape Atoll: Marim first floor near 2760 2764									
 2760 2764 0	2760 2764 1	Climb-up Bamboo Ladder 4772						2	
 2759 2765 0	2760 2764 1	Climb-up Bamboo Ladder 4772						2	
-2760 2766 1	2759 2765 0	Climb-down Bamboo Ladder 4778						2	
 2760 2764 1	2759 2765 0	Climb-down Bamboo Ladder 4778						2	
 2761 2765 1	2759 2765 0	Climb-down Bamboo Ladder 4778						2	
 									
 # Ape Atoll: Marim first floor near 2733 2791									
-2734 2792 0	2733 2791 1	Climb-up Bamboo Ladder 4772						2	
-2734 2790 0	2733 2791 1	Climb-up Bamboo Ladder 4772						2	
-2735 2791 0	2733 2791 1	Climb-up Bamboo Ladder 4772						2	
-2733 2791 0	2733 2791 1	Climb-up Bamboo Ladder 4772						2	
-2734 2792 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
-2734 2790 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
-2735 2791 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
-2733 2791 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
+2734 2790 0	2734 2790 1	Climb-up Bamboo Ladder 4772						2	
+2735 2791 0	2734 2790 1	Climb-up Bamboo Ladder 4772						2	
+2734 2790 1	2734 2790 0	Climb-down Bamboo Ladder 4778						2	
+2735 2791 1	2734 2790 0	Climb-down Bamboo Ladder 4778						2	
 # Ape Atoll temple: the trapdoor to the monkey zombie dungeon and the climbing rope back up									
-2807 2786 0	2807 9201 0	Climb-down Trapdoor 4880						2	
 2807 2784 0	2807 9201 0	Climb-down Trapdoor 4880						2	
 2806 2785 0	2807 9201 0	Climb-down Trapdoor 4880						2	
-2808 9202 0	2807 2786 0	Climb Climbing rope 4881						2	
-2808 9200 0	2807 2786 0	Climb Climbing rope 4881						2	
-2807 9201 0	2807 2786 0	Climb Climbing rope 4881						2	
+2808 9202 0	2806 2785 0	Climb Climbing rope 4881						2	
+2807 9201 0	2806 2785 0	Climb Climbing rope 4881						2	
 									
 # Harmony Island: dungeon upper level									
 3785 9254 0	3787 9254 1	Climb Stairs 22367						1	
-3786 9255 1	3785 9254 0	Climb Stairs 22367						1	
 3786 9253 1	3785 9254 0	Climb Stairs 22367						1	
 3787 9254 1	3785 9254 0	Climb Stairs 22367						1	
 									
 # Harmony Island: first floor near 3802 2872									
-3802 2874 0	3802 2872 1	Climb Ladder 22274						2	
-3802 2872 0	3802 2872 1	Climb Ladder 22274						2	
-3803 2873 0	3802 2872 1	Climb Ladder 22274						2	
-3802 2874 1	3802 2872 0	Climb Ladder 22275						2	
-3802 2872 1	3802 2872 0	Climb Ladder 22275						2	
-3803 2873 1	3802 2872 0	Climb Ladder 22275						2	
+3802 2874 0	3803 2873 1	Climb Ladder 22274						2	
+3803 2873 0	3803 2873 1	Climb Ladder 22274						2	
+3802 2874 1	3803 2873 0	Climb Ladder 22275						2	
+3803 2873 1	3803 2873 0	Climb Ladder 22275						2	
 									
 # Dark Warriors' Fortress: first floor									
-3022 3626 0	3021 3625 1	Climb-up Ladder 14745						2	
 3022 3624 0	3021 3625 1	Climb-up Ladder 14745						2	
 3023 3625 0	3021 3625 1	Climb-up Ladder 14745						2	
-3021 3625 0	3021 3625 1	Climb-up Ladder 14745						2	
-3036 3626 0	3035 3625 1	Climb-up Ladder 14745						2	
 3036 3624 0	3035 3625 1	Climb-up Ladder 14745						2	
 3037 3625 0	3035 3625 1	Climb-up Ladder 14745						2	
-3035 3625 0	3035 3625 1	Climb-up Ladder 14745						2	
-3036 3639 0	3035 3638 1	Climb-up Ladder 14745						2	
 3036 3637 0	3035 3638 1	Climb-up Ladder 14745						2	
 3037 3638 0	3035 3638 1	Climb-up Ladder 14745						2	
-3035 3638 0	3035 3638 1	Climb-up Ladder 14745						2	
 									
 # Fishing Platform: first floor									
-2784 3287 0	2783 3286 1	Climb-up Ladder 18324						2	
-2784 3285 0	2783 3286 1	Climb-up Ladder 18324						2	
-2785 3286 0	2783 3286 1	Climb-up Ladder 18324						2	
-2783 3286 0	2783 3286 1	Climb-up Ladder 18324						2	
-2784 3287 1	2783 3286 0	Climb-down Ladder 18325						2	
-2784 3285 1	2783 3286 0	Climb-down Ladder 18325						2	
-2785 3286 1	2783 3286 0	Climb-down Ladder 18325						2	
-2783 3286 1	2783 3286 0	Climb-down Ladder 18325						2	
+2784 3285 0	2784 3285 1	Climb-up Ladder 18324						2	
+2785 3286 0	2784 3285 1	Climb-up Ladder 18324						2	
+2784 3285 1	2784 3285 0	Climb-down Ladder 18325						2	
+2785 3286 1	2784 3285 0	Climb-down Ladder 18325						2	
 									
 # Canifis: house first floor near 3500 3476									
-3501 3474 0	3500 3476 1	Climb-up Staircase 24358						1	
-3500 3475 0	3500 3476 1	Climb-up Staircase 24358						1	
-3501 3477 0	3500 3476 1	Climb-up Staircase 24358						1	
-3500 3476 0	3500 3476 1	Climb-up Staircase 24358						1	
-3502 3474 0	3500 3476 1	Climb-up Staircase 24358						1	
 3503 3475 0	3500 3476 1	Climb-up Staircase 24358						1	
-3502 3477 0	3500 3476 1	Climb-up Staircase 24358						1	
 3503 3476 0	3500 3476 1	Climb-up Staircase 24358						1	
-3501 3477 1	3500 3476 0	Climb-down Staircase 24359						1	
-3500 3476 1	3500 3476 0	Climb-down Staircase 24359						1	
+3501 3477 1	3503 3476 0	Climb-down Staircase 24359						1	
+3500 3476 1	3503 3476 0	Climb-down Staircase 24359						1	
 									
 # Keep Le Faye: first floor									
-2769 3403 0	2768 3405 1	Climb-up Staircase 15645						1	
-2768 3404 0	2768 3405 1	Climb-up Staircase 15645						1	
-2768 3405 0	2768 3405 1	Climb-up Staircase 15645						1	
-2769 3407 0	2768 3405 1	Climb-up Staircase 15645						1	
-2768 3406 0	2768 3405 1	Climb-up Staircase 15645						1	
-2770 3403 0	2768 3405 1	Climb-up Staircase 15645						1	
-2771 3404 0	2768 3405 1	Climb-up Staircase 15645						1	
-2771 3405 0	2768 3405 1	Climb-up Staircase 15645						1	
-2770 3407 0	2768 3405 1	Climb-up Staircase 15645						1	
-2771 3406 0	2768 3405 1	Climb-up Staircase 15645						1	
-2768 3405 1	2768 3405 0	Climb-down Staircase 15648						1	
-2769 3407 1	2768 3405 0	Climb-down Staircase 15648						1	
-2768 3406 1	2768 3405 0	Climb-down Staircase 15648						1	
-2771 3405 1	2768 3405 0	Climb-down Staircase 15648						1	
-2770 3407 1	2768 3405 0	Climb-down Staircase 15648						1	
-2771 3406 1	2768 3405 0	Climb-down Staircase 15648						1	
+2771 3404 0	2769 3407 1	Climb-up Staircase 15645						1	
+2771 3406 0	2769 3407 1	Climb-up Staircase 15645						1	
+2769 3407 1	2771 3404 0	Climb-down Staircase 15648						1	
+2770 3407 1	2771 3404 0	Climb-down Staircase 15648						1	
 									
 # East Ardougne castle: second floor									
 2571 3287 1	2571 3287 2	Climb-up Ladder 17026						2	
@@ -7990,7 +7788,6 @@
 2571 3292 1	2571 3292 2	Climb-up Ladder 17026						2	
 2572 3291 1	2571 3292 2	Climb-up Ladder 17026						2	
 2572 3302 1	2571 3301 2	Climb-up Ladder 17026						2	
-2571 3306 1	2571 3306 2	Climb-up Ladder 17026						2	
 2572 3305 1	2571 3306 2	Climb-up Ladder 17026						2	
 2571 3287 2	2571 3287 1	Climb-down Ladder 16685						2	
 2572 3288 2	2571 3287 1	Climb-down Ladder 16685						2	
@@ -7998,25 +7795,14 @@
 2572 3291 2	2571 3292 1	Climb-down Ladder 16685						2	
 2571 3301 2	2572 3302 1	Climb-down Ladder 16685						2	
 2572 3302 2	2572 3302 1	Climb-down Ladder 16685						2	
-2571 3306 2	2571 3306 1	Climb-down Ladder 16685						2	
-2572 3305 2	2571 3306 1	Climb-down Ladder 16685						2	
+2571 3306 2	2572 3305 1	Climb-down Ladder 16685						2	
+2572 3305 2	2572 3305 1	Climb-down Ladder 16685						2	
 									
 # Necromancer's tower: first floor									
-2669 3242 0	2668 3244 1	Climb-up Staircase 15645						1	
-2668 3243 0	2668 3244 1	Climb-up Staircase 15645						1	
-2668 3244 0	2668 3244 1	Climb-up Staircase 15645						1	
-2669 3246 0	2668 3244 1	Climb-up Staircase 15645						1	
-2668 3245 0	2668 3244 1	Climb-up Staircase 15645						1	
-2670 3242 0	2668 3244 1	Climb-up Staircase 15645						1	
-2671 3243 0	2668 3244 1	Climb-up Staircase 15645						1	
-2671 3244 0	2668 3244 1	Climb-up Staircase 15645						1	
-2671 3245 0	2668 3244 1	Climb-up Staircase 15645						1	
-2668 3244 1	2668 3244 0	Climb-down Staircase 15648						1	
-2669 3246 1	2668 3244 0	Climb-down Staircase 15648						1	
-2668 3245 1	2668 3244 0	Climb-down Staircase 15648						1	
-2671 3244 1	2668 3244 0	Climb-down Staircase 15648						1	
-2670 3246 1	2668 3244 0	Climb-down Staircase 15648						1	
-2671 3245 1	2668 3244 0	Climb-down Staircase 15648						1	
+2671 3243 0	2669 3246 1	Climb-up Staircase 15645						1	
+2671 3245 0	2669 3246 1	Climb-up Staircase 15645						1	
+2669 3246 1	2671 3243 0	Climb-down Staircase 15648						1	
+2670 3246 1	2671 3243 0	Climb-down Staircase 15648						1	
 									
 # Pirates' Cove: ship's upper deck									
 2092 3688 0	2092 3688 1	Climb-up Ladder 11794						2	
@@ -8029,29 +7815,18 @@
 2100 3689 1	2100 3689 0	Climb-down Ladder 11802						2	
 									
 # Champions' Guild: first floor									
-3188 3354 0	3188 3354 1	Climb-up Staircase 11797						1	
-3187 3355 0	3188 3354 1	Climb-up Staircase 11797						1	
-3187 3356 0	3188 3354 1	Climb-up Staircase 11797						1	
 3188 3358 0	3188 3354 1	Climb-up Staircase 11797						1	
-3187 3357 0	3188 3354 1	Climb-up Staircase 11797						1	
-3189 3354 0	3188 3354 1	Climb-up Staircase 11797						1	
-3190 3356 0	3188 3354 1	Climb-up Staircase 11797						1	
 3189 3358 0	3188 3354 1	Climb-up Staircase 11797						1	
-3190 3357 0	3188 3354 1	Climb-up Staircase 11797						1	
-3188 3354 1	3187 3355 0	Climb-down Staircase 11799						1	
-3189 3354 1	3187 3355 0	Climb-down Staircase 11799						1	
+3188 3354 1	3188 3358 0	Climb-down Staircase 11799						1	
+3189 3354 1	3188 3358 0	Climb-down Staircase 11799						1	
 									
 # Canifis: house first floor near 3477 3500									
-3478 3501 0	3477 3500 1	Climb-up Ladder 24351						2	
-3478 3499 0	3477 3500 1	Climb-up Ladder 24351						2	
-3479 3500 0	3477 3500 1	Climb-up Ladder 24351						2	
-3477 3500 0	3477 3500 1	Climb-up Ladder 24351						2	
-3478 3499 1	3477 3500 0	Climb-down Ladder 24352						2	
-3479 3500 1	3477 3500 0	Climb-down Ladder 24352						2	
-3477 3500 1	3477 3500 0	Climb-down Ladder 24352						2	
+3478 3499 0	3478 3499 1	Climb-up Ladder 24351						2	
+3479 3500 0	3478 3499 1	Climb-up Ladder 24351						2	
+3478 3499 1	3478 3499 0	Climb-down Ladder 24352						2	
+3479 3500 1	3478 3499 0	Climb-down Ladder 24352						2	
 									
 # Wilderness God Wars Dungeon: the cave to the plane 3 cavern, and the crevice past the jutting wall down to the main dungeon									
-3016 3740 0	3065 10159 3	Enter Cave 26766							
 3017 3740 0	3065 10159 3	Enter Cave 26766							
 3018 3740 0	3065 10159 3	Enter Cave 26766							
 3065 10159 3	3017 3740 0	Use Crevice 26767							
@@ -8063,29 +7838,12 @@
 2311 2919 0	2167 9307 0	Enter Cave 40736							
 2167 9307 0	2311 2919 0	Exit Opening 40737							
 2167 9308 0	2311 2919 0	Exit Opening 40737							
-2169 9306 0	2311 2919 0	Exit Opening 40737							
-2170 9306 0	2311 2919 0	Exit Opening 40737							
-2171 9307 0	2311 2919 0	Exit Opening 40737							
-2171 9308 0	2311 2919 0	Exit Opening 40737							
-2170 9309 0	2311 2919 0	Exit Opening 40737							
 									
 # Escape Caves (Wilderness): the cave south of Callisto's Den costs 50,000 coins, which can come from the bank									
-3284 3806 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3285 3806 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3286 3806 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3283 3807 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3283 3808 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3283 3809 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3287 3807 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3287 3808 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3287 3809 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3284 3810 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3285 3810 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3286 3810 0	3360 10273 0	Enter Cave 47175		COINS=50000					
-3361 10274 0	3285 3806 0	Climb-up Exit 47149						2	
-3361 10272 0	3285 3806 0	Climb-up Exit 47149						2	
-3362 10273 0	3285 3806 0	Climb-up Exit 47149						2	
-3360 10273 0	3285 3806 0	Climb-up Exit 47149						2	
+3284 3806 0	3361 10274 0	Enter Cave 47175		COINS=50000					
+3283 3807 0	3361 10274 0	Enter Cave 47175		COINS=50000					
+3361 10274 0	3284 3806 0	Climb-up Exit 47149						2	
+3362 10273 0	3284 3806 0	Climb-up Exit 47149						2	
 									
 # Shade Catacombs: Shades of Mort'ton and any shade key; the way out is not mapped yet									
 3484 3322 0	3493 9727 0	Open Wooden doors 4132		3450=1||3451=1||3452=1||3453=1||3454=1||3455=1||3456=1||3457=1||3458=1||3459=1||3460=1||3461=1||3462=1||3463=1||3464=1||3465=1||3466=1||3467=1||3468=1||3469=1||25424=1||25426=1||25428=1||25430=1||25432=1	Shades of Mort'ton				
@@ -8094,22 +7852,14 @@
 3493 9725 0	3493 9727 0	Open Solid bronze door 4106		3450=1||3451=1||3452=1||3453=1||3454=1||3455=1||3456=1||3457=1||3458=1||3459=1||3460=1||3461=1||3462=1||3463=1||3464=1||3465=1||3466=1||3467=1||3468=1||3469=1||25424=1||25426=1||25428=1||25430=1||25432=1					
 									
 # Fossil Island Wyvern Cave (north): Weve only lets players on a Fossil Island wyverns Slayer task (task 106) in									
-3745 3779 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
-3746 3779 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
-3747 3779 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
 3748 3779 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
-3744 3778 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
 3749 3778 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
-3603 10231 0	3746 3779 0	Exit Cave Exit 30878							
-3604 10231 0	3746 3779 0	Exit Cave Exit 30878							
-3605 10231 0	3746 3779 0	Exit Cave Exit 30878							
+3603 10231 0	3748 3779 0	Exit Cave Exit 30878							
+3604 10231 0	3748 3779 0	Exit Cave Exit 30878							
 									
 # Crash Site Cavern: the fence opening north-west of the Grand Tree leads through the instanced crash site to the demonic gorilla cavern									
-2435 3519 0	2128 5647 0	Pass-through Opening 28807			Monkey Madness II				
 2435 3520 0	2128 5647 0	Pass-through Opening 28807			Monkey Madness II				
 2129 5648 0	2435 3520 0	Climb-up Rope 28687						2	
-2129 5646 0	2435 3520 0	Climb-up Rope 28687						2	
-2130 5647 0	2435 3520 0	Climb-up Rope 28687						2	
 2128 5647 0	2435 3520 0	Climb-up Rope 28687						2	
 									
 # Grimstone Dungeon: the crevice west to the task-only frost dragons (task 130)									
