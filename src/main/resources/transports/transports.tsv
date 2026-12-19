@@ -1725,6 +1725,32 @@
 3683 3717 0	3683 3715 0	Climb Decaying trunk 31842							
 3682 3715 0	3682 3717 0	Climb Decaying trunk 31842							
 3683 3715 0	3683 3717 0	Climb Decaying trunk 31842							
+# Fossil Island tar swamp: thick vines cut with an axe and vines cleared with a rake, from the Magic Mushtree to the trunk and the north of the swamp									
+3677 3743 0	3680 3743 0	Chop Thick vine 30646		AXE=1					
+3678 3742 0	3680 3743 0	Chop Thick vine 30646		AXE=1					
+3680 3743 0	3677 3743 0	Chop Thick vine 30646		AXE=1					
+3669 3745 0	3669 3748 0	Chop Thick vines 30648		AXE=1					
+3670 3745 0	3669 3748 0	Chop Thick vines 30648		AXE=1					
+3669 3748 0	3669 3745 0	Chop Thick vines 30648		AXE=1					
+3670 3748 0	3669 3745 0	Chop Thick vines 30648		AXE=1					
+3671 3759 0	3671 3762 0	Chop Thick vines 30648		AXE=1					
+3670 3760 0	3671 3762 0	Chop Thick vines 30648		AXE=1					
+3671 3762 0	3671 3759 0	Chop Thick vines 30648		AXE=1					
+3672 3763 0	3673 3766 0	Chop Thick vines 30648		AXE=1					
+3673 3766 0	3672 3763 0	Chop Thick vines 30648		AXE=1					
+3674 3764 0	3672 3763 0	Chop Thick vines 30648		AXE=1					
+3674 3770 0	3674 3772 0	Clear Vines 30644		5341=1					
+3675 3770 0	3674 3772 0	Clear Vines 30644		5341=1					
+3674 3772 0	3674 3770 0	Clear Vines 30644		5341=1					
+3675 3772 0	3674 3770 0	Clear Vines 30644		5341=1					
+3673 3779 0	3672 3782 0	Chop Thick vines 30648		AXE=1					
+3672 3782 0	3673 3779 0	Chop Thick vines 30648		AXE=1					
+3671 3781 0	3673 3779 0	Chop Thick vines 30648		AXE=1					
+3665 3788 0	3668 3789 0	Chop Thick vines 30648		AXE=1					
+3668 3789 0	3665 3788 0	Chop Thick vines 30648		AXE=1					
+3670 3791 0	3671 3794 0	Chop Thick vines 30648		AXE=1					
+3669 3792 0	3671 3794 0	Chop Thick vines 30648		AXE=1					
+3671 3794 0	3670 3791 0	Chop Thick vines 30648		AXE=1					
 3595 10291 0	3680 3854 0	Climb-up Exit 30844							
 3680 3854 0	3595 10291 0	Climb Down Trap Door 30842						1	
 3596 10291 0	3680 3854 0	Climb-up Exit 30844							
