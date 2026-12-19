@@ -7875,10 +7875,12 @@
 3603 10231 0	3746 3779 0	Exit Cave Exit 30878							
 3604 10231 0	3746 3779 0	Exit Cave Exit 30878							
 									
-# Crash Site Cavern: the fence opening north-west of the Grand Tree leads through the instanced crash site to the demonic gorilla cavern									
-2435 3520 0	2128 5647 0	Pass-through Opening 28807			Monkey Madness II				
-2129 5648 0	2435 3520 0	Climb-up Rope 28687						2	
-2128 5647 0	2435 3520 0	Climb-up Rope 28687						2	
+# Crash Site Cavern: the fence opening north-west of the Grand Tree leads to the crash site, and its cavern entrance to the demonic gorilla cavern									
+2435 3519 0	1987 5568 0	Pass-through Opening 28807			Monkey Madness II				
+1987 5568 0	2435 3519 0	Pass-through Opening 28807							
+2027 5611 0	2128 5647 0	Enter Cavern entrance 28686							
+2129 5648 0	2027 5611 0	Climb-up Rope 28687						2	
+2128 5647 0	2027 5611 0	Climb-up Rope 28687						2	
 									
 # Grimstone Dungeon: the crevice west to the task-only frost dragons (task 130)									
 2887 10463 0	2884 10463 0	Squeeze-through Crevice 59552					394>0;395=130		
