@@ -7633,3 +7633,11 @@
 ## Chapel back door 2									
 2581 7842 0	2581 7841 0	Open Door 61847				15591=1		1	
 2581 7841 0	2581 7842 0	Open Door 61847				15591=1		1	
+									
+# Buccaneers' Laboratory									
+2075 3687 0	2074 10088 0	Climb-down Ladder 60093						2	
+2074 3688 0	2074 10088 0	Climb-down Ladder 60093						2	
+2074 10090 0	2074 3688 0	Climb-up Ladder 60094						2	
+2074 10088 0	2074 3688 0	Climb-up Ladder 60094						2	
+2075 10089 0	2074 3688 0	Climb-up Ladder 60094						2	
+2073 10089 0	2074 3688 0	Climb-up Ladder 60094						2	
