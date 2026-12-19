@@ -7893,3 +7893,29 @@
 # Grimstone Dungeon: the crevice west to the frost dragons only killable on a Slayer task									
 2887 10463 0	2884 10463 0	Squeeze-through Crevice 59552							
 2884 10463 0	2887 10463 0	Squeeze-through Crevice 59552							
+									
+# Poison Waste Dungeon: the sewer entrance west of the Poison Waste spirit tree, its exits, and the ladders between levels									
+2321 3100 0	1473 4237 0	Enter Sewer entrance 49868			The Path of Glouphrie				
+2321 3101 0	1473 4237 0	Enter Sewer entrance 49868			The Path of Glouphrie				
+1349 4235 0	2321 3100 0	Exit Sewer exit 49754							
+1349 4236 0	2321 3100 0	Exit Sewer exit 49754							
+1473 4237 0	2321 3100 0	Exit Sewer exit 49753							
+1473 4238 0	2321 3100 0	Exit Sewer exit 49753							
+1355 4236 0	1355 4238 1	Climb-up Ladder 49700						2	
+1354 4237 0	1355 4238 1	Climb-up Ladder 49700						2	
+1355 4238 1	1355 4236 0	Climb-down Ladder 49701						2	
+1479 4238 0	1479 4240 1	Climb-up Ladder 49700						2	
+1478 4239 0	1479 4240 1	Climb-up Ladder 49700						2	
+1479 4240 1	1479 4238 0	Climb-down Ladder 49701						2	
+1486 4281 0	1486 4283 1	Climb-up Ladder 49700						2	
+1485 4282 0	1486 4283 1	Climb-up Ladder 49700						2	
+1486 4283 1	1486 4281 0	Climb-down Ladder 49701						2	
+1499 4281 0	1499 4283 1	Climb-up Ladder 49700						2	
+1498 4282 0	1499 4283 1	Climb-up Ladder 49700						2	
+1499 4283 1	1499 4281 0	Climb-down Ladder 49701						2	
+1529 4235 0	1530 4236 1	Climb-up Ladder 49700						2	
+1528 4236 0	1530 4236 1	Climb-up Ladder 49700						2	
+1530 4236 1	1528 4236 0	Climb-down Ladder 49701						2	
+1529 4252 0	1530 4253 1	Climb-up Ladder 49700						2	
+1528 4253 0	1530 4253 1	Climb-up Ladder 49700						2	
+1530 4253 1	1528 4253 0	Climb-down Ladder 49701						2	
