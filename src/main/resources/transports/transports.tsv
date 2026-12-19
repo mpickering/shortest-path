@@ -4859,7 +4859,7 @@
 									
 # Waterbirth Island Dungeon									
 # Island cave to sublevel 1, and the steps back up									
-2523 3740 0	2442 10146 0	Enter Cave entrance 8929							Go in - I don't mind dying
+2523 3740 0	2442 10146 0	Enter Cave entrance 8929							
 2442 10146 0	2523 3740 0	Climb Steps 8966							
 # Sublevel 1: the three path doors open with a pet rock on one pressure pad and the player on the other; they open freely from the east									
 2490 10162 0	2492 10163 0	Open Door 8958		3695=1					
