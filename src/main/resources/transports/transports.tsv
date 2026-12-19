@@ -7641,3 +7641,83 @@
 2074 10088 0	2074 3688 0	Climb-up Ladder 60094						2	
 2075 10089 0	2074 3688 0	Climb-up Ladder 60094						2	
 2073 10089 0	2074 3688 0	Climb-up Ladder 60094						2	
+									
+# Civitas illa Fortis: underground below the staircase at 1640 3164									
+1640 3164 0	1640 9567 0	Climb-down Staircase 52641						1	
+1639 3165 0	1640 9567 0	Climb-down Staircase 52641						1	
+1639 3166 0	1640 9567 0	Climb-down Staircase 52641						1	
+1640 3168 0	1640 9567 0	Climb-down Staircase 52641						1	
+1639 3167 0	1640 9567 0	Climb-down Staircase 52641						1	
+1641 3164 0	1640 9567 0	Climb-down Staircase 52641						1	
+1642 3165 0	1640 9567 0	Climb-down Staircase 52641						1	
+1642 3166 0	1640 9567 0	Climb-down Staircase 52641						1	
+1641 3168 0	1640 9567 0	Climb-down Staircase 52641						1	
+1642 3167 0	1640 9567 0	Climb-down Staircase 52641						1	
+1640 9563 0	1640 3164 0	Climb-up Staircase 52642						1	
+1641 9563 0	1640 3164 0	Climb-up Staircase 52642						1	
+1639 9564 0	1640 3164 0	Climb-up Staircase 52642						1	
+1639 9565 0	1640 3164 0	Climb-up Staircase 52642						1	
+1640 9567 0	1640 3164 0	Climb-up Staircase 52642						1	
+1639 9566 0	1640 3164 0	Climb-up Staircase 52642						1	
+1642 9564 0	1640 3164 0	Climb-up Staircase 52642						1	
+1642 9565 0	1640 3164 0	Climb-up Staircase 52642						1	
+1641 9567 0	1640 3164 0	Climb-up Staircase 52642						1	
+1642 9566 0	1640 3164 0	Climb-up Staircase 52642						1	
+									
+# Civitas illa Fortis: Knights of Varlamore building, first floor									
+1673 3163 0	1672 3163 1	Climb-up Staircase 52626						1	
+1674 3164 0	1672 3163 1	Climb-up Staircase 52626						1	
+1674 3165 0	1672 3163 1	Climb-up Staircase 52626						1	
+1688 3163 0	1689 3163 1	Climb-up Staircase 52626						1	
+1687 3164 0	1689 3163 1	Climb-up Staircase 52626						1	
+1687 3165 0	1689 3163 1	Climb-up Staircase 52626						1	
+1671 3163 1	1673 3163 0	Climb-down Staircase 52627						1	
+1670 3164 1	1673 3163 0	Climb-down Staircase 52627						1	
+1671 3166 1	1673 3163 0	Climb-down Staircase 52627						1	
+1670 3165 1	1673 3163 0	Climb-down Staircase 52627						1	
+1672 3163 1	1673 3163 0	Climb-down Staircase 52627						1	
+1672 3166 1	1673 3163 0	Climb-down Staircase 52627						1	
+1673 3163 1	1673 3163 0	Climb-down Staircase 52627						1	
+1674 3164 1	1673 3163 0	Climb-down Staircase 52627						1	
+1673 3166 1	1673 3163 0	Climb-down Staircase 52627						1	
+1674 3165 1	1673 3163 0	Climb-down Staircase 52627						1	
+1688 3163 1	1688 3163 0	Climb-down Staircase 52627						1	
+1687 3164 1	1688 3163 0	Climb-down Staircase 52627						1	
+1688 3166 1	1688 3163 0	Climb-down Staircase 52627						1	
+1687 3165 1	1688 3163 0	Climb-down Staircase 52627						1	
+1689 3163 1	1688 3163 0	Climb-down Staircase 52627						1	
+1689 3166 1	1688 3163 0	Climb-down Staircase 52627						1	
+1690 3163 1	1688 3163 0	Climb-down Staircase 52627						1	
+1691 3164 1	1688 3163 0	Climb-down Staircase 52627						1	
+1690 3166 1	1688 3163 0	Climb-down Staircase 52627						1	
+1691 3165 1	1688 3163 0	Climb-down Staircase 52627						1	
+									
+# Aldarin: cellar									
+1478 2926 0	1469 9326 0	Enter Backstage entrance 54715							
+1478 2929 0	1469 9326 0	Enter Backstage entrance 54715							
+1479 2926 0	1469 9326 0	Enter Backstage entrance 54715							
+1480 2927 0	1469 9326 0	Enter Backstage entrance 54715							
+1479 2929 0	1469 9326 0	Enter Backstage entrance 54715							
+1480 2928 0	1469 9326 0	Enter Backstage entrance 54715							
+1469 9326 0	1478 2926 0	Climb-up Stairs 54717						1	
+1468 9327 0	1478 2926 0	Climb-up Stairs 54717						1	
+1469 9329 0	1478 2926 0	Climb-up Stairs 54717						1	
+1468 9328 0	1478 2926 0	Climb-up Stairs 54717						1	
+									
+# Civitas illa Fortis: thieves' underground									
+1622 3166 0	1622 9565 0	Climb-down Ladder 52623						2	
+1622 3164 0	1622 9565 0	Climb-down Ladder 52623						2	
+1623 3165 0	1622 9565 0	Climb-down Ladder 52623						2	
+1621 3165 0	1622 9565 0	Climb-down Ladder 52623						2	
+1614 3176 0	1614 9575 0	Climb-down Ladder 52625						2	
+1614 3174 0	1614 9575 0	Climb-down Ladder 52625						2	
+1615 3175 0	1614 9575 0	Climb-down Ladder 52625						2	
+1613 3175 0	1614 9575 0	Climb-down Ladder 52625						2	
+1622 9565 0	1622 3164 0	Climb-up Ladder 52622						2	
+1622 9563 0	1622 3164 0	Climb-up Ladder 52622						2	
+1623 9564 0	1622 3164 0	Climb-up Ladder 52622						2	
+1621 9564 0	1622 3164 0	Climb-up Ladder 52622						2	
+1615 9576 0	1615 3175 0	Climb-up Ladder 52624						2	
+1615 9574 0	1615 3175 0	Climb-up Ladder 52624						2	
+1616 9575 0	1615 3175 0	Climb-up Ladder 52624						2	
+1614 9575 0	1615 3175 0	Climb-up Ladder 52624						2	
