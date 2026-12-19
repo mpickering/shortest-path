@@ -7655,9 +7655,9 @@
 									
 # Civitas illa Fortis: thieves' underground									
 1622 3164 0	1622 9563 0	Climb-down Ladder 52623						2	
-1614 3174 0	1615 9574 0	Climb-down Ladder 52625						2	
+1613 3175 0	1614 9575 0	Climb-down Ladder 52625						2	
 1622 9563 0	1622 3164 0	Climb-up Ladder 52622						1	
-1615 9574 0	1614 3174 0	Climb-up Ladder 52624						1	
+1614 9575 0	1613 3175 0	Climb-up Ladder 52624						2	
 									
 # Arceuus: house first floor near 1687 3713									
 1688 3715 0	1690 3714 1	Climb Stairs 27853						1	
