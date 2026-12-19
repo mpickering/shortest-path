@@ -7852,10 +7852,9 @@
 3493 9725 0	3493 9727 0	Open Solid bronze door 4106		3450=1||3451=1||3452=1||3453=1||3454=1||3455=1||3456=1||3457=1||3458=1||3459=1||3460=1||3461=1||3462=1||3463=1||3464=1||3465=1||3466=1||3467=1||3468=1||3469=1||25424=1||25426=1||25428=1||25430=1||25432=1					
 									
 # Fossil Island Wyvern Cave (north): Weve only lets players on a Fossil Island wyverns Slayer task (task 106) in									
-3748 3779 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
-3749 3778 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
-3603 10231 0	3748 3779 0	Exit Cave Exit 30878							
-3604 10231 0	3748 3779 0	Exit Cave Exit 30878							
+3746 3779 0	3604 10231 0	Enter Cave Entrance 30869					394>0;395=106		
+3603 10231 0	3746 3779 0	Exit Cave Exit 30878							
+3604 10231 0	3746 3779 0	Exit Cave Exit 30878							
 									
 # Crash Site Cavern: the fence opening north-west of the Grand Tree leads through the instanced crash site to the demonic gorilla cavern									
 2435 3520 0	2128 5647 0	Pass-through Opening 28807			Monkey Madness II				
