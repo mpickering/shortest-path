@@ -5994,6 +5994,22 @@
 2783 2938 0	2773 9341 0	Search Mossy rock 2900	50 Agility				139>0	5	
 2773 9341 0	2781 2934 0	Walk through Cave entrance 2903						1	
 2772 9341 0	2781 2934 0	Walk through Cave entrance 2904						1	
+# Viyeldi caves: the winch at the end of the Shaman Caves, the climbing rope back up, and the rocky ledges to the main cave									
+2764 9330 0	2377 4712 0	Search Winch 2934			Legends' Quest				
+2764 9331 0	2377 4712 0	Search Winch 2934			Legends' Quest				
+2377 4712 0	2764 9330 0	Climb Climbing rope 2958							
+2378 4717 0	2376 4717 0	Climb-over Rocky Ledge 2959							
+2376 4717 0	2378 4717 0	Climb-over Rocky Ledge 2959							
+2377 4727 0	2378 4728 0	Climb-over Rocky Ledge 2960							
+2378 4728 0	2377 4727 0	Climb-over Rocky Ledge 2960							
+2382 4730 0	2382 4728 0	Climb-over Rocky Ledge 2961							
+2382 4728 0	2382 4730 0	Climb-over Rocky Ledge 2961							
+2387 4727 0	2388 4728 0	Climb-over Rocks 2962							
+2388 4728 0	2387 4727 0	Climb-over Rocks 2962							
+2390 4725 0	2390 4723 0	Climb-over Rocks 2963							
+2390 4723 0	2390 4725 0	Climb-over Rocks 2963							
+2390 4719 0	2390 4717 0	Climb-over Rocks 2964							
+2390 4717 0	2390 4719 0	Climb-over Rocks 2964							
 									
 # Ice Queen's lair - Rock formations									
 2840 3516 0	2837 3517 0	Mine Rock slide 2634	50 Mining	PICKAXE=1				10	
