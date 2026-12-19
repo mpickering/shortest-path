@@ -6823,6 +6823,10 @@
 ## Zalcano entrance									
 3282 6057 0	3033 6068 0	Channel Teleport Platform 36198							
 3033 6068 0	3283 6058 0	Channel Teleport Platform 36197							
+3033 6063 0	3033 6061 0	Pass Barrier 36201							
+3034 6063 0	3034 6061 0	Pass Barrier 36201							
+3033 6061 0	3033 6063 0	Pass Barrier 36201							
+3034 6061 0	3034 6063 0	Pass Barrier 36201							
 ## Iorwerth Dungeon entrance									
 3225 6046 0	3225 12445 0	Enter Cave 36690							
 3225 12445 0	3225 6046 0	Exit Steps 36691							
