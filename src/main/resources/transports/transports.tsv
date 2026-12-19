@@ -7658,6 +7658,12 @@
 1468 9327 0	1480 2927 0	Climb-up Stairs 54717						1	
 1468 9328 0	1480 2927 0	Climb-up Stairs 54717						1	
 									
+# Aldarin: Villa Lucens cellar									
+1450 2938 0	1446 9338 0	Enter Cellar entrance 55047							
+1450 2939 0	1446 9338 0	Enter Cellar entrance 55047							
+1446 9338 0	1450 2938 0	Climb-up Stairs 54716							
+1446 9339 0	1450 2938 0	Climb-up Stairs 54716							
+									
 # Civitas illa Fortis: thieves' underground									
 1622 3164 0	1622 9563 0	Climb-down Ladder 52623						2	
 1613 3175 0	1614 9575 0	Climb-down Ladder 52625						2	
