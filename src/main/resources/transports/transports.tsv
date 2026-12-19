@@ -7908,6 +7908,13 @@
 2734 2790 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
 2735 2791 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
 2733 2791 1	2733 2791 0	Climb-down Bamboo Ladder 4778						2	
+# Ape Atoll temple: the trapdoor to the monkey zombie dungeon and the climbing rope back up									
+2807 2786 0	2807 9201 0	Climb-down Trapdoor 4880						2	
+2807 2784 0	2807 9201 0	Climb-down Trapdoor 4880						2	
+2806 2785 0	2807 9201 0	Climb-down Trapdoor 4880						2	
+2808 9202 0	2807 2786 0	Climb Climbing rope 4881						2	
+2808 9200 0	2807 2786 0	Climb Climbing rope 4881						2	
+2807 9201 0	2807 2786 0	Climb Climbing rope 4881						2	
 									
 # Harmony Island: dungeon upper level									
 3785 9254 0	3787 9254 1	Climb Stairs 22367						1	
