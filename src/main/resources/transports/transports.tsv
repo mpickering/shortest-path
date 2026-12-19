@@ -8111,3 +8111,7 @@
 2129 5646 0	2435 3520 0	Climb-up Rope 28687						2	
 2130 5647 0	2435 3520 0	Climb-up Rope 28687						2	
 2128 5647 0	2435 3520 0	Climb-up Rope 28687						2	
+									
+# Grimstone Dungeon: the crevice west to the task-only frost dragons (task 130)									
+2887 10463 0	2884 10463 0	Squeeze-through Crevice 59552					394>0;395=130		
+2884 10463 0	2887 10463 0	Squeeze-through Crevice 59552							
