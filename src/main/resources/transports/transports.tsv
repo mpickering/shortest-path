@@ -5994,6 +5994,21 @@
 2783 2938 0	2773 9341 0	Search Mossy rock 2900	50 Agility				139>0	5	
 2773 9341 0	2781 2934 0	Walk through Cave entrance 2903						1	
 2772 9341 0	2781 2934 0	Walk through Cave entrance 2904						1	
+# Shaman Caves: the Charge Orb gate by the winch, the marked walls, and the boulders to the death wings (52 Mining)									
+2762 9319 0	2762 9312 0	Open Ancient Gate 2930	56 Magic	COSMIC_RUNE=3&&WATER_RUNE=30					
+2763 9319 0	2762 9312 0	Open Ancient Gate 2930	56 Magic	COSMIC_RUNE=3&&WATER_RUNE=30					
+2762 9312 0	2762 9319 0	Open Ancient Gate 2930	56 Magic	COSMIC_RUNE=3&&WATER_RUNE=30					
+2763 9312 0	2762 9319 0	Open Ancient Gate 2930	56 Magic	COSMIC_RUNE=3&&WATER_RUNE=30					
+2780 9305 0	2776 9302 0	Use Marked wall 2927							
+2779 9306 0	2776 9302 0	Use Marked wall 2927							
+2776 9302 0	2780 9305 0	Use Marked wall 2927							
+2775 9303 0	2780 9305 0	Use Marked wall 2927							
+2809 9318 0	2809 9321 0	Smash-to-bits Boulder 2921	52 Mining	PICKAXE=1					
+2809 9321 0	2809 9318 0	Smash-to-bits Boulder 2921	52 Mining	PICKAXE=1					
+2809 9322 0	2809 9325 0	Smash-to-bits Boulder 2920	52 Mining	PICKAXE=1					
+2809 9325 0	2809 9322 0	Smash-to-bits Boulder 2920	52 Mining	PICKAXE=1					
+2809 9326 0	2809 9329 0	Smash-to-bits Boulder 2919	52 Mining	PICKAXE=1					
+2809 9329 0	2809 9326 0	Smash-to-bits Boulder 2919	52 Mining	PICKAXE=1					
 # Viyeldi caves: the winch at the end of the Shaman Caves, the climbing rope back up, and the rocky ledges to the main cave									
 2764 9330 0	2377 4712 0	Search Winch 2934			Legends' Quest				
 2764 9331 0	2377 4712 0	Search Winch 2934			Legends' Quest				
