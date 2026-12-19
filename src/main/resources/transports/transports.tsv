@@ -8042,3 +8042,11 @@
 3478 3499 1	3477 3500 0	Climb-down Ladder 24352						2	
 3479 3500 1	3477 3500 0	Climb-down Ladder 24352						2	
 3477 3500 1	3477 3500 0	Climb-down Ladder 24352						2	
+									
+# Wilderness God Wars Dungeon: the cave to the plane 3 cavern, and the crevice past the jutting wall down to the main dungeon									
+3016 3740 0	3065 10159 3	Enter Cave 26766							
+3017 3740 0	3065 10159 3	Enter Cave 26766							
+3018 3740 0	3065 10159 3	Enter Cave 26766							
+3065 10159 3	3017 3740 0	Use Crevice 26767							
+3066 10143 3	3062 10130 0	Use Crevice 26767							
+3062 10130 0	3066 10143 3	Use Crevice 26769							
