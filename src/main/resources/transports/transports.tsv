@@ -7935,3 +7935,11 @@
 1529 4252 0	1530 4253 1	Climb-up Ladder 49700						2	
 1528 4253 0	1530 4253 1	Climb-up Ladder 49700						2	
 1530 4253 1	1528 4253 0	Climb-down Ladder 49701						2	
+									
+# God Wars Dungeon: the Frozen Door to the Ancient Prison (open for good once The Frozen Door's key is used) and the prison's inner door									
+2883 5280 2	2855 5227 0	Open Frozen Door 42841			The Frozen Door				
+2884 5280 2	2856 5227 0	Open Frozen Door 42840			The Frozen Door				
+2855 5227 0	2883 5280 2	Open Frozen Door 42931							
+2856 5227 0	2884 5280 2	Open Frozen Door 42932							
+2861 5219 0	2863 5219 0	Open Door 42933							
+2863 5219 0	2861 5219 0	Open Door 42933							
