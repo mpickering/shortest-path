@@ -7965,8 +7965,8 @@
 2884 10463 0	2887 10463 0	Squeeze-through Crevice 59552							
 									
 # Poison Waste Dungeon: the sewer entrance west of the Poison Waste spirit tree, its exits, and the ladders between levels									
-2321 3100 0	1473 4237 0	Enter Sewer entrance 49868			The Path of Glouphrie				
-2321 3101 0	1473 4237 0	Enter Sewer entrance 49868			The Path of Glouphrie				
+2321 3100 0	1473 4238 0	Enter Sewer entrance 49868			The Path of Glouphrie				
+2321 3101 0	1473 4238 0	Enter Sewer entrance 49868			The Path of Glouphrie				
 1349 4235 0	2321 3100 0	Exit Sewer exit 49754							
 1349 4236 0	2321 3100 0	Exit Sewer exit 49754							
 1473 4237 0	2321 3100 0	Exit Sewer exit 49753							
