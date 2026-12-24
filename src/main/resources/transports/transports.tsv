@@ -8000,9 +8000,10 @@
 									
 # Temple of Ikov dungeon: the ladder down from the temple, and the stairs down to the Boots of Lightness room									
 2677 3404 0	2677 9804 0	Climb-down Ladder 17384						2	
-2676 3405 0	2677 9804 0	Climb-down Ladder 17384						2	
-2677 9804 0	2677 3404 0	Climb-up Ladder 17385						2	
-2676 9805 0	2677 3404 0	Climb-up Ladder 17385						2	
+2677 9804 0	2677 3404 0	Climb-up Ladder 17385						3	
+2676 9805 0	2676 3405 0	Climb-up Ladder 17385						3	
+2678 9805 0	2678 3405 0	Climb-up Ladder 17385						3	
+2677 9806 0	2677 3406 0	Climb-up Ladder 17385						3	
 2649 9804 0	2641 9763 0	Climb-down Stairs 98						1	
 2649 9805 0	2641 9763 0	Climb-down Stairs 98						1	
 2641 9763 0	2649 9804 0	Climb-up Stairs 96						1	
