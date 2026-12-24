@@ -8004,10 +8004,8 @@
 2676 9805 0	2676 3405 0	Climb-up Ladder 17385						3	
 2678 9805 0	2678 3405 0	Climb-up Ladder 17385						3	
 2677 9806 0	2677 3406 0	Climb-up Ladder 17385						3	
-2649 9804 0	2641 9763 0	Climb-down Stairs 98						1	
-2649 9805 0	2641 9763 0	Climb-down Stairs 98						1	
-2641 9763 0	2649 9804 0	Climb-up Stairs 96						1	
-2641 9764 0	2649 9804 0	Climb-up Stairs 96						1	
+2649 9808 0	2641 9741 0	Climb-down Stairs 98						1	
+2641 9741 0	2649 9805 0	Climb-up Stairs 96						1	
 									
 # Fossil Island underwater: diving from the rowboat on the small island north of Fossil Island, and the anchor rope back up									
 3763 3899 0	3731 10281 0	Dive Rowboat 30919						3	
